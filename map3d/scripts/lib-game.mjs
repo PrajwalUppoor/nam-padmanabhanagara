@@ -28,8 +28,8 @@ export async function withGame(run, { port = 5199, query = '', viewport = { widt
     return await run({ page, errors, base });
   } finally { await browser?.close(); server?.kill(); }
 }
-export async function startPlaying(page, settle = 8000) {
-  await page.getByRole('button', { name: 'PLAY GAME', exact: true }).click({ timeout: 60000 });
+export async function startPlaying(page, settle = 8000, button = 'STORY MODE') {
+  await page.getByRole('button', { name: button, exact: true }).click({ timeout: 60000 });
   await page.getByText('CLICK ANYWHERE TO START', { exact: true }).click({ timeout: 60000 });
   await page.waitForFunction(() => window.__GTA_MOTION__, null, { timeout: 60000 });
   await sleep(settle);

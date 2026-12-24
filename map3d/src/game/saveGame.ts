@@ -3,6 +3,7 @@
  */
 import { useCarStore } from "@/state/carStore";
 import { useMissionStore, type Mission } from "@/state/missionStore";
+import { storyProgress, useGameMode } from "@/state/gameMode";
 import { STARTER_MISSIONS } from "@/game/missions";
 import { WORLD_SCALE_VERSION } from "@/game/geo";
 import { savedPosition } from "@/game/saveMigration";
@@ -44,7 +45,7 @@ export type SlotMap = Record<number, GameSave | null>;
 
 export function captureSave(label?: string): GameSave {
   const car = useCarStore.getState();
-  const mission = useMissionStore.getState();
+  const mission = storyProgress();
   return {
     version: SAVE_VERSION,
     worldScaleVersion: WORLD_SCALE_VERSION,
@@ -107,6 +108,7 @@ export function applySave(save: GameSave): { ok: true } | { ok: false; error: st
     });
   }
 
+  useGameMode.getState().storyLoaded();
   return { ok: true };
 }
 

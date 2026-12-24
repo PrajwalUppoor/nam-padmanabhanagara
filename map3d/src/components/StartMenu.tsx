@@ -1,9 +1,10 @@
 import { useSettingsStore, type FpsLimit } from "@/state/settingsStore";
 import { useCarStore } from "@/state/carStore";
+import type { GameMode } from "@/state/gameMode";
 import { hasLocalSave } from "@/game/saveGame";
 
 type Props = {
-  onPlay: () => void;
+  onPlay: (mode: GameMode) => void;
 };
 
 /**
@@ -76,7 +77,8 @@ export function StartMenu({ onPlay }: Props) {
           Chapter 2: Padmanabhanagar · Continuing the Benglooru Storyline</p>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          {menuBtn(hasLocalSave() ? "CONTINUE / PLAY" : "PLAY GAME", onPlay)}
+          {menuBtn(hasLocalSave() ? "CONTINUE STORY" : "STORY MODE", () => onPlay("story"))}
+          {menuBtn("FREE ROAM", () => onPlay("roam"))}
           {menuBtn("SAVE MANAGER", () => setSaveManagerOpen(true))}
           {menuBtn("CHARACTER / MODS", () => setIsCharacterSelectOpen(true))}
         </div>

@@ -27,6 +27,7 @@ import { STARTER_MISSIONS } from "@/game/missions";
 import { isDevMode } from "@/state/devMode";
 
 const DEV_TOOLS = isDevMode();
+import { useGameMode, type GameMode } from "@/state/gameMode";
 import { applySave, hasLocalSave, loadFromLocalStorage, saveToLocalStorage } from "@/game/saveGame";
 
 // Circular mini-map rendering OSM tiles + road overlay + mission blip
@@ -283,7 +284,7 @@ function App() {
         setIsAdminOpen(true);
       }
       // M = cycle next mission when idle
-      if ((e.key === "m" || e.key === "M") && !useMissionStore.getState().activeMission) {
+      if ((e.key === "m" || e.key === "M") && useGameMode.getState().mode === "story" && !useMissionStore.getState().activeMission) {
         const next = STARTER_MISSIONS[Math.floor(Math.random() * STARTER_MISSIONS.length)];
         startMission({ ...next, objectives: next.objectives.map((o) => ({ ...o, completed: false })), currentObjectiveIndex: 0 });
       }
@@ -304,6 +305,7 @@ function App() {
         useSettingsStore.getState().setFpsLimit(order[(i + 1) % order.length]);
       }
     };
+    if (import.meta.env.DEV) (window as any).__GTA_SAVE_NOW__ = () => void saveToLocalStorage();
     window.addEventListener("keydown", handleKeyDown);
     return () => {
       clearInterval(autosave);
@@ -319,17 +321,24 @@ function App() {
     return () => clearTimeout(timer);
   }, [shellPhase]);
 
-  const beginPlayFromMenu = () => {
+  // Story mode always has something to do; free roam never does.
+  const ensureStoryMission = () => {
+    if (useGameMode.getState().mode === "story" && !useMissionStore.getState().activeMission) {
+      startMission({ ...STARTER_MISSIONS[0], objectives: STARTER_MISSIONS[0].objectives.map((o) => ({ ...o })) });
+    }
+  };
+  const changeMode = (mode: GameMode) => { useGameMode.getState().setMode(mode); ensureStoryMission(); };
+
+  const beginPlayFromMenu = (mode: GameMode) => {
     const existing = loadFromLocalStorage();
     if (existing) applySave(existing);
+    useGameMode.getState().setMode(mode);
     setShellPhase("clickstart");
   };
 
   const confirmClickStart = () => {
     setShellPhase("playing");
-    if (!useMissionStore.getState().activeMission) {
-      startMission({ ...STARTER_MISSIONS[0], objectives: STARTER_MISSIONS[0].objectives.map((o) => ({ ...o })) });
-    }
+    ensureStoryMission();
   };
 
   const handleSelect = (id: string, type: string) => {
@@ -1047,7 +1056,7 @@ function App() {
       {shellPhase === "playing" && <MissionUI />}
       {shellPhase === "playing" && <NeighborhoodInfo places={mapData.places} />}
       {shellPhase === "playing" && <FilmLook />}
-      {shellPhase === "playing" && <GamePhone />}
+      {shellPhase === "playing" && <GamePhone onChangeMode={changeMode} />}
       {shellPhase === "playing" && <InteractPrompt />}
       {shellPhase === "playing" && <GDevelopHost />}
       <AudioSystem />
