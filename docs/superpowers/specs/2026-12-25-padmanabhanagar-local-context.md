@@ -1,0 +1,73 @@
+# What makes it Padmanabhanagar
+
+Sources: the user's own words (25 Dec 2026) and all 383 posts on their page
+padmanabhanagar_memes, read as front pictures and captions. Later slides and
+video contents were not opened.
+
+Rules: use places and situations in our own words and art. No meme pictures,
+comments, handles, or real private people. Teachers, shop staff and guards are
+invented characters. Hospital and shop jokes stay friendly, with no claims
+about real businesses. Betting and smoking are never something the player is
+rewarded for, and never involve children.
+
+## Places (E = should be enterable)
+| Place | What people know it for |
+|---|---|
+| SLV (E) | The original. Idli, vade dip, masala dose, gatti chutney that runs out, "extra ghee?", elders outside every morning, Sunday coffee crowd. Old jokes say it shut on Sundays |
+| Satvik Kitchen (E) | Next to SLV; no onion, no garlic; Sunday queue. Was Ice Cafe / Ice Thunder: cold water after cricket |
+| Choice Bakery (E) | Next to SLV; Horlicks, milkshakes, juice, cupcakes, ice lolly |
+| Iyengar Bakery (E) | Cakes, cupcakes |
+| Orange juice centre and bakery | Side by side |
+| Brahmins Cafe (E) | Corner; badam milk, coffee, open late |
+| SLV bonda-bajji corner | Moves to a new spot all the time |
+| Royal Mart golgappa | Always a rush; sukha puri at the end |
+| Temple masala puri stall | In front of the Venkateshwara temple |
+| Dry chats shop | Opposite Yogananda Hospital |
+| DG petrol bunk, signal, flyover | Traffic, police, 4 AM dose adda, fastest chutney server; people prefer the Bharat bunk |
+| Shop Rite (E) | Was Agarwal Bhavan: unlimited pani puri, free sweet samples |
+| Moodala Mane Cafe | Closed; opposite Oye Paratha near Royal Mart. Everyone wants it back |
+| Also missed | T3H Cafe, Parama Ruchi, Aahar Villa, Tiwari's parathas, Mega Mart |
+| Prarthana School | New building jokes; school-time traffic; van drivers |
+| Kumaran's college (E) | Three buildings and a ground; crowded road, canteen with three items, ID card checks, packed stationery shop, bakery with chats tokens |
+| Carmel / Sarkari / Puttalingaiah ground | Cricket, crackers sale, janapada jatre, melas, giant wheel, shakha |
+| Ground beside NU Hospital | Boundary cricket |
+| Holla tuition, Spark coaching | Old students shout "Holla!" as they pass |
+| Raghavendra Swamy Mutt | Thursdays |
+| Hanuman temple, choultry road | Hanuma Jayanti |
+| Lakshmikantha choultry (E) | Old-stock fairs; the page's own flea market: paintings, jewellery, pottery, embroidery, open mic |
+| Lakshmikantha Park | Morning walkers, outdoor gym, dandiya in Navaratri |
+| Prasanna Ganapathi and Venkateshwara temples (E) | Vaikunta Ekadashi queue around many roads; pulihogare |
+| Sai Baba temple | Long queue |
+| RK Layout Park | Once their cricket ground; laughing club; sports day (slow cycling, lemon and spoon, relay); adults told off for using the seesaw; late talks |
+| Badminton plot | Small plot near Pavithra Finance |
+| Banagiri Park | Evening walk, best sunset: Tata Promont on Hanumagiri hill |
+| General Bipin Rawat Park | Runners, near DG bunk |
+| Dharmagiri Manjunatha temple hill | Forest-like walk, Shiva statue with Ganga pouring, stretching and yoga |
+| Road before Jnana Vijnana school | Chapdi stone slabs, no tar |
+| Lanes behind Kumaran's | People and bikes only; joins Muneshwara Nagar |
+| Kanaka Layout | Only two ways in and out, parks, friendly children, always a To-Let board |
+| Kadirenahalli circle | Pavan Stationery; Grandige Angadi: banana leaves and pooja things; underpass jokes |
+| Hillside Hospital | Forever under construction |
+| Loki's | Quiet hang-out, parallel road to Agrasena Hospital |
+| D-Mart by DG signal, Royal, EK, Vishal marts | Rival shops |
+| Bus stop | 12B, 210N, 210P: long waits, packed buses |
+
+## Street life
+Rain floods roads and brings trees down; footpaths used for parking; strays and
+water pots; hawker calls; peacock sighting; milk packets; power of RCB; Kaccha
+Mango Bite as change; waste segregation; Kannada spoken every day, not only on
+Rajyotsava; "nam area".
+
+## Playable ideas
+1. **Gatti Chutney Run** - reach SLV before it is over.
+2. **Cold Water Break** - after cricket, race to Ice Cafe (memory scene).
+3. **Agarwal Bhavan Memory** - unlimited pani puri contest where Shop Rite is.
+4. **Find the Bajji Cart** - it is somewhere new each day; ask around.
+5. **Flea Market Night** - put up posters at night near the circle, then run the fair.
+6. **Last Light** - reach Banagiri before sunset; sit and talk.
+7. **DG Signal** - cross on green, helmet on.
+8. **RK Layout Sports Day** - slow cycling, lemon and spoon, running, relay.
+9. **The Ball Went In** - fetch it from an annoyed neighbour's house or the school terrace.
+10. **Dandiya Night**, **Vaikunta Ekadashi queue**, **Jatre** - calendar events.
+11. **To-Let** - find a home in Kanaka Layout.
+12. **Holla!** - shout while cycling past the tuition centre.
