@@ -38,7 +38,7 @@ try {
     await context.addInitScript(()=>localStorage.setItem('gta_pnagar_settings_v1',JSON.stringify({fpsLimit:30})));
     const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));activePage=page;page.setDefaultTimeout(30000);
     await check(`${label}: cached map, launcher, character asset`,async()=>{
-      await page.goto(base,{waitUntil:'domcontentloaded',timeout:90000});
+      await page.goto(base+'/?dev=1',{waitUntil:'domcontentloaded',timeout:90000});
       await page.getByRole('button',{name:'PLAY GAME',exact:true}).waitFor();
       const source=await page.evaluate(()=>window.__GTA_MAP__);assert.equal(source.source,'snapshot');
       const asset=await context.request.get(base+'/human.glb');assert.equal((await asset.body()).subarray(0,4).toString(),'glTF');return source;

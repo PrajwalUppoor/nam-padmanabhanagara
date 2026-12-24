@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { Html } from "@react-three/drei";
+import { WorldLabel as Html } from "@/components/WorldLabel";
 import * as THREE from "three";
 import { PNAGAR_LANDMARKS, type PNagarLandmark } from "@/game/pnagarLandmarks";
 import { latLngToWorld } from "./geoWorld";

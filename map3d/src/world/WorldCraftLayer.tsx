@@ -1,6 +1,7 @@
 import React, { Suspense, useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Html, Billboard, useGLTF } from "@react-three/drei";
+import { Billboard, useGLTF } from "@react-three/drei";
+import { WorldLabel as Html } from "@/components/WorldLabel";
 import * as THREE from "three";
 import { GROUND_Y } from "@/game/vehicles";
 import { fitGroundedModel } from "@/game/modelFit";

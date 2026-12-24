@@ -3,6 +3,7 @@ import { useCarStore } from '@/state/carStore';
 import { useMissionStore } from '@/state/missionStore';
 import { setGameInputBlocked } from '@/game/input';
 import { loadStreetViewGrid, nearestStreetView, type StreetViewPoint } from '@/game/streetview';
+import { useSettingsStore } from '@/state/settingsStore';
 import './GamePhone.css';
 
 const contacts = ['arjun', 'kavya', 'auto_ramanna', 'nikhil', 'shobha_aunty', 'pipeline_putta'];
@@ -52,7 +53,7 @@ export function GamePhone() {
         <header><strong>PNAGAR</strong><button ref={closeRef} onClick={() => setOpen(false)} aria-label="Close phone">✕</button></header>
         <h2>{app === 'home' ? 'Your neighborhood' : app}</h2>
         <main>
-          {app === 'home' && <div className="phone-apps">{apps.map(name => <button key={name} onClick={() => setApp(name)}><img src={`/local-assets/phone/buttons/${name}.png`} alt="" />{name}</button>)}</div>}
+          {app === 'home' && <div className="phone-apps">{apps.map(name => <button key={name} onClick={() => setApp(name)}><img src={`/local-assets/phone/buttons/${name}.png`} alt="" />{name}</button>)}<button onClick={() => { setOpen(false); useSettingsStore.getState().setSaveManagerOpen(true); }}><span className="phone-glyph" aria-hidden="true">💾</span>save</button></div>}
           {app === 'contacts' && contacts.map(name => <div className="phone-contact" key={name}><img src={`/local-assets/characters/${name}.jpg`} alt={name} /><span>{name}</span></div>)}
           {app === 'map' && <><p>Current GPS</p><p>{coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}</p><p>{points.length} cached Street View references</p>{error && <p role="alert">{error}</p>}{panorama && <a href={`https://www.google.com/maps/@?api=1&map_action=pano&pano=${encodeURIComponent(panorama.pano_id)}`} target="_blank" rel="noopener noreferrer">Open nearest Street View ↗</a>}</>}
           {app === 'quests' && (mission ? <><h3>{mission.title}</h3>{mission.objectives.map(objective => <p key={objective.id}>{objective.completed ? '✓' : '○'} {objective.text}</p>)}</> : <p>No active mission.</p>)}

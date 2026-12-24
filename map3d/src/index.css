@@ -7,7 +7,6 @@
   .game-toolbar button { padding: 5px 8px !important; font-size: 10px !important; white-space: nowrap; }
   .game-keyboard-help, .game-debug-panel, .game-hardware-tip { display: none !important; }
   .game-stats { position: absolute; right: 8px; top: 48px; transform: scale(.6); transform-origin: top right; }
-  .game-mission { left: 8px !important; top: 48px !important; transform: scale(.65) !important; transform-origin: top left; }
   .game-minimap { width: 90px; height: 90px; }
   aside[aria-label="Neighborhood"] { bottom: 8px !important; right: 150px !important; max-width: 210px !important; font-size: 10px !important; }
 }
@@ -40,3 +39,11 @@ body,
     "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Apple Color Emoji",
     "Segoe UI Emoji", "Segoe UI Symbol", sans-serif;
 }
+
+/* Player view: the controls reminder sits bottom-centre, clear of objective and map. */
+.game-keyboard-help {
+  position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%);
+  flex-direction: row !important; flex-wrap: wrap; justify-content: center;
+  max-width: min(560px, calc(100vw - 440px)); border: 0 !important; background: #0008 !important;
+}
+@media (max-width: 700px) { .game-keyboard-help { bottom: 240px; max-width: 90vw; } }

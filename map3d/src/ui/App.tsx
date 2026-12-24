@@ -23,6 +23,9 @@ import { useAdminStore } from "@/state/adminStore";
 import { useMissionStore } from "@/state/missionStore";
 import { useSettingsStore, type FpsLimit } from "@/state/settingsStore";
 import { STARTER_MISSIONS } from "@/game/missions";
+import { isDevMode } from "@/state/devMode";
+
+const DEV_TOOLS = isDevMode();
 import { applySave, hasLocalSave, loadFromLocalStorage, saveToLocalStorage } from "@/game/saveGame";
 
 // Circular mini-map rendering OSM tiles + road overlay + mission blip
@@ -214,6 +217,7 @@ function App() {
   const setShowTouchControls = useSettingsStore((s) => s.setShowTouchControls);
   const setSaveManagerOpen = useSettingsStore((s) => s.setSaveManagerOpen);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [showControls, setShowControls] = useState(true);
   const [hwWarnDismissed, setHwWarnDismissed] = useState(() => {
     try { return localStorage.getItem("gta_pnagar_hw_warn") === "1"; } catch { return false; }
   });
@@ -274,7 +278,7 @@ function App() {
     document.addEventListener("fullscreenchange", onFs);
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.shiftKey && (e.key === "A" || e.key === "a")) {
+      if (DEV_TOOLS && e.shiftKey && (e.key === "A" || e.key === "a")) {
         setIsAdminOpen(true);
       }
       // M = cycle next mission when idle
@@ -306,6 +310,13 @@ function App() {
       document.removeEventListener("fullscreenchange", onFs);
     };
   }, []);
+
+  // Controls are a reminder for the first ten seconds, not furniture.
+  useEffect(() => {
+    if (shellPhase !== "playing" || DEV_TOOLS) return;
+    const timer = setTimeout(() => setShowControls(false), 10000);
+    return () => clearTimeout(timer);
+  }, [shellPhase]);
 
   const beginPlayFromMenu = () => {
     const existing = loadFromLocalStorage();
@@ -507,7 +518,7 @@ function App() {
         justifyContent: "space-between"
       }}>
         {/* Top Header / Mode Switch bar */}
-        <div className="game-toolbar" style={{
+        {DEV_TOOLS && <div className="game-toolbar" style={{
           pointerEvents: "auto",
           background: "linear-gradient(to bottom, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.8))",
           backdropFilter: "blur(8px)",
@@ -688,16 +699,16 @@ function App() {
               {isFullscreen ? "EXIT" : "FULL"}
             </button>
           </div>
-        </div>
+        </div>}
 
         {/* Live Weather Widget */}
-        <WeatherWidget />
+        {DEV_TOOLS && <WeatherWidget />}
 
         {/* Middle HUD components */}
         <div style={{ display: "flex", justifyContent: "space-between", flexGrow: 1, padding: "20px" }}>
           
           {/* Top Left Keyboard Info Panel */}
-          <div className="game-keyboard-help" style={{
+          {showControls ? <div className="game-keyboard-help" style={{
             backgroundColor: "rgba(15, 23, 42, 0.85)",
             border: "2px solid #1e293b",
             padding: "12px",
@@ -727,10 +738,10 @@ function App() {
                 <div><span style={{ color: "#38bdf8", fontWeight: "bold" }}>[SPACE]</span> JUMP</div>
                 <div><span style={{ color: "#38bdf8", fontWeight: "bold" }}>[CLICK]</span> LOCK / PUNCH</div>
                 <div><span style={{ color: "#f59e0b", fontWeight: "bold" }}>[F]</span> ENTER / EXIT VEHICLE</div>
-                <div><span style={{ color: "#a855f7", fontWeight: "bold" }}>[M]</span> MISSION</div>
+                <div><span style={{ color: "#a855f7", fontWeight: "bold" }}>[P]</span> PHONE</div>
               </>
             )}
-          </div>
+          </div> : <div />}
 
           {/* Top Right Retro GTA Stats HUD */}
           <div className="game-stats" style={{
@@ -740,7 +751,7 @@ function App() {
             gap: 8
           }}>
             {/* Cash Counter */}
-            <div style={{
+            {DEV_TOOLS && <div style={{
               display: "flex",
               alignItems: "center",
               color: "#22c55e",
@@ -750,10 +761,10 @@ function App() {
             }}>
               <span style={{ marginRight: "6px", fontSize: "32px" }}>₹</span>
               <span>{cash.toLocaleString()}</span>
-            </div>
+            </div>}
 
             {/* Health Bar (Heart) */}
-            <div style={{
+            <div aria-label="Health" style={{
               display: "flex",
               alignItems: "center",
               gap: 12,
@@ -780,7 +791,7 @@ function App() {
             </div>
 
             {/* Wanted Level Stars */}
-            <div style={{ display: "flex", gap: 4 }}>
+            {(wantedStars > 0 || DEV_TOOLS) && <div style={{ display: "flex", gap: 4 }}>
               {[1, 2, 3, 4, 5].map((s) => (
                 <Star
                   key={s}
@@ -790,7 +801,7 @@ function App() {
                   strokeWidth={3}
                 />
               ))}
-            </div>
+            </div>}
 
             {/* Vehicle Speed */}
             {isInVehicle && (
@@ -1009,7 +1020,7 @@ function App() {
       )}
 
       {/* Crosshair when pointer locked */}
-      {shellPhase === "playing" && pointerLocked && health > 0 && mode === "play" && (
+      {DEV_TOOLS && shellPhase === "playing" && pointerLocked && health > 0 && mode === "play" && (
         <div style={{
           position: "absolute",
           top: "50%",
@@ -1030,22 +1041,22 @@ function App() {
         </div>
       )}
 
-      <CheatConsole />
-      <div className="game-debug-panel"><AssetStreamingDashboard /></div>
+      {DEV_TOOLS && <CheatConsole />}
+      {DEV_TOOLS && <div className="game-debug-panel"><AssetStreamingDashboard /></div>}
       {shellPhase === "playing" && <MissionUI />}
       {shellPhase === "playing" && <NeighborhoodInfo places={mapData.places} />}
       {shellPhase === "playing" && <GamePhone />}
       {shellPhase === "playing" && <InteractPrompt />}
       {shellPhase === "playing" && <GDevelopHost />}
       <AudioSystem />
-      <AdminGameEngine />
+      {DEV_TOOLS && <AdminGameEngine />}
       <CharacterSelect />
       <SaveManager />
       {shellPhase === "menu" && <StartMenu onPlay={beginPlayFromMenu} />}
       {shellPhase === "clickstart" && <ClickToStart onStart={confirmClickStart} />}
       {showTouchControls && mode === "play" && shellPhase === "playing" && <TouchControls />}
 
-      {!hwWarnDismissed && shellPhase === "playing" && (
+      {DEV_TOOLS && !hwWarnDismissed && shellPhase === "playing" && (
         <div className="game-hardware-tip"
           style={{
             position: "absolute",

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useCarStore } from '@/state/carStore';
+import { isDevMode } from '@/state/devMode';
 import { haversineMeters } from '@/game/geo';
 import { loadStreetViewGrid, nearestStreetView, type StreetViewPoint } from '@/game/streetview';
 
@@ -23,6 +24,7 @@ export function NeighborhoodInfo({places}: {places:any[]}) {
     update();const timer=setInterval(update,1500);
     return ()=>{active=false;clearInterval(timer);};
   },[places]);
+  if(!isDevMode())return <small style={{position:'absolute',right:10,bottom:6,fontSize:10,color:'#fff',opacity:.55,textShadow:'0 1px 2px #000',zIndex:20,pointerEvents:'none'}}>© OpenStreetMap contributors · Open-Meteo / Copernicus DEM</small>;
   return <aside aria-label="Neighborhood" style={{position:'absolute',right:12,bottom:150,maxWidth:240,padding:'10px 12px',background:'rgba(15,23,42,.8)',borderRadius:8,color:'#f8fafc',fontSize:12,zIndex:20,pointerEvents:'auto'}}>
     <div>{label}</div>
     {panorama&&<a style={{color:'#7dd3fc'}} href={`https://www.google.com/maps/@?api=1&map_action=pano&pano=${encodeURIComponent(panorama.pano_id)}`} target="_blank" rel="noopener noreferrer">View this area in Google Street View ↗</a>}

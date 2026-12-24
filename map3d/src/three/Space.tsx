@@ -3,7 +3,7 @@ import { AuthoredBuilding, PipelineReplacement } from "./AuthoredBuilding";
 import { hasAuthoredBuilding, pipelineAsset } from "@/game/authoredBuildings";
 import React, { useEffect, useState, useMemo, useRef } from "react";
 import { Canvas, useThree, useFrame } from "@react-three/fiber";
-import { Html } from "@react-three/drei";
+import { WorldLabel as Html } from "@/components/WorldLabel";
 import * as THREE from "three";
 import { useActionStore } from "@/state/exportStore";
 import { GLTFExporter } from "three/examples/jsm/Addons.js";

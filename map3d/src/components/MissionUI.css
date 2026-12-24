@@ -1,0 +1,7 @@
+.game-mission{position:absolute;left:24px;top:24px;max-width:min(340px,calc(100vw - 200px));padding:2px 0 2px 12px;border-left:3px solid #e0a43a;color:#f6efe2;text-shadow:0 1px 3px #000,0 0 12px #0009;pointer-events:none;z-index:10}
+.game-mission h3{margin:0;font-size:13px;font-weight:700;color:#e0a43a}
+.game-mission ul{margin:3px 0 0;padding:0;list-style:none}
+.game-mission li{font-size:17px;font-weight:600;line-height:1.35}
+.game-mission p{margin:4px 0 0;font-size:16px;font-variant-numeric:tabular-nums}
+.game-mission .urgent{color:#ff8a70}
+.phone-glyph{font-size:40px;line-height:56px}
