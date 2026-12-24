@@ -67,3 +67,16 @@ Most reduce to a few shared engines, so they can be added in families instead of
 4. **Ball games:** Tunnel, then gully cricket.
 5. **Kabaddi, kho-kho**, then the book families.
 6. **Sitting games:** Kallu Kaddi, Beyblade, Mafia, Truth or Dare. Then Treasure Hunt, Human Chess, Doctor Doctor, Pyramid.
+
+## Local colour from the user's page (padmanabhanagar_memes)
+
+Seen so far without logging in (12 of the posts as pictures, one opened; the rest wait for a login):
+
+- SLV: gatti chutney gone by the time you arrive in the morning; the compulsory Sunday coffee meet-up outside.
+- Agarwal Bhavan's unlimited pani puri and free sweet samples, now gone and missed.
+- Ice Cafe next to SLV, remembered fondly. "Bring back" Badalamane Cafe.
+- DG (Devegowda) signal: racing when it is finally green. DG petrol bunk and Dose Adda at 4 AM.
+- Shopkeepers giving a Kaccha Mango Bite instead of one rupee change.
+- Garbage heaps; ethanol-mixed petrol.
+
+Use the situations and places, in our own words and art. Not other people's comments, names, faces or meme pictures.
