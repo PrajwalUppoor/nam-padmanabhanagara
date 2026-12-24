@@ -1,3 +1,4 @@
+import { isInWe4Area } from "@/we4/area";
 import React, { Suspense, useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Billboard, useGLTF } from "@react-three/drei";
@@ -498,6 +499,7 @@ export function WorldCraftLayer() {
           case "sprite":
             return <SpriteMesh key={o.id} spec={o} />;
           case "tree":
+            if (isInWe4Area(o.lat, o.lng)) return null; // photo trees grow here instead
             return <TreeMesh key={o.id} spec={o} />;
           case "footpath":
             return (

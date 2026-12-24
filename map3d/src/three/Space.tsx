@@ -1,5 +1,8 @@
 import { palmCrownGeometry } from "./palmGeometry";
 import { AuthoredBuilding, PipelineReplacement } from "./AuthoredBuilding";
+import StreetKit from "@/we4/StreetKit";
+import { getCity } from "@/we4/city";
+import { isInWe4Area, onOpenPlot } from "@/we4/area";
 import { hasAuthoredBuilding, pipelineAsset } from "@/game/authoredBuildings";
 import React, { useEffect, useState, useMemo, useRef } from "react";
 import { Canvas, useThree, useFrame } from "@react-three/fiber";
@@ -205,13 +208,13 @@ function createAsphaltTexture() {
   canvas.height = size;
   const ctx = canvas.getContext("2d");
   if (ctx) {
-    ctx.fillStyle = "#3a3a3e";
+    ctx.fillStyle = "#3b3937";
     ctx.fillRect(0, 0, size, size);
     // Aggregate / bitumen noise — dense enough to read from camera distance
     for (let i = 0; i < 22000; i++) {
       const x = Math.random() * size;
       const y = Math.random() * size;
-      const g = 40 + Math.floor(Math.random() * 70);
+      const g = 38 + Math.floor(Math.random() * 42);
       ctx.fillStyle = `rgba(${g}, ${g - 1}, ${g - 3}, ${0.2 + Math.random() * 0.5})`;
       ctx.fillRect(x, y, 1 + (Math.random() > 0.65 ? 1 : 0), 1 + (Math.random() > 0.75 ? 1 : 0));
     }
@@ -227,7 +230,7 @@ function createAsphaltTexture() {
     // Faint tire wear bands
     for (let lane = 0; lane < 4; lane++) {
       const lx = 60 + lane * 110;
-      ctx.fillStyle = "rgba(18, 18, 20, 0.16)";
+      ctx.fillStyle = "rgba(18, 18, 20, 0.07)";
       ctx.fillRect(lx, 0, 22 + Math.random() * 12, size);
     }
     // Small potholes / aggregate loss
@@ -1578,6 +1581,24 @@ function StreetLamp({ lat, lng, offset = [0, 0] }: { lat: number; lng: number; o
 }
 
 // Land-use / park / water polygons from OSM (MapLibre landuse + water layers)
+let grassTexture: THREE.CanvasTexture | null = null;
+/** Worn playground grass: dusty olive with bare earth showing through. One tile covers 9 m. */
+function getGrassTexture() {
+  if (grassTexture) return grassTexture;
+  const c = document.createElement("canvas"); c.width = c.height = 512;
+  const x = c.getContext("2d")!; x.fillStyle = "#5d5f35"; x.fillRect(0, 0, 512, 512);
+  const spot = (px: number, py: number, r: number, color: string) => {
+    for (const ox of [-512, 0, 512]) for (const oy of [-512, 0, 512]) {
+      if (px + ox + r < 0 || px + ox - r > 512 || py + oy + r < 0 || py + oy - r > 512) continue;
+      const g = x.createRadialGradient(px + ox, py + oy, 0, px + ox, py + oy, r); g.addColorStop(0, color); g.addColorStop(1, color.replace(/[\d.]+\)$/, "0)")); x.fillStyle = g; x.fillRect(px + ox - r, py + oy - r, r * 2, r * 2);
+    }
+  };
+  for (let i = 0; i < 46; i++) spot(Math.random() * 512, Math.random() * 512, 25 + Math.random() * 60, i % 2 ? "rgba(132,108,72,0.42)" : "rgba(58,72,34,0.45)");
+  for (let i = 0; i < 15000; i++) { x.fillStyle = `hsla(${52 + Math.random() * 34}, ${20 + Math.random() * 22}%, ${18 + Math.random() * 28}%, .5)`; x.fillRect(Math.random() * 512, Math.random() * 512, 1.3, 2.5 + Math.random() * 3); }
+  grassTexture = new THREE.CanvasTexture(c); grassTexture.colorSpace = THREE.SRGBColorSpace; grassTexture.wrapS = grassTexture.wrapT = THREE.RepeatWrapping; grassTexture.repeat.set(1 / 9, 1 / 9); grassTexture.anisotropy = 8;
+  return grassTexture;
+}
+
 function LandUseMesh({ zone }: { zone: any }) {
   const mesh = useMemo(() => {
     let geom = zone.geometry;
@@ -1611,12 +1632,14 @@ function LandUseMesh({ zone }: { zone: any }) {
     t === "forest" || t === "wood" || t === "orchard" ? "#2f6b3a" :
     t === "scrub" ? "#6b8f5a" :
     "#5a9e5a";
-  const y = t === "water" || t.includes("water") ? ROAD_Y - 0.06 : ROAD_Y - 0.08;
+  const green = !(t === "water" || t.includes("water"));
+  const y = t === "water" || t.includes("water") ? ROAD_Y - 0.06 : ROAD_Y - 0.006;
 
   return (
     <mesh geometry={mesh} position={[0, y, 0]} receiveShadow={false}>
       <meshStandardMaterial
-        color={color}
+        color={green ? "#ffffff" : color}
+        map={green ? getGrassTexture() : null}
         roughness={t === "water" || t.includes("water") ? 0.25 : 0.95}
         metalness={t === "water" || t.includes("water") ? 0.15 : 0}
         transparent={t === "water" || t.includes("water")}
@@ -2092,7 +2115,7 @@ function TileGroup({
         const first = project(geom[0].lat, geom[0].lng);
         if (Math.floor(first.x / TILE_SIZE) !== gx || Math.floor(-first.y / TILE_SIZE) !== gz) return null;
         return <React.Fragment key={road.id}>
-          <UtilityPolesForRoad road={road} />
+          {!geom.some((p: any) => isInWe4Area(Number(p.lat), Number(p.lng))) && <UtilityPolesForRoad road={road} />}
           {["primary", "secondary"].includes(road.road_type) && <>
             <StreetFurnitureForRoad road={road} /><BBMPRoadDivider road={road} />
           </>}
@@ -2203,6 +2226,10 @@ function SpaceScene({
   const [activeTiles, setActiveTiles] = useState<string[]>([]);
   const TILE_SIZE = 150;
 
+  const city = useMemo(() => getCity(mapData.buildings || [], mapData.roads || []), [mapData]);
+  // Kit houses collide along their true walls (see kitWalls), not as square boxes.
+  const boxBuildings = useMemo(() => (mapData.buildings || []).filter((b: any) => !city.ids.has(String(b.id))), [mapData, city]);
+
   // Group all database features into spatial grid tiles once mapData loads
   const tileMap = useMemo(() => {
     const map: Record<string, { buildings: any[], roads: any[], vegetation: any[], trafficInfra: any[], places: any[], landUse: any[] }> = {};
@@ -2214,14 +2241,6 @@ function SpaceScene({
       return map[key];
     };
 
-    // Known open grounds/parks/plots where redundant building boxes should not spawn
-    const emptyPlots = [
-      { lat: 12.9165, lng: 77.5575, radiusM: 40 }, // Puttalingaiah Ground
-      { lat: 12.9188, lng: 77.5568, radiusM: 35 }, // Banagiri Park open area
-      { lat: 12.9154, lng: 77.5615, radiusM: 32 }, // Kadirenahalli Park open zone
-      { lat: 12.9175, lng: 77.5555, radiusM: 20 }, // Devegowda forecourt
-    ];
-
     // 1. Group buildings (with redundant plot and degenerate sliver filtering)
     if (mapData.buildings) {
       mapData.buildings.forEach((bld: any) => {
@@ -2231,23 +2250,16 @@ function SpaceScene({
         }
         if (!geom || geom.length < 3) return;
 
-        let latSum = 0, lngSum = 0;
         let xSum = 0, ySum = 0;
         geom.forEach((pt: any) => {
-          latSum += pt.lat;
-          lngSum += pt.lng;
           const proj = project(pt.lat, pt.lng);
           xSum += proj.x;
           ySum += proj.y;
         });
-        const avgLat = latSum / geom.length;
-        const avgLng = lngSum / geom.length;
-
         // Skip buildings spawned inside empty playgrounds/parks
-        for (const plot of emptyPlots) {
-          const dM = Math.hypot((avgLat - plot.lat) * 111000, (avgLng - plot.lng) * 108000);
-          if (dM <= plot.radiusM) return;
-        }
+        if (onOpenPlot(geom)) return;
+        // The street kit draws the friends' streets.
+        if (city.ids.has(String(bld.id)) && !hasAuthoredBuilding(bld.id)) return;
 
         const cx = xSum / geom.length;
         const cz = -ySum / geom.length;
@@ -2283,6 +2295,7 @@ function SpaceScene({
     // 3. Group vegetation
     if (mapData.vegetation) {
       mapData.vegetation.forEach((tree: any) => {
+        if (isInWe4Area(Number(tree.lat), Number(tree.lng)) && !pipelineAsset('vegetation', tree.id)) return;
         const proj = project(tree.lat, tree.lng);
         const gx = Math.floor(proj.x / TILE_SIZE);
         const gz = Math.floor(-proj.y / TILE_SIZE);
@@ -2363,7 +2376,7 @@ function SpaceScene({
       <RenderBudget />
       <VisualQualityController />
       <WorldCraftBootstrap />
-      <GamePhysics buildings={mapData.buildings || []}>
+      <GamePhysics buildings={boxBuildings}>
       <DayNightCycle />
       <WeatherAtmosphereSystem />
       <AdminFog />
@@ -2376,6 +2389,7 @@ function SpaceScene({
       <Terrain elevation={mapData.elevation} />
       <TileManager playerRef={playerRef} onActiveTilesChange={setActiveTiles} />
       <CityRoads roads={activeRoads} />
+      <StreetKit city={city} />
       
       {activeTiles.map(key => {
         const tile = tileMap[key];
@@ -2416,7 +2430,7 @@ function SpaceScene({
       })}
 
       <InputFrame />
-      <Car ref={playerRef} buildings={mapData.buildings} vegetation={mapData.vegetation} />
+      <Car ref={playerRef} buildings={boxBuildings} vegetation={mapData.vegetation} />
       <Vehicles playerGroupRef={playerRef} />
       <PoliceChase playerRef={playerRef} />
       <WantedDecay />

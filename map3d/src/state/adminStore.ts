@@ -35,7 +35,7 @@ export interface AdminState {
   missions: AdminMission[];
   
   // Environment
-  timeOfDay: "morning" | "noon" | "sunset" | "night";
+  timeOfDay: "morning" | "noon" | "afternoon" | "sunset" | "night";
   fogDensity: number;
   rainEnabled: boolean;
   streetLightsOn: boolean;
@@ -106,7 +106,7 @@ export const useAdminStore = create<AdminState>((set, get) => ({
     }
   ],
   
-  timeOfDay: "noon",
+  timeOfDay: "afternoon",
   fogDensity: 0.002,
   rainEnabled: false,
   streetLightsOn: false,
@@ -153,7 +153,7 @@ export const useAdminStore = create<AdminState>((set, get) => ({
         if (data.missions) set({ missions: data.missions });
         if (data.environment) {
           set({
-            timeOfDay: data.environment.timeOfDay || "noon",
+            timeOfDay: data.environment.timeOfDay || "afternoon",
             fogDensity: data.environment.fogDensity || 0.002,
             rainEnabled: !!data.environment.rainEnabled,
             streetLightsOn: !!data.environment.streetLightsOn,

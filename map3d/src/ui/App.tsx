@@ -1,3 +1,4 @@
+import FilmLook from "@/we4/FilmLook";
 import { useEffect, useState, useRef } from "react";
 import { Space } from "../three/Space";
 import { loadMapData } from "../game/loadMap";
@@ -1045,6 +1046,7 @@ function App() {
       {DEV_TOOLS && <div className="game-debug-panel"><AssetStreamingDashboard /></div>}
       {shellPhase === "playing" && <MissionUI />}
       {shellPhase === "playing" && <NeighborhoodInfo places={mapData.places} />}
+      {shellPhase === "playing" && <FilmLook />}
       {shellPhase === "playing" && <GamePhone />}
       {shellPhase === "playing" && <InteractPrompt />}
       {shellPhase === "playing" && <GDevelopHost />}

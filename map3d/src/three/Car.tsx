@@ -11,6 +11,7 @@ import { VEHICLE_SPECS, GROUND_Y } from "@/game/vehicles";
 import { projectRoadside } from "@/game/modelFit";
 import { GEO_SCALE, REF_LAT, REF_LNG, project, unproject, haversineMeters } from "@/game/geo";
 import { getCharacterPerks } from "@/game/characters";
+import { kitWalls } from "@/we4/city";
 import { queryObstacles } from "@/game/obstacleRegistry";
 import {
   buildBuildingHash,
@@ -375,10 +376,15 @@ const Car = React.forwardRef<THREE.Group, { buildings?: any[]; vegetation?: any[
       const radius = isInVehicle ? 1.35 : 0.4;
       let px = t.x;
       let pz = t.z;
-      const boxes = queryBuildingBoxes(buildingHash, px, pz, 1);
-      for (const b of boxes) {
-        if (t.y > b.maxY + 0.5) continue;
-        const sep = separateCircleFromAabb(px, pz, radius, b);
+      const separations = queryBuildingBoxes(buildingHash, px, pz, 1)
+        .filter((b) => t.y <= b.maxY + 0.5)
+        .map((b) => () => separateCircleFromAabb(px, pz, radius, b));
+      separations.push(() => {
+        const clear = kitWalls()?.resolve(px, pz, radius, t.y);
+        return clear ? new THREE.Vector2(clear.x - px, clear.z - pz) : null;
+      });
+      for (const separate of separations) {
+        const sep = separate();
         if (sep) {
           px += sep.x;
           pz += sep.y;
@@ -480,15 +486,24 @@ const Car = React.forwardRef<THREE.Group, { buildings?: any[]; vegetation?: any[
 
       const tr = rb.translation();
       const camDist = useCarStore.getState().cameraDistance;
-      const baseDist = isInVehicle ? 9 : 6.2;
-      const baseHeight = isInVehicle ? 3.6 : 2.6;
+      const baseDist = isInVehicle ? 8 : 4.4;
+      const baseHeight = isInVehicle ? 3 : 2.0;
       const dist = baseDist * camDist;
       const height = baseHeight + Math.sin(camPitch.current) * 4;
       _camOffset.set(Math.sin(camYaw.current) * dist, height, Math.cos(camYaw.current) * dist);
       _desiredCam.set(tr.x, tr.y, tr.z).add(_camOffset);
+      // Pull the camera in rather than letting it look out from inside a house.
+      const walls = kitWalls(), eye = tr.y + 1.5;
+      if (walls) for (let k = 1; k <= 14; k++) {
+        const f = k / 14, y = eye + (_desiredCam.y - eye) * f;
+        if (!walls.blocksView(tr.x + _camOffset.x * f, tr.z + _camOffset.z * f, 0.3, y)) continue;
+        const keep = Math.max(0.16, (k - 1) / 14);
+        _desiredCam.set(tr.x + _camOffset.x * keep, eye + (_desiredCam.y - eye) * keep, tr.z + _camOffset.z * keep);
+        break;
+      }
       const follow = 1 - Math.exp(-28 * dt);
       camera.position.lerp(_desiredCam, follow);
-      _lookAt.set(tr.x, tr.y + (isInVehicle ? 1.8 : 1.4), tr.z);
+      _lookAt.set(tr.x, tr.y + (isInVehicle ? 1.7 : 1.5), tr.z);
       camera.lookAt(_lookAt);
       if (import.meta.env.DEV) (window as any).__GTA_MOTION__ = {
         x: tr.x, z: tr.z, yaw: playerYaw.current, cameraYaw: camYaw.current,

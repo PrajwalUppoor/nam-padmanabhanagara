@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import { WorldLabel as Html } from "@/components/WorldLabel";
 import * as THREE from "three";
+import { isInWe4Area } from "@/we4/area";
 import { PNAGAR_LANDMARKS, type PNagarLandmark } from "@/game/pnagarLandmarks";
 import { latLngToWorld } from "./geoWorld";
 import { GROUND_Y } from "@/game/vehicles";
@@ -309,6 +310,8 @@ export function IconicLandmarksLayer() {
           case "flyover_span":
             return <FlyoverKit key={lm.id} lm={lm} />;
           case "traditional_cluster":
+            // The street kit already draws the real houses here.
+            if (isInWe4Area(lm.lat, lm.lng)) return null;
             return <TraditionalCluster key={lm.id} lm={lm} />;
           default:
             return <MarkerOnly key={lm.id} lm={lm} />;

@@ -653,7 +653,7 @@ export function AdminGameEngine() {
                     Select Time of Day
                   </label>
                   <div style={{ display: "flex", gap: "12px" }}>
-                    {(["morning", "noon", "sunset", "night"] as const).map((t) => (
+                    {(["morning", "noon", "afternoon", "sunset", "night"] as const).map((t) => (
                       <button
                         key={t}
                         onClick={() => setTimeOfDay(t)}

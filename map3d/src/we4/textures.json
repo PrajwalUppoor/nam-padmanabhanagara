@@ -1,0 +1,427 @@
+{
+ "size": 512,
+ "columns": 8,
+ "layers": [
+  {
+   "name": "gate_slat",
+   "kind": "gate",
+   "layer": 0,
+   "m": [
+    3.4,
+    1.7
+   ],
+   "color": "#92775e"
+  },
+  {
+   "name": "gate_jali",
+   "kind": "gate",
+   "layer": 1,
+   "m": [
+    3.4,
+    1.9
+   ],
+   "color": "#7f6d62"
+  },
+  {
+   "name": "gate_scroll",
+   "kind": "gate",
+   "layer": 2,
+   "m": [
+    2.6,
+    2.0
+   ],
+   "color": "#5e4d44"
+  },
+  {
+   "name": "gate_white",
+   "kind": "gate",
+   "layer": 3,
+   "m": [
+    3.6,
+    1.5
+   ],
+   "color": "#786d6a"
+  },
+  {
+   "name": "gate_stud",
+   "kind": "gate",
+   "layer": 4,
+   "m": [
+    2.8,
+    1.9
+   ],
+   "color": "#7e554f"
+  },
+  {
+   "name": "gate_pink",
+   "kind": "gate",
+   "layer": 5,
+   "m": [
+    2.4,
+    2.0
+   ],
+   "color": "#7d7077"
+  },
+  {
+   "name": "gate_small",
+   "kind": "door",
+   "layer": 6,
+   "m": [
+    1.1,
+    1.7
+   ],
+   "color": "#7c7269"
+  },
+  {
+   "name": "comp_cream",
+   "kind": "compound",
+   "layer": 7,
+   "m": [
+    2.6,
+    1.6
+   ],
+   "color": "#957c67"
+  },
+  {
+   "name": "comp_arch",
+   "kind": "compound",
+   "layer": 8,
+   "m": [
+    5.0,
+    1.5
+   ],
+   "color": "#7e7664"
+  },
+  {
+   "name": "comp_blue",
+   "kind": "compound",
+   "layer": 9,
+   "m": [
+    3.4,
+    1.4
+   ],
+   "color": "#5d6375"
+  },
+  {
+   "name": "comp_wood",
+   "kind": "compound",
+   "layer": 10,
+   "m": [
+    3.4,
+    1.5
+   ],
+   "color": "#70534d"
+  },
+  {
+   "name": "balc_scroll",
+   "kind": "balcony",
+   "layer": 11,
+   "m": [
+    5.2,
+    1.15
+   ],
+   "color": "#84766a"
+  },
+  {
+   "name": "balc_purple",
+   "kind": "balcony",
+   "layer": 12,
+   "m": [
+    3.4,
+    1.3
+   ],
+   "color": "#a28573"
+  },
+  {
+   "name": "balc_grill",
+   "kind": "balcony",
+   "layer": 13,
+   "m": [
+    3.6,
+    1.1
+   ],
+   "color": "#677083"
+  },
+  {
+   "name": "balc_baluster",
+   "kind": "balcony",
+   "layer": 14,
+   "m": [
+    5.6,
+    1.1
+   ],
+   "color": "#7c7463"
+  },
+  {
+   "name": "balc_plain",
+   "kind": "balcony",
+   "layer": 15,
+   "m": [
+    4.0,
+    1.1
+   ],
+   "color": "#98928f"
+  },
+  {
+   "name": "win_double",
+   "kind": "window",
+   "layer": 16,
+   "m": [
+    1.7,
+    1.4
+   ],
+   "color": "#7b726d"
+  },
+  {
+   "name": "win_grid",
+   "kind": "window",
+   "layer": 17,
+   "m": [
+    1.7,
+    1.5
+   ],
+   "color": "#8c7063"
+  },
+  {
+   "name": "win_wood",
+   "kind": "window",
+   "layer": 18,
+   "m": [
+    1.3,
+    1.2
+   ],
+   "color": "#704e43"
+  },
+  {
+   "name": "win_slide",
+   "kind": "window",
+   "layer": 19,
+   "m": [
+    1.6,
+    1.3
+   ],
+   "color": "#848186"
+  },
+  {
+   "name": "win_white",
+   "kind": "window",
+   "layer": 20,
+   "m": [
+    1.2,
+    1.2
+   ],
+   "color": "#726857"
+  },
+  {
+   "name": "win_cage",
+   "kind": "window",
+   "layer": 21,
+   "m": [
+    3.2,
+    1.6
+   ],
+   "color": "#766a5f"
+  },
+  {
+   "name": "win_round",
+   "kind": "window",
+   "layer": 22,
+   "m": [
+    1.0,
+    1.0
+   ],
+   "color": "#957d6f"
+  },
+  {
+   "name": "door_porch",
+   "kind": "door",
+   "layer": 23,
+   "m": [
+    1.8,
+    2.3
+   ],
+   "color": "#7e503f"
+  },
+  {
+   "name": "door_wood",
+   "kind": "door",
+   "layer": 24,
+   "m": [
+    1.1,
+    2.1
+   ],
+   "color": "#764a42"
+  },
+  {
+   "name": "apt_white",
+   "kind": "apartment",
+   "layer": 25,
+   "m": [
+    11,
+    13
+   ],
+   "color": "#b4b0b1"
+  },
+  {
+   "name": "apt_peach",
+   "kind": "apartment",
+   "layer": 26,
+   "m": [
+    14,
+    13
+   ],
+   "color": "#97857d"
+  },
+  {
+   "name": "front_stairs",
+   "kind": "front",
+   "layer": 27,
+   "m": [
+    10.5,
+    8.2
+   ],
+   "color": "#877d79"
+  },
+  {
+   "name": "wall_cream",
+   "kind": "wall",
+   "layer": 28,
+   "m": [
+    3,
+    3
+   ],
+   "color": "#b9ac9d"
+  },
+  {
+   "name": "wall_pink",
+   "kind": "wall",
+   "layer": 29,
+   "m": [
+    3,
+    3
+   ],
+   "color": "#b9a6a2"
+  },
+  {
+   "name": "wall_peach",
+   "kind": "wall",
+   "layer": 30,
+   "m": [
+    3,
+    3
+   ],
+   "color": "#c2ab9f"
+  },
+  {
+   "name": "wall_blue",
+   "kind": "wall",
+   "layer": 31,
+   "m": [
+    3,
+    3
+   ],
+   "color": "#94acd2"
+  },
+  {
+   "name": "wall_yellow",
+   "kind": "wall",
+   "layer": 32,
+   "m": [
+    3,
+    3
+   ],
+   "color": "#c9a781"
+  },
+  {
+   "name": "wall_ochre",
+   "kind": "wall",
+   "layer": 33,
+   "m": [
+    3,
+    3
+   ],
+   "color": "#cf9c66"
+  },
+  {
+   "name": "wall_white",
+   "kind": "wall",
+   "layer": 34,
+   "m": [
+    3,
+    3
+   ],
+   "color": "#b2b2b8"
+  },
+  {
+   "name": "wall_stone",
+   "kind": "wall",
+   "layer": 35,
+   "m": [
+    2,
+    2.4
+   ],
+   "color": "#6d6b6a"
+  },
+  {
+   "name": "wall_stain",
+   "kind": "wall",
+   "layer": 36,
+   "m": [
+    2,
+    2
+   ],
+   "color": "#b8a995"
+  },
+  {
+   "name": "wall_slate",
+   "kind": "wall",
+   "layer": 37,
+   "m": [
+    3,
+    3
+   ],
+   "color": "#515258"
+  },
+  {
+   "name": "road",
+   "kind": "ground",
+   "layer": 38,
+   "m": [
+    2.4,
+    2.4
+   ],
+   "color": "#5d5858"
+  },
+  {
+   "name": "slabs",
+   "kind": "ground",
+   "layer": 39,
+   "m": [
+    2.4,
+    2.4
+   ],
+   "color": "#807670"
+  },
+  {
+   "name": "dirt",
+   "kind": "ground",
+   "layer": 40,
+   "m": [
+    3,
+    3
+   ],
+   "color": "#6f645d"
+  },
+  {
+   "name": "bark",
+   "kind": "wall",
+   "layer": 41,
+   "m": [
+    0.8,
+    2.4
+   ],
+   "color": "#554741"
+  }
+ ],
+ "foliage": 4
+}
