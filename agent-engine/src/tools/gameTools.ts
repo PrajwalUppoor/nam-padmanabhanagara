@@ -116,7 +116,7 @@ export const GAME_TOOL_DEFINITIONS = [
   },
 ] as const;
 
-const GEO_SCALE = 51000;
+const GEO_SCALE = 111195; // keep equal to map3d/src/game/geo.ts
 const REF_LAT = (GEO_BOUNDS.south + GEO_BOUNDS.north) / 2;
 const REF_LNG = (GEO_BOUNDS.west + GEO_BOUNDS.east) / 2;
 const GROUND_Y = 0.42;

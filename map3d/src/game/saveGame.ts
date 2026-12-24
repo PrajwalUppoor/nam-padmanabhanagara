@@ -4,6 +4,8 @@
 import { useCarStore } from "@/state/carStore";
 import { useMissionStore, type Mission } from "@/state/missionStore";
 import { STARTER_MISSIONS } from "@/game/missions";
+import { WORLD_SCALE_VERSION } from "@/game/geo";
+import { savedPosition } from "@/game/saveMigration";
 
 export const SAVE_VERSION = 1;
 export const SAVE_SLOT_COUNT = 8;
@@ -11,8 +13,13 @@ export const SAVE_LS_KEY = "gta_pnagar_save_v1"; // legacy single save → slot 
 export const SAVE_SLOTS_KEY = "gta_pnagar_slots_v1";
 export const ACTIVE_SLOT_KEY = "gta_pnagar_active_slot";
 
+/** Same road spawn the game starts from */
+export const DEFAULT_SPAWN = { lat: 12.92148, lng: 77.56005 };
+
 export type GameSave = {
   version: number;
+  /** Absent on saves made in the old 46%-size world */
+  worldScaleVersion?: number;
   savedAt: string;
   label?: string;
   player: {
@@ -40,6 +47,7 @@ export function captureSave(label?: string): GameSave {
   const mission = useMissionStore.getState();
   return {
     version: SAVE_VERSION,
+    worldScaleVersion: WORLD_SCALE_VERSION,
     savedAt: new Date().toISOString(),
     label,
     player: {
@@ -72,8 +80,9 @@ export function applySave(save: GameSave): { ok: true } | { ok: false; error: st
 
   const car = useCarStore.getState();
   car.exitVehicle();
-  car.setPlayerCoords({ lat: save.player.lat, lng: save.player.lng });
-  car.teleportTo({ lat: save.player.lat, lng: save.player.lng });
+  const position = savedPosition(save, DEFAULT_SPAWN);
+  car.setPlayerCoords(position);
+  car.teleportTo(position);
   car.setHealth(save.player.health);
   car.setCash(save.player.cash);
   car.setWantedStars(save.player.wantedStars);
@@ -181,6 +190,7 @@ export function makeHundredPercentSave(): GameSave {
   const car = useCarStore.getState();
   return {
     version: SAVE_VERSION,
+    worldScaleVersion: WORLD_SCALE_VERSION,
     savedAt: new Date().toISOString(),
     label: "100%",
     player: {

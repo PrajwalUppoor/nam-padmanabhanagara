@@ -153,6 +153,19 @@ const Car = React.forwardRef<THREE.Group, { buildings?: any[]; vegetation?: any[
       clearTeleport();
     }, [teleportCoords, clearTeleport]);
 
+    // Dev/test hook: put the player exactly on a point, facing a heading.
+    useEffect(() => {
+      if (!import.meta.env.DEV) return;
+      (window as any).__GTA_TOUR__ = (lat: number, lng: number, yaw = 0) => {
+        const p = project(lat, lng);
+        bodyRef.current?.setTranslation({ x: p.x, y: GROUND_Y + 1.0, z: -p.y }, true);
+        bodyRef.current?.setLinvel({ x: 0, y: 0, z: 0 }, true);
+        camYaw.current = yaw;
+        playerYaw.current = yaw;
+      };
+      return () => { delete (window as any).__GTA_TOUR__; };
+    }, []);
+
     useEffect(() => {
       if (health !== 0) return;
       speedRef.current = 0;

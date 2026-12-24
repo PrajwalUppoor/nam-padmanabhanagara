@@ -11,7 +11,7 @@ const rawConnUrl = (process.env.SUPABASE_CONNECTION_URL || process.env.SUPABSE_C
 const dbPass = process.env.SUPABASE_DB_PASS || '';
 const connectionString = rawConnUrl.replace('[YOUR-PASSWORD]', dbPass);
 
-const scale = 51000;
+const scale = 111195;
 const refLat = 12.91465;
 const refLng = 77.5564;
 

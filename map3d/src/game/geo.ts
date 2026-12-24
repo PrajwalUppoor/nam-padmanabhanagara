@@ -4,7 +4,9 @@
  */
 import * as THREE from "three";
 
-export const GEO_SCALE = 51000;
+export const GEO_SCALE = 111195; // metres per degree: 1 world unit = 1 real metre
+/** Bumped whenever the world scale changes, so old saved positions are not reused. */
+export const WORLD_SCALE_VERSION = 2;
 export const GEO_BOUNDS = {
   north: 12.9255,
   south: 12.9038,
