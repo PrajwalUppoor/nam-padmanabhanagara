@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {beginFrameInput,getFrameInput,setVirtualAxis,setVirtualButton,setGameInputBlocked} from '../src/game/input.ts';
+setVirtualAxis(.5,1);setVirtualButton('sprint',true);setVirtualButton('jump',true);
+beginFrameInput();assert.equal(getFrameInput().forward,1);assert.equal(getFrameInput().jump,true);
+setVirtualAxis(0,0);setVirtualButton('sprint',false);setVirtualButton('jump',false);
+beginFrameInput();assert.equal(getFrameInput().forward,0);assert.equal(getFrameInput().strafe,0);assert.equal(getFrameInput().jump,false);assert.equal(getFrameInput().sprint,false);assert.equal(getFrameInput().handbrake,false);
+setVirtualButton('interact',true);beginFrameInput();assert.equal(getFrameInput().interact,true);
+beginFrameInput();assert.equal(getFrameInput().interact,false);
+console.log('PASS touch release and one-shot interaction');
+setVirtualAxis(0,1);setGameInputBlocked(true);beginFrameInput();
+assert.equal(getFrameInput().forward,0);
+setVirtualButton('interact',true);beginFrameInput();assert.equal(getFrameInput().interact,false);
+setGameInputBlocked(false);beginFrameInput();assert.equal(getFrameInput().forward,0);
+console.log('PASS phone input isolation and no stuck movement after close');

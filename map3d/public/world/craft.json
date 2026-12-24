@@ -1,0 +1,472 @@
+{
+  "version": 1,
+  "updatedAt": "2026-11-02T17:12:18.157Z",
+  "env": {
+    "fogNear": 45,
+    "fogFar": 220,
+    "fogColor": "#cbb896",
+    "rainEnabled": false,
+    "rainIntensity": 1,
+    "sunIntensity": 1.1,
+    "ambientIntensity": 0.45,
+    "streetLightsForced": null,
+    "timeOfDayHours": null
+  },
+  "anim": {
+    "npcSpeed": 1,
+    "playerWalkBob": 1,
+    "enableTalkGestures": true,
+    "enableLaughBounce": true,
+    "clipOverrides": {}
+  },
+  "objects": [
+    {
+      "id": "demo_tree_1",
+      "locked": true,
+      "note": "Demo — agents need force:true to remove",
+      "kind": "tree",
+      "lat": 12.9216,
+      "lng": 77.5603,
+      "height": 6,
+      "species": "neem"
+    },
+    {
+      "id": "demo_signal_1",
+      "locked": true,
+      "kind": "traffic_signal",
+      "lat": 12.92135,
+      "lng": 77.56045,
+      "phaseSeconds": 6
+    },
+    {
+      "id": "demo_sprite_chai",
+      "locked": true,
+      "kind": "sprite",
+      "lat": 12.9217,
+      "lng": 77.5599,
+      "y": 2.2,
+      "width": 1.4,
+      "height": 0.7,
+      "color": "#fef3c7",
+      "text": "CHAI",
+      "billboard": true
+    },
+    {
+      "id": "ix_chai_gdevelop",
+      "locked": true,
+      "note": "Opens GDevelop hybrid island",
+      "kind": "interaction",
+      "lat": 12.9217,
+      "lng": 77.5599,
+      "radius": 4,
+      "prompt": "[F] Enter chai stall",
+      "action": "open_shop",
+      "payload": {
+        "engine": "gdevelop",
+        "gdevelopScene": "chai-stall"
+      }
+    },
+    {
+      "id": "ix_provision_gdevelop",
+      "locked": true,
+      "kind": "interaction",
+      "lat": 12.92155,
+      "lng": 77.56015,
+      "radius": 3.5,
+      "prompt": "[F] Enter provision store",
+      "action": "enter_interior",
+      "payload": {
+        "engine": "gdevelop",
+        "gdevelopScene": "provision-shop"
+      }
+    },
+    {
+      "id": "prop_msmt7yy1_zrzc",
+      "kind": "prop",
+      "lat": 12.92152,
+      "lng": 77.56012,
+      "shape": "cylinder",
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "color": "#f59e0b",
+      "label": "AgentCrate"
+    },
+    {
+      "id": "tree_devegowda_hospital_0",
+      "kind": "tree",
+      "lat": 12.916888932806325,
+      "lng": 77.5542,
+      "height": 5,
+      "species": "gulmohar"
+    },
+    {
+      "id": "tree_banagiri_park_0",
+      "kind": "tree",
+      "lat": 12.919022332015809,
+      "lng": 77.5568,
+      "height": 5,
+      "species": "gulmohar"
+    },
+    {
+      "id": "tree_banagiri_park_1",
+      "kind": "tree",
+      "lat": 12.918935420409628,
+      "lng": 77.55704064629573,
+      "height": 6,
+      "species": "neem"
+    },
+    {
+      "id": "tree_banagiri_park_2",
+      "kind": "tree",
+      "lat": 12.918640325188644,
+      "lng": 77.55708374712482,
+      "height": 7,
+      "species": "coconut"
+    },
+    {
+      "id": "tree_banagiri_park_3",
+      "kind": "tree",
+      "lat": 12.91857766798419,
+      "lng": 77.5568,
+      "height": 8,
+      "species": "gulmohar"
+    },
+    {
+      "id": "tree_banagiri_park_4",
+      "kind": "tree",
+      "lat": 12.91866457959037,
+      "lng": 77.55655935370426,
+      "height": 5,
+      "species": "neem"
+    },
+    {
+      "id": "tree_banagiri_park_5",
+      "kind": "tree",
+      "lat": 12.918959674811354,
+      "lng": 77.55651625287517,
+      "height": 6,
+      "species": "coconut"
+    },
+    {
+      "id": "tree_puttalingaiah_ground_0",
+      "kind": "tree",
+      "lat": 12.916648221343873,
+      "lng": 77.5575,
+      "height": 5,
+      "species": "gulmohar"
+    },
+    {
+      "id": "tree_puttalingaiah_ground_1",
+      "kind": "tree",
+      "lat": 12.9165,
+      "lng": 77.55768524789927,
+      "height": 6,
+      "species": "neem"
+    },
+    {
+      "id": "tree_puttalingaiah_ground_2",
+      "kind": "tree",
+      "lat": 12.916287100251527,
+      "lng": 77.5575,
+      "height": 7,
+      "species": "coconut"
+    },
+    {
+      "id": "tree_puttalingaiah_ground_3",
+      "kind": "tree",
+      "lat": 12.9165,
+      "lng": 77.55734793082897,
+      "height": 8,
+      "species": "gulmohar"
+    },
+    {
+      "id": "tree_yogananda_hospital_0",
+      "kind": "tree",
+      "lat": 12.919288932806325,
+      "lng": 77.5582,
+      "height": 5,
+      "species": "gulmohar"
+    },
+    {
+      "id": "tree_yogananda_hospital_1",
+      "kind": "tree",
+      "lat": 12.9192,
+      "lng": 77.55831114994089,
+      "height": 6,
+      "species": "neem"
+    },
+    {
+      "id": "tree_yogananda_hospital_2",
+      "kind": "tree",
+      "lat": 12.919072260150916,
+      "lng": 77.5582,
+      "height": 7,
+      "species": "coconut"
+    },
+    {
+      "id": "tree_yogananda_hospital_3",
+      "kind": "tree",
+      "lat": 12.9192,
+      "lng": 77.5581087575112,
+      "height": 8,
+      "species": "gulmohar"
+    },
+    {
+      "id": "ix_heal_yogananda_hospital",
+      "kind": "interaction",
+      "lat": 12.9192,
+      "lng": 77.5582,
+      "radius": 5,
+      "prompt": "[F] Heal at Yogananda Hospital",
+      "action": "heal"
+    },
+    {
+      "id": "tree_devegowda_hospital_1",
+      "kind": "tree",
+      "lat": 12.9168,
+      "lng": 77.55431114887303,
+      "height": 6,
+      "species": "neem"
+    },
+    {
+      "id": "tree_devegowda_hospital_2",
+      "kind": "tree",
+      "lat": 12.916672260150916,
+      "lng": 77.5542,
+      "height": 7,
+      "species": "coconut"
+    },
+    {
+      "id": "tree_devegowda_hospital_3",
+      "kind": "tree",
+      "lat": 12.9168,
+      "lng": 77.55410875838781,
+      "height": 8,
+      "species": "gulmohar"
+    },
+    {
+      "id": "ix_heal_devegowda_hospital",
+      "kind": "interaction",
+      "lat": 12.9168,
+      "lng": 77.5542,
+      "radius": 5,
+      "prompt": "[F] Heal at Devegowda Hospital",
+      "action": "heal"
+    },
+    {
+      "id": "tree_pnagar_core_houses_0",
+      "kind": "tree",
+      "lat": 12.918771739130435,
+      "lng": 77.5578,
+      "height": 5,
+      "species": "gulmohar"
+    },
+    {
+      "id": "tree_pnagar_core_houses_1",
+      "kind": "tree",
+      "lat": 12.918706392375121,
+      "lng": 77.55806552863191,
+      "height": 6,
+      "species": "neem"
+    },
+    {
+      "id": "tree_pnagar_core_houses_2",
+      "kind": "tree",
+      "lat": 12.918413146473407,
+      "lng": 77.55819041185475,
+      "height": 7,
+      "species": "coconut"
+    },
+    {
+      "id": "tree_pnagar_core_houses_3",
+      "kind": "tree",
+      "lat": 12.918255171503287,
+      "lng": 77.55792096492608,
+      "height": 8,
+      "species": "gulmohar"
+    },
+    {
+      "id": "tree_pnagar_core_houses_4",
+      "kind": "tree",
+      "lat": 12.918201754376732,
+      "lng": 77.55765264272641,
+      "height": 5,
+      "species": "neem"
+    },
+    {
+      "id": "tree_pnagar_core_houses_5",
+      "kind": "tree",
+      "lat": 12.918413146473407,
+      "lng": 77.55740958814525,
+      "height": 6,
+      "species": "coconut"
+    },
+    {
+      "id": "tree_pnagar_core_houses_6",
+      "kind": "tree",
+      "lat": 12.918669426576592,
+      "lng": 77.557582028735,
+      "height": 7,
+      "species": "gulmohar"
+    },
+    {
+      "id": "pnagar_lamp_devegowda_1",
+      "kind": "prop",
+      "lat": 12.91768,
+      "lng": 77.55562,
+      "label": "Devegowda Street Lamp",
+      "modelUrl": "/models/viga/lamp_post.glb",
+      "modelTargetLength": 1
+    },
+    {
+      "id": "pnagar_lamp_devegowda_2",
+      "kind": "prop",
+      "lat": 12.91788,
+      "lng": 77.55482,
+      "label": "Flyover Street Lamp",
+      "modelUrl": "/models/viga/lamp_post.glb",
+      "modelTargetLength": 1
+    },
+    {
+      "id": "pnagar_billboard_bus_stand",
+      "kind": "prop",
+      "lat": 12.91512,
+      "lng": 77.55628,
+      "label": "Padmanabhanagar Hoarding",
+      "modelUrl": "/models/viga/billboard.glb",
+      "modelTargetLength": 2.5
+    },
+    {
+      "id": "pnagar_crate_cluster_1",
+      "kind": "prop",
+      "lat": 12.92148,
+      "lng": 77.56018,
+      "label": "Chai Crates",
+      "modelUrl": "/models/viga/crate.glb",
+      "modelTargetLength": 0.8
+    },
+    {
+      "id": "tree_gulmohar_canopy_0",
+      "kind": "tree",
+      "lat": 12.9218,
+      "lng": 77.5601,
+      "height": 7.5,
+      "species": "gulmohar",
+      "canopyColor": "#e03a1e",
+      "foliageTexture": "/textures/pnagar/foliage_gulmohar_canopy.png",
+      "label": "Gulmohar Canopy A1"
+    },
+    {
+      "id": "tree_gulmohar_canopy_1",
+      "kind": "tree",
+      "lat": 12.9222,
+      "lng": 77.5603,
+      "height": 7.5,
+      "species": "gulmohar",
+      "canopyColor": "#e03a1e",
+      "foliageTexture": "/textures/pnagar/foliage_gulmohar_canopy.png",
+      "label": "Gulmohar Canopy A2"
+    },
+    {
+      "id": "tree_gulmohar_canopy_2",
+      "kind": "tree",
+      "lat": 12.9226,
+      "lng": 77.5605,
+      "height": 7.5,
+      "species": "gulmohar",
+      "canopyColor": "#e03a1e",
+      "foliageTexture": "/textures/pnagar/foliage_gulmohar_canopy.png",
+      "label": "Gulmohar Canopy A3"
+    },
+    {
+      "id": "tree_gulmohar_canopy_3",
+      "kind": "tree",
+      "lat": 12.9214,
+      "lng": 77.5598,
+      "height": 7.5,
+      "species": "gulmohar",
+      "canopyColor": "#e03a1e",
+      "foliageTexture": "/textures/pnagar/foliage_gulmohar_canopy.png",
+      "label": "Gulmohar Canopy B1"
+    },
+    {
+      "id": "tree_gulmohar_canopy_4",
+      "kind": "tree",
+      "lat": 12.921,
+      "lng": 77.5595,
+      "height": 7.5,
+      "species": "gulmohar",
+      "canopyColor": "#e03a1e",
+      "foliageTexture": "/textures/pnagar/foliage_gulmohar_canopy.png",
+      "label": "Gulmohar Canopy B2"
+    },
+    {
+      "id": "tree_gulmohar_canopy_5",
+      "kind": "tree",
+      "lat": 12.9195,
+      "lng": 77.5582,
+      "height": 7.5,
+      "species": "gulmohar",
+      "canopyColor": "#e03a1e",
+      "foliageTexture": "/textures/pnagar/foliage_gulmohar_canopy.png",
+      "label": "Gulmohar BDA Complex Spine 1"
+    },
+    {
+      "id": "tree_gulmohar_canopy_6",
+      "kind": "tree",
+      "lat": 12.9191,
+      "lng": 77.5579,
+      "height": 7.5,
+      "species": "gulmohar",
+      "canopyColor": "#e03a1e",
+      "foliageTexture": "/textures/pnagar/foliage_gulmohar_canopy.png",
+      "label": "Gulmohar BDA Complex Spine 2"
+    },
+    {
+      "id": "tree_gulmohar_canopy_7",
+      "kind": "tree",
+      "lat": 12.9185,
+      "lng": 77.5572,
+      "height": 7.5,
+      "species": "gulmohar",
+      "canopyColor": "#e03a1e",
+      "foliageTexture": "/textures/pnagar/foliage_gulmohar_canopy.png",
+      "label": "Gulmohar Carmel Convent Spine"
+    },
+    {
+      "id": "billboard_ootago_bda",
+      "kind": "prop",
+      "lat": 12.9198,
+      "lng": 77.5585,
+      "y": 3.5,
+      "shape": "box",
+      "size": [
+        6,
+        3.2,
+        0.4
+      ],
+      "color": "#ff6600",
+      "textureUrl": "/textures/pnagar/billboard_ootago.png",
+      "label": "OotaGo Billboard"
+    },
+    {
+      "id": "marquee_shankar_talkies",
+      "kind": "prop",
+      "lat": 12.9205,
+      "lng": 77.5592,
+      "y": 4,
+      "shape": "box",
+      "size": [
+        7.5,
+        2.5,
+        0.4
+      ],
+      "color": "#1a103c",
+      "textureUrl": "/textures/pnagar/facade_shankar_talkies.png",
+      "label": "Shankar Talkies Retro Marquee"
+    }
+  ]
+}

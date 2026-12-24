@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "action": "execute_code",
+  "created": "Brahmins Cafe",
+  "objects": [
+    "Cafe - Black powder coated rails",
+    "Cafe - Brushed shutter metal",
+    "Cafe - Cafe gold letters",
+    "Cafe - Coffee brown fascia",
+    "Cafe - Ivory sign letters",
+    "Cafe - Sandstone plinth",
+    "Cafe - Smoky blue glazing",
+    "Cafe - Terracotta vertical cladding",
+    "Cafe - Vegetarian green",
+    "Cafe - Warm ivory wall panels"
+  ],
+  "outputGlb": "E:\\gtapadmanabhnagar\\map3d\\public\\models\\padmanabhanagar\\brahmins-cafe.glb",
+  "outputBlend": "E:\\gtapadmanabhnagar\\map3d\\scripts\\blender\\brahmins-cafe.blend",
+  "previewPng": null,
+  "blenderVersion": "5.2.0 LTS"
+}

@@ -1,0 +1,24 @@
+{
+  "pass": true,
+  "bytes": 695084,
+  "meshes": 10,
+  "triangles": 13036,
+  "materials": [
+    "Black powder coated rails",
+    "Brushed shutter metal",
+    "Cafe gold letters",
+    "Coffee brown fascia",
+    "Ivory sign letters",
+    "Sandstone plinth",
+    "Smoky blue glazing",
+    "Terracotta vertical cladding",
+    "Vegetarian green",
+    "Warm ivory wall panels"
+  ],
+  "size": [
+    16.259000301361084,
+    13.499999523162842,
+    34.55000114440918
+  ],
+  "ground": 0
+}

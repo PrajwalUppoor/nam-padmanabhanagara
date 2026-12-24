@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Provision Store</title>
+  <style>
+    :root { --bg:#0f172a; --panel:#1e293b; --accent:#22c55e; --text:#e2e8f0; --muted:#94a3b8; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; font-family: Georgia, "Times New Roman", serif;
+      color: var(--text);
+      background: linear-gradient(180deg, #334155, #0f172a);
+      display: flex; align-items: center; justify-content: center; padding: 24px;
+    }
+    .shop {
+      width: min(480px, 100%); background: var(--panel); border-radius: 4px;
+      padding: 28px; border: 2px solid #64748b;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.7rem; }
+    .tag { color: var(--accent); font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; }
+    p { color: var(--muted); }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+    button {
+      padding: 14px; border: 1px solid #475569; background: #0f172a; color: var(--text);
+      border-radius: 4px; cursor: pointer; font: inherit;
+    }
+    button:hover { border-color: var(--accent); }
+    .leave { grid-column: 1 / -1; background: #334155; }
+    .stats { margin-top: 14px; font-family: system-ui; font-size: .85rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="shop">
+    <div class="tag">Padmanabhanagar Provisions</div>
+    <h1>Kirana Counter</h1>
+    <p>Biscuits, ORS, bandage rolls. Pay cash, walk out healthier.</p>
+    <div class="grid">
+      <button id="snack">Snack −₹80 · +10 HP</button>
+      <button id="heal">First aid −₹200 · full HP</button>
+      <button class="leave" id="leave">Exit to street</button>
+    </div>
+    <div class="stats" id="stats">Waiting for host…</div>
+  </div>
+  <script src="../bridge-client.js"></script>
+  <script>
+    const bridge = PNagarBridge.create();
+    const stats = document.getElementById("stats");
+    bridge.onInit((state) => {
+      stats.textContent = `Cash ₹${state.cash.toLocaleString()} · HP ${state.health}`;
+    });
+    function buy(cost, healthBoost, full) {
+      const s = bridge.state;
+      if (!s) return;
+      if (s.cash < cost) return bridge.toast("Not enough cash");
+      const hp = full ? 100 : Math.min(100, s.health + healthBoost);
+      bridge.exit({ cashDelta: -cost, setHealth: hp, toast: "Thanks, come again" });
+    }
+    document.getElementById("snack").onclick = () => buy(80, 10, false);
+    document.getElementById("heal").onclick = () => buy(200, 0, true);
+    document.getElementById("leave").onclick = () => bridge.exit({ toast: "Left provision store" });
+  </script>
+</body>
+</html>

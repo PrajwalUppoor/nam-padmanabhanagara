@@ -1,0 +1,28 @@
+{
+  "version": "717314827d04e4b5",
+  "url": "/data/world/717314827d04e4b5.json",
+  "bytes": 11254643,
+  "bounds": {
+    "north": 12.9255,
+    "south": 12.9038,
+    "east": 77.567,
+    "west": 77.534
+  },
+  "publishedAt": "2026-10-15T15:19:48.390Z",
+  "sourceTimestamp": "2026-10-15T07:49:05Z",
+  "attribution": "© OpenStreetMap contributors; elevation: Open-Meteo / Copernicus DEM GLO-90",
+  "counts": {
+    "buildings": 23479,
+    "roads": 2676,
+    "vegetation": 950,
+    "places": 663,
+    "gameObjects": 0,
+    "elevation": 625,
+    "trafficInfra": 162,
+    "landUse": 223,
+    "npcSpawns": 646,
+    "mapTiles": 0
+  },
+  "importedBuildings": 23479,
+  "importedRoads": 2673
+}

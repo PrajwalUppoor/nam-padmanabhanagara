@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "gta-padmanabhanagar": {
+      "command": "C:/nvm4w/nodejs/node.exe",
+      "args": [
+        "D:/gtapadmanabhnagar/agent-engine/scripts/mcp-launch.mjs"
+      ],
+      "env": {
+        "GTA_PNAGAR_REPO": "D:/gtapadmanabhnagar"
+      }
+    }
+  }
+}

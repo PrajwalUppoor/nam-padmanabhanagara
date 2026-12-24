@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "unityPackUrl": "https://assetstore.unity.com/packages/3d/props/furniture/indian-street-stalls-216128",
+  "unityPackName": "Indian Street Stalls",
+  "variants": {
+    "chai": {
+      "file": "stall_chai.glb",
+      "targetLength": 2.8,
+      "label": "Chai"
+    },
+    "panipuri": {
+      "file": "stall_panipuri.glb",
+      "targetLength": 3.0,
+      "label": "Pani puri"
+    },
+    "fruit": {
+      "file": "stall_fruit.glb",
+      "targetLength": 3.2,
+      "label": "Fruit thela"
+    },
+    "snack": {
+      "file": "stall_snack.glb",
+      "targetLength": 2.8,
+      "label": "Snack stall"
+    },
+    "juice": {
+      "file": "stall_juice.glb",
+      "targetLength": 2.6,
+      "label": "Juice"
+    }
+  },
+  "placements": [
+    {
+      "id": "stall_chai_core",
+      "variant": "chai",
+      "lat": 12.9215,
+      "lng": 77.5601,
+      "rotationY": 0.4,
+      "label": "Chai stall"
+    },
+    {
+      "id": "stall_vendor_core",
+      "variant": "snack",
+      "lat": 12.92135,
+      "lng": 77.55985,
+      "rotationY": -0.6,
+      "label": "Street vendor"
+    },
+    {
+      "id": "stall_bazaar_chai",
+      "variant": "chai",
+      "lat": 12.92015,
+      "lng": 77.5597,
+      "rotationY": 1.2
+    },
+    {
+      "id": "stall_bazaar_panipuri",
+      "variant": "panipuri",
+      "lat": 12.92005,
+      "lng": 77.56015,
+      "rotationY": -0.3
+    },
+    {
+      "id": "stall_bazaar_fruit",
+      "variant": "fruit",
+      "lat": 12.91985,
+      "lng": 77.5599,
+      "rotationY": 2.1
+    },
+    {
+      "id": "stall_bazaar_juice",
+      "variant": "juice",
+      "lat": 12.92025,
+      "lng": 77.56035,
+      "rotationY": 0.8
+    },
+    {
+      "id": "stall_bazaar_snack",
+      "variant": "snack",
+      "lat": 12.9197,
+      "lng": 77.5602,
+      "rotationY": -1.4
+    }
+  ]
+}

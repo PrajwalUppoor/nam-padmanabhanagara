@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "enabled": true,
+  "notes": "Hero Gaussian splat tiles from streetview-to-3dgs. Backdrop / photo-mode LOD — not collision geometry. Keep OSM+Rapier for gameplay.",
+  "defaults": {
+    "maxDistanceM": 140,
+    "minDistanceM": 8,
+    "alphaTest": 0.08,
+    "rotationEuler": [3.14159265, 0, 0],
+    "scale": 1
+  },
+  "tiles": []
+}

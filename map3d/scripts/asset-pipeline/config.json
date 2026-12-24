@@ -1,0 +1,9 @@
+{
+  "localRoots": ["E:/npcassets"],
+  "blender": "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe",
+  "leaseMinutes": 120,
+  "maxBytes": 8388608,
+  "maxTriangles": 50000,
+  "maxMeshes": 32,
+  "googleImageLicense": null
+}

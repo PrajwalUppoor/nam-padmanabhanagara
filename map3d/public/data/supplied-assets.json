@@ -1,0 +1,1664 @@
+{
+  "sourceRoot": "E:\\npcassets",
+  "assets": [
+    {
+      "source": "E:\\npcassets\\background\\aditya_uncle_deadend.png",
+      "relative": "background/aditya_uncle_deadend.png",
+      "bytes": 6553779,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\anagha_anusha_back_road.png",
+      "relative": "background/anagha_anusha_back_road.png",
+      "bytes": 6211046,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\anagha_anusha_back_side_road.png",
+      "relative": "background/anagha_anusha_back_side_road.png",
+      "bytes": 7276171,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\anagha_anusha_bedroom.png",
+      "relative": "background/anagha_anusha_bedroom.png",
+      "bytes": 6087758,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\anagha_anusha_granny_home.png",
+      "relative": "background/anagha_anusha_granny_home.png",
+      "bytes": 5593043,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\anagha_anusha_home.png",
+      "relative": "background/anagha_anusha_home.png",
+      "bytes": 6937632,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\anagha_anusha_home_basement.png",
+      "relative": "background/anagha_anusha_home_basement.png",
+      "bytes": 5819418,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\anagha_anusha_home_hall.png",
+      "relative": "background/anagha_anusha_home_hall.png",
+      "bytes": 6453294,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\anagha_anusha_road.png",
+      "relative": "background/anagha_anusha_road.png",
+      "bytes": 6822824,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\badminton_court.png",
+      "relative": "background/badminton_court.png",
+      "bytes": 7055680,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\banagiri_park.png",
+      "relative": "background/banagiri_park.png",
+      "bytes": 7263826,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\bharath_hall.png",
+      "relative": "background/bharath_hall.png",
+      "bytes": 5872182,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\bharath_home.png",
+      "relative": "background/bharath_home.png",
+      "bytes": 6579986,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\boardgames.png",
+      "relative": "background/boardgames.png",
+      "bytes": 6363909,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\brahmins_cafe.png",
+      "relative": "background/brahmins_cafe.png",
+      "bytes": 6657579,
+      "kind": "reference-image",
+      "runtimeUrl": "/local-assets/background/brahmins_cafe.png"
+    },
+    {
+      "source": "E:\\npcassets\\background\\careml_ground.png",
+      "relative": "background/careml_ground.png",
+      "bytes": 7379852,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\carmel_school.png",
+      "relative": "background/carmel_school.png",
+      "bytes": 7011001,
+      "kind": "reference-image",
+      "runtimeUrl": "/local-assets/background/carmel_school.png"
+    },
+    {
+      "source": "E:\\npcassets\\background\\carmel_school_road.png",
+      "relative": "background/carmel_school_road.png",
+      "bytes": 7880396,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\cicrcuit_road_accident_2.png",
+      "relative": "background/cicrcuit_road_accident_2.png",
+      "bytes": 6095680,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\circuit_road.png",
+      "relative": "background/circuit_road.png",
+      "bytes": 5409934,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\circuit_road_accident.png",
+      "relative": "background/circuit_road_accident.png",
+      "bytes": 6532508,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\circuit_road_turning.png",
+      "relative": "background/circuit_road_turning.png",
+      "bytes": 6312014,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\dg_petrol_bunk_signal.png",
+      "relative": "background/dg_petrol_bunk_signal.png",
+      "bytes": 5739163,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\happy_birthday_message.png",
+      "relative": "background/happy_birthday_message.png",
+      "bytes": 6476226,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\hard_rock_cafe.png",
+      "relative": "background/hard_rock_cafe.png",
+      "bytes": 6751043,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\holi_festival.png",
+      "relative": "background/holi_festival.png",
+      "bytes": 6555753,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\indira_nagar_metro.png",
+      "relative": "background/indira_nagar_metro.png",
+      "bytes": 6681352,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\jnanavijnana_school.png",
+      "relative": "background/jnanavijnana_school.png",
+      "bytes": 7095938,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\jyotika_place.png",
+      "relative": "background/jyotika_place.png",
+      "bytes": 5794862,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\lakshmikanatha_park.png",
+      "relative": "background/lakshmikanatha_park.png",
+      "bytes": 7961745,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\manjunatha_park.png",
+      "relative": "background/manjunatha_park.png",
+      "bytes": 8865334,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\marathon.png",
+      "relative": "background/marathon.png",
+      "bytes": 6776970,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\meghana_old_home.png",
+      "relative": "background/meghana_old_home.png",
+      "bytes": 6924489,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\meghana_old_home_road.png",
+      "relative": "background/meghana_old_home_road.png",
+      "bytes": 6774230,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\meghana_old_home_turning.png",
+      "relative": "background/meghana_old_home_turning.png",
+      "bytes": 6486146,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\metro_inside.png",
+      "relative": "background/metro_inside.png",
+      "bytes": 5776457,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\modalamane_cafe.png",
+      "relative": "background/modalamane_cafe.png",
+      "bytes": 6966695,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\mystery_rooms.png",
+      "relative": "background/mystery_rooms.png",
+      "bytes": 4670960,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\pavithra_finance.png",
+      "relative": "background/pavithra_finance.png",
+      "bytes": 6558447,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\prajwal_home.png",
+      "relative": "background/prajwal_home.png",
+      "bytes": 5720071,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\prajwal_home_road.png",
+      "relative": "background/prajwal_home_road.png",
+      "bytes": 6836529,
+      "kind": "reference-image",
+      "runtimeUrl": "/local-assets/background/prajwal_home_road.png"
+    },
+    {
+      "source": "E:\\npcassets\\background\\prajwal_room.png",
+      "relative": "background/prajwal_room.png",
+      "bytes": 7209154,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\prajwal_terrace.png",
+      "relative": "background/prajwal_terrace.png",
+      "bytes": 6398146,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\rk_layout_park.png",
+      "relative": "background/rk_layout_park.png",
+      "bytes": 7819672,
+      "kind": "reference-image",
+      "runtimeUrl": "/local-assets/background/rk_layout_park.png"
+    },
+    {
+      "source": "E:\\npcassets\\background\\rk_layout_park2.png",
+      "relative": "background/rk_layout_park2.png",
+      "bytes": 7990903,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\rk_park_back_gate.png",
+      "relative": "background/rk_park_back_gate.png",
+      "bytes": 7670239,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\rk_park_backside.png",
+      "relative": "background/rk_park_backside.png",
+      "bytes": 6858243,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\sanjay_home.png",
+      "relative": "background/sanjay_home.png",
+      "bytes": 6837951,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\shoprite_shopping.png",
+      "relative": "background/shoprite_shopping.png",
+      "bytes": 6891957,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\sleepover.png",
+      "relative": "background/sleepover.png",
+      "bytes": 5748523,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\suhas_apartment.png",
+      "relative": "background/suhas_apartment.png",
+      "bytes": 5607923,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\taiki.png",
+      "relative": "background/taiki.png",
+      "bytes": 5862248,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\taiki_food.jpg",
+      "relative": "background/taiki_food.jpg",
+      "bytes": 1993331,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\taiki_inside.png",
+      "relative": "background/taiki_inside.png",
+      "bytes": 7610100,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\temple.png",
+      "relative": "background/temple.png",
+      "bytes": 6920799,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\trial_room.png",
+      "relative": "background/trial_room.png",
+      "bytes": 6040394,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\ullas_home.png",
+      "relative": "background/ullas_home.png",
+      "bytes": 6544435,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\ullas_home_road.png",
+      "relative": "background/ullas_home_road.png",
+      "bytes": 6951700,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\ullas_katte.png",
+      "relative": "background/ullas_katte.png",
+      "bytes": 6488665,
+      "kind": "reference-image",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\background\\yogananda_hospital.png",
+      "relative": "background/yogananda_hospital.png",
+      "bytes": 7182753,
+      "kind": "reference-image",
+      "runtimeUrl": "/local-assets/background/yogananda_hospital.png"
+    },
+    {
+      "source": "E:\\npcassets\\characters\\aanya.jpg",
+      "relative": "characters/aanya.jpg",
+      "bytes": 430426,
+      "kind": "character-reference",
+      "runtimeUrl": "/local-assets/characters/aanya.jpg"
+    },
+    {
+      "source": "E:\\npcassets\\characters\\aarohi.jpg",
+      "relative": "characters/aarohi.jpg",
+      "bytes": 860324,
+      "kind": "character-reference",
+      "runtimeUrl": "/local-assets/characters/aarohi.jpg"
+    },
+    {
+      "source": "E:\\npcassets\\characters\\anagha\\anagha_angry.png",
+      "relative": "characters/anagha/anagha_angry.png",
+      "bytes": 189192,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\anagha\\anagha_annoyed.png",
+      "relative": "characters/anagha/anagha_annoyed.png",
+      "bytes": 188864,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\anagha\\anagha_confused.png",
+      "relative": "characters/anagha/anagha_confused.png",
+      "bytes": 189686,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\anagha\\anagha_embarrassed.png",
+      "relative": "characters/anagha/anagha_embarrassed.png",
+      "bytes": 186474,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\anagha\\anagha_feeling_sick.png",
+      "relative": "characters/anagha/anagha_feeling_sick.png",
+      "bytes": 187896,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\anagha\\anagha_flappy.png",
+      "relative": "characters/anagha/anagha_flappy.png",
+      "bytes": 190759,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\anagha\\anagha_happy.png",
+      "relative": "characters/anagha/anagha_happy.png",
+      "bytes": 190759,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\anagha\\anagha_in_love.png",
+      "relative": "characters/anagha/anagha_in_love.png",
+      "bytes": 190709,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\anagha\\anagha_neutral.png",
+      "relative": "characters/anagha/anagha_neutral.png",
+      "bytes": 190500,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\anagha\\anagha_sad.png",
+      "relative": "characters/anagha/anagha_sad.png",
+      "bytes": 193824,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\anagha\\anagha_smug.png",
+      "relative": "characters/anagha/anagha_smug.png",
+      "bytes": 182470,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\anagha\\anagha_sprites.png",
+      "relative": "characters/anagha/anagha_sprites.png",
+      "bytes": 3185369,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\anagha\\anagha_standing.png",
+      "relative": "characters/anagha/anagha_standing.png",
+      "bytes": 356876,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\anagha\\anagha_surprised.png",
+      "relative": "characters/anagha/anagha_surprised.png",
+      "bytes": 186421,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\anagha\\anagha_thinking.png",
+      "relative": "characters/anagha/anagha_thinking.png",
+      "bytes": 184023,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\anusha\\anusha_angry.png",
+      "relative": "characters/anusha/anusha_angry.png",
+      "bytes": 184971,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\anusha\\anusha_annoyed.png",
+      "relative": "characters/anusha/anusha_annoyed.png",
+      "bytes": 195440,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\anusha\\anusha_confused.png",
+      "relative": "characters/anusha/anusha_confused.png",
+      "bytes": 197335,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\anusha\\anusha_embaressed.png",
+      "relative": "characters/anusha/anusha_embaressed.png",
+      "bytes": 193993,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\anusha\\anusha_feeling_sick.png",
+      "relative": "characters/anusha/anusha_feeling_sick.png",
+      "bytes": 200501,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\anusha\\anusha_happy.png",
+      "relative": "characters/anusha/anusha_happy.png",
+      "bytes": 193873,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\anusha\\anusha_in_love.png",
+      "relative": "characters/anusha/anusha_in_love.png",
+      "bytes": 206079,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\anusha\\anusha_neutral.png",
+      "relative": "characters/anusha/anusha_neutral.png",
+      "bytes": 196359,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\anusha\\anusha_sad.png",
+      "relative": "characters/anusha/anusha_sad.png",
+      "bytes": 193223,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\anusha\\anusha_smug.png",
+      "relative": "characters/anusha/anusha_smug.png",
+      "bytes": 183202,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\anusha\\anusha_sprites.png",
+      "relative": "characters/anusha/anusha_sprites.png",
+      "bytes": 3426018,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\anusha\\anusha_standing.png",
+      "relative": "characters/anusha/anusha_standing.png",
+      "bytes": 402265,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\anusha\\anusha_surprised.png",
+      "relative": "characters/anusha/anusha_surprised.png",
+      "bytes": 189471,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\anusha\\anusha_thinking.png",
+      "relative": "characters/anusha/anusha_thinking.png",
+      "bytes": 187273,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\arjun.jpg",
+      "relative": "characters/arjun.jpg",
+      "bytes": 430711,
+      "kind": "character-reference",
+      "runtimeUrl": "/local-assets/characters/arjun.jpg"
+    },
+    {
+      "source": "E:\\npcassets\\characters\\kiran.jpg",
+      "relative": "characters/kiran.jpg",
+      "bytes": 1838534,
+      "kind": "character-reference",
+      "runtimeUrl": "/local-assets/characters/kiran.jpg"
+    },
+    {
+      "source": "E:\\npcassets\\characters\\meghana\\meghana_angry.png",
+      "relative": "characters/meghana/meghana_angry.png",
+      "bytes": 213269,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\meghana\\meghana_annoyed.png",
+      "relative": "characters/meghana/meghana_annoyed.png",
+      "bytes": 205686,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\meghana\\meghana_confused.png",
+      "relative": "characters/meghana/meghana_confused.png",
+      "bytes": 211254,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\meghana\\meghana_embarresed.png",
+      "relative": "characters/meghana/meghana_embarresed.png",
+      "bytes": 194144,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\meghana\\meghana_happy.png",
+      "relative": "characters/meghana/meghana_happy.png",
+      "bytes": 204439,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\meghana\\meghana_in_love.png",
+      "relative": "characters/meghana/meghana_in_love.png",
+      "bytes": 209049,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\meghana\\meghana_neutral.png",
+      "relative": "characters/meghana/meghana_neutral.png",
+      "bytes": 205646,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\meghana\\meghana_sad.png",
+      "relative": "characters/meghana/meghana_sad.png",
+      "bytes": 209336,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\meghana\\meghana_sick.png",
+      "relative": "characters/meghana/meghana_sick.png",
+      "bytes": 215013,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\meghana\\meghana_smug.png",
+      "relative": "characters/meghana/meghana_smug.png",
+      "bytes": 185546,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\meghana\\meghana_sprite.png",
+      "relative": "characters/meghana/meghana_sprite.png",
+      "bytes": 2819198,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\meghana\\meghana_surprised.png",
+      "relative": "characters/meghana/meghana_surprised.png",
+      "bytes": 187773,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\meghana\\meghana_thinking.png",
+      "relative": "characters/meghana/meghana_thinking.png",
+      "bytes": 204266,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\others\\bharath.png",
+      "relative": "characters/others/bharath.png",
+      "bytes": 797081,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\others\\chaamaraju.png",
+      "relative": "characters/others/chaamaraju.png",
+      "bytes": 331399,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\prajwal\\prajwal_angry.png",
+      "relative": "characters/prajwal/prajwal_angry.png",
+      "bytes": 176390,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\prajwal\\prajwal_annoyed.png",
+      "relative": "characters/prajwal/prajwal_annoyed.png",
+      "bytes": 195068,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\prajwal\\prajwal_confused.png",
+      "relative": "characters/prajwal/prajwal_confused.png",
+      "bytes": 184617,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\prajwal\\prajwal_embarrassed.png",
+      "relative": "characters/prajwal/prajwal_embarrassed.png",
+      "bytes": 194538,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\prajwal\\prajwal_feeling_sick.png",
+      "relative": "characters/prajwal/prajwal_feeling_sick.png",
+      "bytes": 177986,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\prajwal\\prajwal_happy.png",
+      "relative": "characters/prajwal/prajwal_happy.png",
+      "bytes": 185192,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\prajwal\\prajwal_in_love.png",
+      "relative": "characters/prajwal/prajwal_in_love.png",
+      "bytes": 189489,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\prajwal\\prajwal_neutral.png",
+      "relative": "characters/prajwal/prajwal_neutral.png",
+      "bytes": 183377,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\prajwal\\prajwal_sad.png",
+      "relative": "characters/prajwal/prajwal_sad.png",
+      "bytes": 175687,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\prajwal\\prajwal_smug.png",
+      "relative": "characters/prajwal/prajwal_smug.png",
+      "bytes": 172024,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\prajwal\\prajwal_sprites.png",
+      "relative": "characters/prajwal/prajwal_sprites.png",
+      "bytes": 2403826,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\prajwal\\prajwal_standing.png",
+      "relative": "characters/prajwal/prajwal_standing.png",
+      "bytes": 424168,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\prajwal\\prajwal_surprised.png",
+      "relative": "characters/prajwal/prajwal_surprised.png",
+      "bytes": 172859,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\prajwal\\prajwal_thinking.png",
+      "relative": "characters/prajwal/prajwal_thinking.png",
+      "bytes": 177903,
+      "kind": "character-reference",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\characters\\riya.jpg",
+      "relative": "characters/riya.jpg",
+      "bytes": 427903,
+      "kind": "character-reference",
+      "runtimeUrl": "/local-assets/characters/riya.jpg"
+    },
+    {
+      "source": "E:\\npcassets\\characters\\rohan.jpg",
+      "relative": "characters/rohan.jpg",
+      "bytes": 552803,
+      "kind": "character-reference",
+      "runtimeUrl": "/local-assets/characters/rohan.jpg"
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\bedroom_tele.png",
+      "relative": "phone/buttons/bedroom_tele.png",
+      "bytes": 9470,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\bedroom_tele_2.png",
+      "relative": "phone/buttons/bedroom_tele_2.png",
+      "bytes": 7978,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\changelog.png",
+      "relative": "phone/buttons/changelog.png",
+      "bytes": 23212,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\changelog_2.png",
+      "relative": "phone/buttons/changelog_2.png",
+      "bytes": 20184,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\checkmark1.png",
+      "relative": "phone/buttons/checkmark1.png",
+      "bytes": 9694,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\checkmark2.png",
+      "relative": "phone/buttons/checkmark2.png",
+      "bytes": 11098,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\clock.png",
+      "relative": "phone/buttons/clock.png",
+      "bytes": 11086,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\clock_2.png",
+      "relative": "phone/buttons/clock_2.png",
+      "bytes": 11544,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\contacts.png",
+      "relative": "phone/buttons/contacts.png",
+      "bytes": 4992,
+      "kind": "phone-art",
+      "runtimeUrl": "/local-assets/phone/buttons/contacts.png"
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\contacts_2.png",
+      "relative": "phone/buttons/contacts_2.png",
+      "bytes": 4816,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\discord_x1.png",
+      "relative": "phone/buttons/discord_x1.png",
+      "bytes": 8070,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\discord_x2.png",
+      "relative": "phone/buttons/discord_x2.png",
+      "bytes": 7214,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\facetime_1.png",
+      "relative": "phone/buttons/facetime_1.png",
+      "bytes": 5564,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\facetime_2.png",
+      "relative": "phone/buttons/facetime_2.png",
+      "bytes": 5780,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\gallery.png",
+      "relative": "phone/buttons/gallery.png",
+      "bytes": 9538,
+      "kind": "phone-art",
+      "runtimeUrl": "/local-assets/phone/buttons/gallery.png"
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\gallery_2.png",
+      "relative": "phone/buttons/gallery_2.png",
+      "bytes": 8404,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\hall_of_fame_2_1.png",
+      "relative": "phone/buttons/hall_of_fame_2_1.png",
+      "bytes": 11416,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\hall_of_fame_2_2.png",
+      "relative": "phone/buttons/hall_of_fame_2_2.png",
+      "bytes": 9786,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\insta1.png",
+      "relative": "phone/buttons/insta1.png",
+      "bytes": 11562,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\insta2.png",
+      "relative": "phone/buttons/insta2.png",
+      "bytes": 10756,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\inventory.png",
+      "relative": "phone/buttons/inventory.png",
+      "bytes": 9340,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\inventory_2.png",
+      "relative": "phone/buttons/inventory_2.png",
+      "bytes": 8674,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\map.png",
+      "relative": "phone/buttons/map.png",
+      "bytes": 10128,
+      "kind": "phone-art",
+      "runtimeUrl": "/local-assets/phone/buttons/map.png"
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\map_2.png",
+      "relative": "phone/buttons/map_2.png",
+      "bytes": 8668,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\message.png",
+      "relative": "phone/buttons/message.png",
+      "bytes": 7304,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\message_2.png",
+      "relative": "phone/buttons/message_2.png",
+      "bytes": 7582,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\names.png",
+      "relative": "phone/buttons/names.png",
+      "bytes": 6130,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\names2.png",
+      "relative": "phone/buttons/names2.png",
+      "bytes": 5238,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\parkdeadendroad.png",
+      "relative": "phone/buttons/parkdeadendroad.png",
+      "bytes": 2469471,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\patreon_x1.png",
+      "relative": "phone/buttons/patreon_x1.png",
+      "bytes": 5728,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\patreon_x2.png",
+      "relative": "phone/buttons/patreon_x2.png",
+      "bytes": 5432,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\quests.png",
+      "relative": "phone/buttons/quests.png",
+      "bytes": 6362,
+      "kind": "phone-art",
+      "runtimeUrl": "/local-assets/phone/buttons/quests.png"
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\quests_2.png",
+      "relative": "phone/buttons/quests_2.png",
+      "bytes": 6438,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\settings.png",
+      "relative": "phone/buttons/settings.png",
+      "bytes": 15046,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\settings_2.png",
+      "relative": "phone/buttons/settings_2.png",
+      "bytes": 13854,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\subscribe_star_x1.png",
+      "relative": "phone/buttons/subscribe_star_x1.png",
+      "bytes": 8184,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\subscribe_star_x2.png",
+      "relative": "phone/buttons/subscribe_star_x2.png",
+      "bytes": 7302,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\video1.png",
+      "relative": "phone/buttons/video1.png",
+      "bytes": 5940,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\video2.png",
+      "relative": "phone/buttons/video2.png",
+      "bytes": 5480,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\buttons\\whatsapp.png",
+      "relative": "phone/buttons/whatsapp.png",
+      "bytes": 108908,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\characters\\messenger\\prajwal.PNG",
+      "relative": "phone/characters/messenger/prajwal.PNG",
+      "bytes": 1856273,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\flashdrive.png",
+      "relative": "phone/flashdrive.png",
+      "bytes": 10966,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\akshay_prakash.jpg",
+      "relative": "phone/instagram/akshay_prakash.jpg",
+      "bytes": 453728,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\anagha.jpg",
+      "relative": "phone/instagram/anagha.jpg",
+      "bytes": 97319,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\anusha.jpg",
+      "relative": "phone/instagram/anusha.jpg",
+      "bytes": 693281,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\archit_sanjay.jpeg",
+      "relative": "phone/instagram/archit_sanjay.jpeg",
+      "bytes": 86215,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\chaamaarajunb.jpeg",
+      "relative": "phone/instagram/chaamaarajunb.jpeg",
+      "bytes": 53332,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\chandan_katte.jpg",
+      "relative": "phone/instagram/chandan_katte.jpg",
+      "bytes": 614635,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\chinmayi.jpeg",
+      "relative": "phone/instagram/chinmayi.jpeg",
+      "bytes": 69713,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\idle_mess1.png",
+      "relative": "phone/instagram/idle_mess1.png",
+      "bytes": 6950,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\IMG_9755.jpg",
+      "relative": "phone/instagram/IMG_9755.jpg",
+      "bytes": 722472,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\karthik.jpg",
+      "relative": "phone/instagram/karthik.jpg",
+      "bytes": 726211,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\keerthana_m.jpeg",
+      "relative": "phone/instagram/keerthana_m.jpeg",
+      "bytes": 73396,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\meghana.jpg",
+      "relative": "phone/instagram/meghana.jpg",
+      "bytes": 593757,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\messenger bg1.jpg",
+      "relative": "phone/instagram/messenger bg1.jpg",
+      "bytes": 51592,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\navneeth.jpeg",
+      "relative": "phone/instagram/navneeth.jpeg",
+      "bytes": 88784,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\nayana.jpg",
+      "relative": "phone/instagram/nayana.jpg",
+      "bytes": 601160,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\nikhil_sk.jpeg",
+      "relative": "phone/instagram/nikhil_sk.jpeg",
+      "bytes": 105446,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\nishanth_raj.jpg",
+      "relative": "phone/instagram/nishanth_raj.jpg",
+      "bytes": 776836,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\noti1.png",
+      "relative": "phone/instagram/noti1.png",
+      "bytes": 4704,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\noti2.png",
+      "relative": "phone/instagram/noti2.png",
+      "bytes": 5996,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\noti3.png",
+      "relative": "phone/instagram/noti3.png",
+      "bytes": 3932,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\pallavi.jpg",
+      "relative": "phone/instagram/pallavi.jpg",
+      "bytes": 688533,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\pranav_mahaveer.jpeg",
+      "relative": "phone/instagram/pranav_mahaveer.jpeg",
+      "bytes": 113760,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\priyanka_v.jpeg",
+      "relative": "phone/instagram/priyanka_v.jpeg",
+      "bytes": 100464,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\punit_ganiga.jpg",
+      "relative": "phone/instagram/punit_ganiga.jpg",
+      "bytes": 448995,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\rachana_s_raju.jpeg",
+      "relative": "phone/instagram/rachana_s_raju.jpeg",
+      "bytes": 144371,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\rajath.jpg",
+      "relative": "phone/instagram/rajath.jpg",
+      "bytes": 686937,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\rekhas.jpeg",
+      "relative": "phone/instagram/rekhas.jpeg",
+      "bytes": 134706,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\sambhrama_gunajeev.jpg",
+      "relative": "phone/instagram/sambhrama_gunajeev.jpg",
+      "bytes": 643071,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\shilpa_uppoor.jpg",
+      "relative": "phone/instagram/shilpa_uppoor.jpg",
+      "bytes": 631113,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\shreyas_pn.jpg",
+      "relative": "phone/instagram/shreyas_pn.jpg",
+      "bytes": 760587,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\shubhada.jpg",
+      "relative": "phone/instagram/shubhada.jpg",
+      "bytes": 534557,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\sindhuja__v.jpeg",
+      "relative": "phone/instagram/sindhuja__v.jpeg",
+      "bytes": 113465,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\snigdha_jahagirdhar.jpeg",
+      "relative": "phone/instagram/snigdha_jahagirdhar.jpeg",
+      "bytes": 92449,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\suhas_nagraj.jpg",
+      "relative": "phone/instagram/suhas_nagraj.jpg",
+      "bytes": 677149,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\swathi_ganesh_patel.jpeg",
+      "relative": "phone/instagram/swathi_ganesh_patel.jpeg",
+      "bytes": 161638,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\tejaswini.jpg",
+      "relative": "phone/instagram/tejaswini.jpg",
+      "bytes": 452544,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\template.kra",
+      "relative": "phone/instagram/template.kra",
+      "bytes": 1151459,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\trisha.jpg",
+      "relative": "phone/instagram/trisha.jpg",
+      "bytes": 582160,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\ullas_rao.jpeg",
+      "relative": "phone/instagram/ullas_rao.jpeg",
+      "bytes": 61972,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\utkarsh_singh.jpg",
+      "relative": "phone/instagram/utkarsh_singh.jpg",
+      "bytes": 589217,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\vaibhav_prabhugaonkar.jpg",
+      "relative": "phone/instagram/vaibhav_prabhugaonkar.jpg",
+      "bytes": 789645,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\vaishnavi_kini.jpg",
+      "relative": "phone/instagram/vaishnavi_kini.jpg",
+      "bytes": 668503,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\vineeth.jpeg",
+      "relative": "phone/instagram/vineeth.jpeg",
+      "bytes": 130385,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\instagram\\vinusha.jpg",
+      "relative": "phone/instagram/vinusha.jpg",
+      "bytes": 819011,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\inventory\\camera.png",
+      "relative": "phone/inventory/camera.png",
+      "bytes": 11732,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\inventory\\camera_2.png",
+      "relative": "phone/inventory/camera_2.png",
+      "bytes": 9568,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\inventory\\camera_3.png",
+      "relative": "phone/inventory/camera_3.png",
+      "bytes": 9908,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\inventory\\chocolate.png",
+      "relative": "phone/inventory/chocolate.png",
+      "bytes": 11016,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\inventory\\energy_drink.png",
+      "relative": "phone/inventory/energy_drink.png",
+      "bytes": 12544,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\inventory\\flower.png",
+      "relative": "phone/inventory/flower.png",
+      "bytes": 21564,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\inventory\\gun1.png",
+      "relative": "phone/inventory/gun1.png",
+      "bytes": 8176,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\inventory\\inventory_hover1.png",
+      "relative": "phone/inventory/inventory_hover1.png",
+      "bytes": 1886,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\inventory\\kendra_groceries.png",
+      "relative": "phone/inventory/kendra_groceries.png",
+      "bytes": 19906,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\inventory\\keycard_1.png",
+      "relative": "phone/inventory/keycard_1.png",
+      "bytes": 6202,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\inventory\\school_key1.png",
+      "relative": "phone/inventory/school_key1.png",
+      "bytes": 10802,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\inventory\\sleeping_pills.png",
+      "relative": "phone/inventory/sleeping_pills.png",
+      "bytes": 14750,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\inventory\\template.kra",
+      "relative": "phone/inventory/template.kra",
+      "bytes": 516230,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\inventory\\tree1.png",
+      "relative": "phone/inventory/tree1.png",
+      "bytes": 17120,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\phone_home0.png",
+      "relative": "phone/phone_home0.png",
+      "bytes": 8256,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\snapchat\\Snapchat-1281706287.jpg",
+      "relative": "phone/snapchat/Snapchat-1281706287.jpg",
+      "bytes": 242281,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\snapchat\\Snapchat-1637047976.jpg",
+      "relative": "phone/snapchat/Snapchat-1637047976.jpg",
+      "bytes": 271319,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\snapchat\\Snapchat-1761079205.jpg",
+      "relative": "phone/snapchat/Snapchat-1761079205.jpg",
+      "bytes": 218049,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\snapchat\\Snapchat-1911882195.jpg",
+      "relative": "phone/snapchat/Snapchat-1911882195.jpg",
+      "bytes": 304100,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\snapchat\\Snapchat-2006779242.jpg",
+      "relative": "phone/snapchat/Snapchat-2006779242.jpg",
+      "bytes": 421100,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\snapchat\\Snapchat-558531132.jpg",
+      "relative": "phone/snapchat/Snapchat-558531132.jpg",
+      "bytes": 237624,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\snapchat\\Snapchat-590029500.jpg",
+      "relative": "phone/snapchat/Snapchat-590029500.jpg",
+      "bytes": 202602,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\snapchat\\Snapchat-732644208.mp4",
+      "relative": "phone/snapchat/Snapchat-732644208.mp4",
+      "bytes": 5912540,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\template.png",
+      "relative": "phone/template.png",
+      "bytes": 3906,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\wallpapers\\buttons\\default wp.png",
+      "relative": "phone/wallpapers/buttons/default wp.png",
+      "bytes": 8782,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\wallpapers\\buttons\\hover_overlay.png",
+      "relative": "phone/wallpapers/buttons/hover_overlay.png",
+      "bytes": 2152,
+      "kind": "phone-art",
+      "runtimeUrl": null
+    },
+    {
+      "source": "E:\\npcassets\\phone\\wallpapers\\wallpaper 1.jpg",
+      "relative": "phone/wallpapers/wallpaper 1.jpg",
+      "bytes": 32300,
+      "kind": "phone-art",
+      "runtimeUrl": "/local-assets/phone/wallpapers/wallpaper 1.jpg"
+    }
+  ]
+}

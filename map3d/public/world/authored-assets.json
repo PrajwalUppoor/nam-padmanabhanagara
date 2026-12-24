@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "id": "building-building_347139637",
+      "buildingId": "building_347139637",
+      "name": "Brahmins Cafe",
+      "model": "/models/pipeline/building-building_347139637-68b083ba9f2328bc.glb",
+      "sha256": "68b083ba9f2328bc7f69f51a77f02e96a437ac5b0362866699e99905117a0ee7",
+      "lat": 12.918320225,
+      "lng": 77.559270475,
+      "yaw": -1.784212161547495,
+      "scale": 0.46162219789198866,
+      "heightWorld": 6.231899671541847
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "name": "@gtapn/agent-engine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Agentic tools + improvement engine for GTA Padmanabhanagar (model-agnostic)",
+  "bin": {
+    "gta-agent": "./dist/cli.js",
+    "gta-agent-mcp": "./dist/mcp/server.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx src/cli.ts",
+    "agent": "tsx src/cli.ts",
+    "mcp": "tsx src/mcp/server.ts",
+    "catalog": "tsx src/cli.ts catalog",
+    "diagnose": "tsx src/cli.ts diagnose",
+    "improve": "tsx src/cli.ts improve",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "validate:world": "tsx src/cli.ts validate",
+    "validate": "tsx src/cli.ts validate",
+    "smoke:safety": "tsx scripts/smoke-safety.ts"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "tsx": "^4.19.3",
+    "typescript": "~5.7.2"
+  },
+  "peerDependencies": {
+    "@cursor/sdk": ">=0.1.0"
+  },
+  "peerDependenciesMeta": {
+    "@cursor/sdk": {
+      "optional": true
+    }
+  }
+}

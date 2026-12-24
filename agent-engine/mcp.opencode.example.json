@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "gta-padmanabhanagar": {
+      "command": "npx",
+      "args": ["tsx", "src/mcp/server.ts"],
+      "cwd": "${workspaceFolder}/agent-engine"
+    }
+  }
+}

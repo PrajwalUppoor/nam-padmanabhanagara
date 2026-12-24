@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+*.glb
+**/node_modules/
+**/dist/
+**/*.tsbuildinfo
+*.log
+map3d/playwright-report/
+map3d/public/world/.backups/
+map3d/public/we4/
+map3d/public/local-assets/
+.superpowers/
+.venv/
+map3d/scripts/data-refresh/*.json
+map3d/scripts/asset-pipeline/state/
+*.blend1

@@ -1,0 +1,522 @@
+import React, { useRef, useEffect, useMemo } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
+
+import { RigidBody, CapsuleCollider, CuboidCollider, RapierRigidBody } from "@react-three/rapier";
+import * as THREE from "three";
+import { useCarStore } from "@/state/carStore";
+import { useMissionStore } from "@/state/missionStore";
+import { useAdminStore } from "@/state/adminStore";
+import { getFrameInput } from "@/game/input";
+import { VEHICLE_SPECS, GROUND_Y } from "@/game/vehicles";
+import { projectRoadside } from "@/game/modelFit";
+import { GEO_SCALE, REF_LAT, REF_LNG, project, unproject, haversineMeters } from "@/game/geo";
+import { getCharacterPerks } from "@/game/characters";
+import { queryObstacles } from "@/game/obstacleRegistry";
+import {
+  buildBuildingHash,
+  queryBuildingBoxes,
+  separateCircleFromAabb,
+  separateCircles,
+} from "@/game/buildingCollision";
+import { TexturedHuman, CITIZEN_MODELS } from "./TexturedHuman";
+import { createLocomotionState, evaluateLocomotion, LocomotionPose } from "@/game/animationEngine";
+
+const scale = GEO_SCALE;
+const refLat = REF_LAT;
+const refLng = REF_LNG;
+
+const SPAWN_POS = projectRoadside(12.92148, 77.56005, Math.PI * 0.5, 5.6, scale, refLat, refLng);
+const SPAWN_X = SPAWN_POS.x;
+const SPAWN_Z = SPAWN_POS.z;
+const SPAWN_YAW = Math.PI * 0.5;
+const JUMP_VEL = 7.5;
+const LAND_DAMAGE_VY = -14;
+
+const _forward = new THREE.Vector3();
+const _right = new THREE.Vector3();
+const _move = new THREE.Vector3();
+const _camOffset = new THREE.Vector3();
+const _desiredCam = new THREE.Vector3();
+const _lookAt = new THREE.Vector3();
+const _up = new THREE.Vector3(0, 1, 0);
+const _quat = new THREE.Quaternion();
+
+const VEHICLE_HALF: Record<string, [number, number, number]> = {
+  auto: [0.7, 0.75, 1.3],
+  wagonr: [0.8, 0.75, 1.85],
+  creta: [0.9, 0.8, 2.15],
+  alto: [0.75, 0.7, 1.75],
+  maruti800: [0.7, 0.7, 1.65],
+  tiago: [0.8, 0.75, 1.9],
+  tatapunch: [0.85, 0.8, 1.9],
+  default: [0.85, 0.8, 2.0],
+};
+
+const Car = React.forwardRef<THREE.Group, { buildings?: any[]; vegetation?: any[] }>(
+  ({ buildings = [], vegetation = [] }, ref) => {
+    const bodyRef = useRef<RapierRigidBody>(null);
+    const trackerRef = useRef<THREE.Group>(null);
+    const visualRef = useRef<THREE.Group>(null);
+    const { camera } = useThree();
+    React.useImperativeHandle(ref, () => trackerRef.current as THREE.Group);
+
+    const health = useCarStore((s) => s.health);
+    const setHealth = useCarStore((s) => s.setHealth);
+    const wantedStars = useCarStore((s) => s.wantedStars);
+    const setWantedStars = useCarStore((s) => s.setWantedStars);
+    const cash = useCarStore((s) => s.cash);
+    const setCash = useCarStore((s) => s.setCash);
+    const setPlayerCoords = useCarStore((s) => s.setPlayerCoords);
+    const isInVehicle = useCarStore((s) => s.isInVehicle);
+    const vehicleType = useCarStore((s) => s.vehicleType);
+    const setVehicleSpeed = useCarStore((s) => s.setVehicleSpeed);
+    const setPointerLocked = useCarStore((s) => s.setPointerLocked);
+    const setCameraDistance = useCarStore((s) => s.setCameraDistance);
+    const selectedCharacter = useCarStore((s) => s.selectedCharacter);
+    const characterId = useCarStore((s) => s.characterId);
+    const perks = useMemo(() => getCharacterPerks(characterId), [characterId]);
+    const superSpeed = useCarStore((s) => s.superSpeed);
+    const jetpack = useCarStore((s) => s.jetpack);
+    const teleportCoords = useCarStore((s) => s.teleportCoords);
+    const clearTeleport = useCarStore((s) => s.clearTeleport);
+    const clearVehicleSnap = useCarStore((s) => s.clearVehicleSnap);
+    const pendingVehicleSnap = useCarStore((s) => s.pendingVehicleSnap);
+    const physics = useAdminStore((s) => s.physics);
+
+    const activeMission = useMissionStore((s) => s.activeMission);
+    const tickTimer = useMissionStore((s) => s.tickTimer);
+    const completeObjective = useMissionStore((s) => s.completeObjective);
+
+    const speedRef = useRef(0); // forward scalar speed
+    const yVel = useRef(0);
+    const isGrounded = useRef(true);
+    const respawnTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const camYaw = useRef(SPAWN_YAW);
+    const camPitch = useRef(0.18);
+    const playerYaw = useRef(SPAWN_YAW);
+    const wasInVehicle = useRef(false);
+    const lastPointerLocked = useRef(false);
+    const coordsTimer = useRef(0);
+    const lastSpeedSent = useRef(-1);
+    const lastPitch = useRef(0);
+    const lastRoll = useRef(0);
+    const pitch = useRef(0);
+    const roll = useRef(0);
+    const lastVel = useRef(0);
+    const walkPhase = useRef(0);
+    const jumpStretch = useRef(1);
+    const landSquash = useRef(0);
+    const jumpConsumed = useRef(false);
+    const lastImpactAt = useRef(0);
+    const spawnGraceUntil = useRef(performance.now() + 2500);
+    const locomotionStateRef = useRef(createLocomotionState());
+    const locomotionPoseRef = useRef<LocomotionPose>(evaluateLocomotion(locomotionStateRef.current, 0));
+    const lastPlayerYaw = useRef(SPAWN_YAW);
+
+    const buildingHash = useMemo(() => buildBuildingHash(buildings), [buildings]);
+
+    const nearbyTrees = useMemo(() => {
+      if (!vegetation) return [] as { x: number; z: number }[];
+      return vegetation.slice(0, 600).map((t: any) => {
+        const p = project(t.lat, t.lng);
+        return { x: p.x, z: -p.y };
+      });
+    }, [vegetation]);
+
+    useEffect(() => {
+      if (!pendingVehicleSnap || !bodyRef.current) return;
+      const half = VEHICLE_HALF[useCarStore.getState().vehicleType || ""] || VEHICLE_HALF.default;
+      bodyRef.current.setTranslation(
+        { x: pendingVehicleSnap.x, y: GROUND_Y + half[1] + 0.05, z: pendingVehicleSnap.z },
+        true
+      );
+      bodyRef.current.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      playerYaw.current = pendingVehicleSnap.yaw;
+      camYaw.current = pendingVehicleSnap.yaw;
+      speedRef.current = 0;
+      clearVehicleSnap();
+    }, [pendingVehicleSnap, clearVehicleSnap]);
+
+    useEffect(() => {
+      if (!teleportCoords || !bodyRef.current) return;
+      const pos = projectRoadside(
+        teleportCoords.lat,
+        teleportCoords.lng,
+        0,
+        3.5,
+        scale,
+        refLat,
+        refLng
+      );
+      bodyRef.current.setTranslation({ x: pos.x, y: GROUND_Y + 1.0, z: pos.z }, true);
+      bodyRef.current.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      clearTeleport();
+    }, [teleportCoords, clearTeleport]);
+
+    useEffect(() => {
+      if (health !== 0) return;
+      speedRef.current = 0;
+      yVel.current = 0;
+      if (!respawnTimer.current) {
+        respawnTimer.current = setTimeout(() => {
+          setCash(Math.max(0, cash - (useAdminStore.getState().hospitalFee || 5000)));
+          setWantedStars(0);
+          setHealth(100);
+          bodyRef.current?.setTranslation({ x: SPAWN_X, y: GROUND_Y + 1, z: SPAWN_Z }, true);
+          bodyRef.current?.setLinvel({ x: 0, y: 0, z: 0 }, true);
+          respawnTimer.current = null;
+        }, 3000);
+      }
+    }, [health, cash, setCash, setHealth, setWantedStars]);
+
+    useFrame((_state, delta) => {
+      const rb = bodyRef.current;
+      const tracker = trackerRef.current;
+      if (!rb || !tracker || health === 0) return;
+
+      const dt = Math.min(delta, 0.05);
+      const input = getFrameInput();
+      const t = rb.translation();
+
+      // Proxy for Vehicles / Police / Traffic that read playerRef.position
+      tracker.position.set(t.x, GROUND_Y, t.z);
+      tracker.rotation.y = playerYaw.current;
+
+      if (input.pointerLocked !== lastPointerLocked.current) {
+        lastPointerLocked.current = input.pointerLocked;
+        setPointerLocked(input.pointerLocked);
+      }
+      if (input.scrollDelta !== 0) {
+        setCameraDistance(useCarStore.getState().cameraDistance + input.scrollDelta * 0.001);
+      }
+      if (input.pointerLocked) {
+        camYaw.current -= input.mouseDeltaX * 0.0035;
+        camPitch.current = THREE.MathUtils.clamp(
+          camPitch.current + input.mouseDeltaY * 0.002,
+          0.02,
+          0.5
+        );
+      }
+
+      if (isInVehicle && !wasInVehicle.current) {
+        camYaw.current = playerYaw.current;
+        spawnGraceUntil.current = performance.now() + 2000;
+      }
+      wasInVehicle.current = isInVehicle;
+
+      if (input.punch && !isInVehicle) {
+        const now = performance.now();
+        if (now - lastImpactAt.current > 400) {
+          lastImpactAt.current = now;
+          setWantedStars(Math.min(5, wantedStars + 1));
+        }
+      }
+
+      const adminPhysics = physics;
+      let maxSpeed: number;
+      let accelRate: number;
+      const decelRate = 14;
+
+      if (isInVehicle && vehicleType) {
+        const specs = VEHICLE_SPECS[vehicleType] || VEHICLE_SPECS.auto;
+        maxSpeed = specs.maxSpeed * (adminPhysics.carTopSpeed / 120);
+        accelRate = specs.accel * (adminPhysics.carAcceleration / 25);
+        const bonus = perks.vehicleSpeedBonus;
+        if (bonus && (bonus.type === "*" || bonus.type === vehicleType)) {
+          maxSpeed *= bonus.mult;
+          accelRate *= bonus.mult;
+        }
+      } else {
+        maxSpeed = (input.sprint ? adminPhysics.playerSprintSpeed * 2.2 : adminPhysics.playerWalkSpeed * 1.8) * perks.sprintMult;
+        accelRate = input.sprint ? 18 : 12;
+      }
+      if (superSpeed) {
+        maxSpeed *= 2.5;
+        accelRate *= 4;
+      }
+
+      let vx = 0;
+      let vz = 0;
+      let vy = rb.linvel().y;
+
+      if (isInVehicle) {
+        if (input.forward > 0) speedRef.current = Math.min(maxSpeed, speedRef.current + accelRate * dt);
+        else if (input.forward < 0) speedRef.current = Math.max(-maxSpeed * 0.45, speedRef.current - accelRate * dt);
+        else {
+          if (speedRef.current > 0) speedRef.current = Math.max(0, speedRef.current - decelRate * dt);
+          else if (speedRef.current < 0) speedRef.current = Math.min(0, speedRef.current + decelRate * dt);
+        }
+
+        const specs = VEHICLE_SPECS[vehicleType || "auto"] || VEHICLE_SPECS.auto;
+        const speedFactor = Math.max(0.25, 1 - Math.abs(speedRef.current) / (maxSpeed * 1.3));
+        const turn = specs.turnSpeed * speedFactor;
+        if (input.strafe < 0) playerYaw.current += turn * dt;
+        if (input.strafe > 0) playerYaw.current -= turn * dt;
+        if (input.handbrake) speedRef.current *= adminPhysics.carDriftFactor;
+
+        const yawDiff = Math.atan2(
+          Math.sin(playerYaw.current - camYaw.current),
+          Math.cos(playerYaw.current - camYaw.current)
+        );
+        camYaw.current += yawDiff * Math.min(1, 10 * dt);
+
+        _forward.set(0, 0, -1).applyAxisAngle(_up, playerYaw.current);
+        vx = _forward.x * speedRef.current;
+        vz = _forward.z * speedRef.current;
+        // Keep cars planted — damp vertical, slight downforce
+        vy = THREE.MathUtils.clamp(vy, -2, 2) * 0.5 - 2.5;
+
+        const spd = Math.abs(speedRef.current);
+        if (Math.abs(spd - lastSpeedSent.current) > 0.5) {
+          lastSpeedSent.current = spd;
+          setVehicleSpeed(spd);
+        }
+        if (visualRef.current) visualRef.current.scale.set(1, 1, 1);
+      } else {
+        _forward.set(0, 0, -1).applyAxisAngle(_up, camYaw.current);
+        _right.set(1, 0, 0).applyAxisAngle(_up, camYaw.current);
+        _move.set(0, 0, 0);
+        _move.addScaledVector(_forward, input.forward);
+        _move.addScaledVector(_right, input.strafe);
+        const hasMove = _move.lengthSq() > 0.01;
+        if (hasMove) {
+          _move.normalize();
+          playerYaw.current = Math.atan2(-_move.x, -_move.z);
+          speedRef.current = Math.min(maxSpeed, speedRef.current + accelRate * dt);
+          walkPhase.current += dt * (input.sprint ? 11 : 8.2) * Math.min(1.4, speedRef.current / 4);
+        } else {
+          speedRef.current = Math.max(0, speedRef.current - decelRate * dt);
+          walkPhase.current *= Math.max(0, 1 - dt * 5);
+        }
+
+        const air = isGrounded.current ? 1 : 0.55;
+        vx = hasMove ? _move.x * speedRef.current * air : 0;
+        vz = hasMove ? _move.z * speedRef.current * air : 0;
+
+        if (jetpack) {
+          isGrounded.current = false;
+          vy = input.jump ? 12 : input.sprint ? -12 : 0;
+        } else {
+          if (input.jump && isGrounded.current && !jumpConsumed.current) {
+            vy = JUMP_VEL;
+            isGrounded.current = false;
+            jumpConsumed.current = true;
+            jumpStretch.current = 1.2;
+          }
+          if (!input.jump) jumpConsumed.current = false;
+          // Gravity comes from Rapier — boost when falling
+          if (!isGrounded.current && vy < 0) {
+            vy -= adminPhysics.gravity * 0.35 * dt;
+          }
+        }
+
+        jumpStretch.current = THREE.MathUtils.damp(jumpStretch.current, 1, 11, dt);
+        landSquash.current = THREE.MathUtils.damp(landSquash.current, 0, 14, dt);
+
+        const animState = locomotionStateRef.current;
+        animState.speed = speedRef.current;
+        animState.isGrounded = isGrounded.current;
+        animState.isSprinting = !!(input.sprint && hasMove);
+        animState.turnRate = (playerYaw.current - lastPlayerYaw.current) / Math.max(0.001, dt);
+        lastPlayerYaw.current = playerYaw.current;
+        animState.jumpStretch = jumpStretch.current;
+        animState.landSquash = landSquash.current;
+        if (input.punch) {
+          animState.punchTimer = 1.0;
+        } else if (animState.punchTimer > 0) {
+          animState.punchTimer = Math.max(0, animState.punchTimer - dt * 3.5);
+        }
+        animState.mode = !isGrounded.current
+          ? "jump"
+          : animState.isSprinting
+          ? "sprint"
+          : hasMove
+          ? "walk"
+          : animState.punchTimer > 0
+          ? "punch"
+          : "idle";
+
+        locomotionPoseRef.current = evaluateLocomotion(animState, dt);
+
+        if (visualRef.current) {
+          visualRef.current.position.y = -0.9 + locomotionPoseRef.current.rootY;
+          visualRef.current.scale.set(1, 1, 1);
+        }
+      }
+
+      // Ground contact from Rapier height
+      if (t.y <= GROUND_Y + (isInVehicle ? 0.95 : 1.05)) {
+        if (!isGrounded.current && vy < LAND_DAMAGE_VY && !jetpack) {
+          setHealth(Math.max(0, health - Math.floor(Math.abs(vy) * 2)));
+        }
+        if (!isGrounded.current && vy < -3) {
+          landSquash.current = Math.min(0.28, Math.abs(vy) * 0.02);
+        }
+        isGrounded.current = true;
+        if (vy < 0) vy = 0;
+      } else if (!jetpack) {
+        isGrounded.current = false;
+      }
+
+      // Soft CPU resolve vs buildings/obstacles (backup if Rapier CCD misses thin walls)
+      const radius = isInVehicle ? 1.35 : 0.4;
+      let px = t.x;
+      let pz = t.z;
+      const boxes = queryBuildingBoxes(buildingHash, px, pz, 1);
+      for (const b of boxes) {
+        if (t.y > b.maxY + 0.5) continue;
+        const sep = separateCircleFromAabb(px, pz, radius, b);
+        if (sep) {
+          px += sep.x;
+          pz += sep.y;
+          // Kill velocity into wall
+          const into = vx * sep.x + vz * sep.y;
+          if (into < 0) {
+            const nlen = Math.hypot(sep.x, sep.y) || 1;
+            const nx = sep.x / nlen;
+            const nz = sep.y / nlen;
+            const dot = vx * nx + vz * nz;
+            vx -= nx * dot;
+            vz -= nz * dot;
+            speedRef.current *= 0.55;
+            const now = performance.now();
+            if (Math.abs(speedRef.current) > 12 && now - lastImpactAt.current > 600 && now > spawnGraceUntil.current) {
+              lastImpactAt.current = now;
+              setHealth(Math.max(0, health - Math.min(15, Math.floor(Math.abs(speedRef.current) * 0.4))));
+            }
+          }
+        }
+      }
+
+      for (const tree of nearbyTrees) {
+        const sep = separateCircles(px, pz, radius, tree.x, tree.z, isInVehicle ? 0.7 : 0.35);
+        if (sep) {
+          px += sep.x;
+          pz += sep.y;
+          speedRef.current *= 0.7;
+        }
+      }
+
+      for (const o of queryObstacles(px, pz, 12)) {
+        if (o.kind === "vehicle" && useCarStore.getState().currentVehicleId && o.id.includes(useCarStore.getState().currentVehicleId!)) {
+          continue;
+        }
+        const or = o.halfExtents ? Math.max(o.halfExtents[0], o.halfExtents[2]) : o.radius;
+        const sep = separateCircles(px, pz, radius, o.x, o.z, or);
+        if (sep) {
+          px += sep.x * 1.05;
+          pz += sep.y * 1.05;
+          const impact = Math.abs(speedRef.current);
+          speedRef.current *= 0.4;
+          const now = performance.now();
+          if (impact > 10 && now - lastImpactAt.current > 500) {
+            lastImpactAt.current = now;
+            setHealth(Math.max(0, health - Math.min(12, Math.floor(impact * 0.35))));
+            if (impact > 16) setWantedStars(Math.min(5, wantedStars + 1));
+          }
+        }
+      }
+
+      if (Math.hypot(px - t.x, pz - t.z) > 0.001) {
+        rb.setTranslation({ x: px, y: t.y, z: pz }, true);
+      }
+
+      rb.setLinvel({ x: vx, y: vy, z: vz }, true);
+      _quat.setFromAxisAngle(_up, playerYaw.current);
+      rb.setRotation({ x: _quat.x, y: _quat.y, z: _quat.z, w: _quat.w }, true);
+
+      // Suspension visual
+      const accel = dt > 0 ? (speedRef.current - lastVel.current) / dt : 0;
+      lastVel.current = speedRef.current;
+      pitch.current += ((isInVehicle ? -accel * 0.004 : 0) - pitch.current) * 0.12;
+      roll.current += ((isInVehicle ? -input.strafe * 0.06 : 0) - roll.current) * 0.12;
+      if (Math.abs(pitch.current - lastPitch.current) > 0.01 || Math.abs(roll.current - lastRoll.current) > 0.01) {
+        lastPitch.current = pitch.current;
+        lastRoll.current = roll.current;
+        useCarStore.getState().setSuspension(pitch.current, roll.current);
+      }
+
+      coordsTimer.current += dt;
+      if (coordsTimer.current > 0.12) {
+        coordsTimer.current = 0;
+        const tr = rb.translation();
+        setPlayerCoords(unproject(tr.x, -tr.z));
+      }
+
+      if (activeMission) {
+        tickTimer(delta);
+        const obj = activeMission.objectives[activeMission.currentObjectiveIndex];
+        if (obj && !obj.completed) {
+          const kind = obj.kind || (obj.targetLat != null ? "reach" : undefined);
+          const stars = useCarStore.getState().wantedStars;
+          if (kind === "wanted_min" && stars >= (obj.requireWanted || 1)) {
+            completeObjective(obj.id);
+          } else if (kind === "wanted_clear" && stars === 0) {
+            // Only after heat_1 is done (current objective is clear)
+            completeObjective(obj.id);
+          } else if (kind === "reach" && obj.targetLat != null && obj.targetLng != null) {
+            const tr = rb.translation();
+            const coords = unproject(tr.x, -tr.z);
+            if (haversineMeters(coords.lat, coords.lng, obj.targetLat, obj.targetLng) < 22) {
+              completeObjective(obj.id);
+            }
+          }
+          // enter_vehicle handled in Vehicles.tsx on successful F enter
+        }
+      }
+
+      const tr = rb.translation();
+      const camDist = useCarStore.getState().cameraDistance;
+      const baseDist = isInVehicle ? 9 : 6.2;
+      const baseHeight = isInVehicle ? 3.6 : 2.6;
+      const dist = baseDist * camDist;
+      const height = baseHeight + Math.sin(camPitch.current) * 4;
+      _camOffset.set(Math.sin(camYaw.current) * dist, height, Math.cos(camYaw.current) * dist);
+      _desiredCam.set(tr.x, tr.y, tr.z).add(_camOffset);
+      const follow = 1 - Math.exp(-28 * dt);
+      camera.position.lerp(_desiredCam, follow);
+      _lookAt.set(tr.x, tr.y + (isInVehicle ? 1.8 : 1.4), tr.z);
+      camera.lookAt(_lookAt);
+      if (import.meta.env.DEV) (window as any).__GTA_MOTION__ = {
+        x: tr.x, z: tr.z, yaw: playerYaw.current, cameraYaw: camYaw.current,
+        vx, vz, forwardX: -Math.sin(playerYaw.current), forwardZ: -Math.cos(playerYaw.current),
+        inputForward: input.forward, inputStrafe: input.strafe,
+      };
+    });
+
+    const half = VEHICLE_HALF[vehicleType || ""] || VEHICLE_HALF.default;
+    const spawnY = GROUND_Y + (isInVehicle ? half[1] + 0.05 : 1.0);
+
+    return (
+      <>
+        <group ref={trackerRef} position={[SPAWN_X, GROUND_Y, SPAWN_Z]} />
+        <RigidBody
+          ref={bodyRef}
+          position={[SPAWN_X, spawnY, SPAWN_Z]}
+          colliders={false}
+          enabledRotations={[false, true, false]}
+          linearDamping={isInVehicle ? 0.35 : 0.8}
+          angularDamping={2}
+          canSleep={false}
+          ccd
+        >
+          {isInVehicle ? (
+            <CuboidCollider args={half} friction={1.0} restitution={0.08} />
+          ) : (
+            <CapsuleCollider args={[0.45, 0.35]} friction={0.9} restitution={0.05} />
+          )}
+          {!isInVehicle && (
+            <group ref={visualRef} position={[0, -0.9, 0]}>
+              <TexturedHuman poseRef={locomotionPoseRef} yaw={Math.PI}
+                url={!selectedCharacter || selectedCharacter === '/human.glb' ? CITIZEN_MODELS[0] : selectedCharacter}/>
+
+            </group>
+          )}
+        </RigidBody>
+      </>
+    );
+  }
+);
+
+Car.displayName = "Car";
+export default Car;

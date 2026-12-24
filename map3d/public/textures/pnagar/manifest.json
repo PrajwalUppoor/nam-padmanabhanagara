@@ -1,0 +1,415 @@
+{
+  "generatedAt": "2026-08-03T06:47:27.526Z",
+  "neighborhood": "Padmanabhanagar, Bengaluru",
+  "size": 512,
+  "notes": "South Bangalore plaster facades, Kannada+English shop boards, laterite ground, Mangalore roof — not NYC glass.",
+  "assets": [
+    {
+      "id": "facade_residential_01",
+      "file": "facade_residential_01.png",
+      "url": "/textures/pnagar/facade_residential_01.png",
+      "kind": "facade"
+    },
+    {
+      "id": "facade_residential_02",
+      "file": "facade_residential_02.png",
+      "url": "/textures/pnagar/facade_residential_02.png",
+      "kind": "facade"
+    },
+    {
+      "id": "facade_residential_03",
+      "file": "facade_residential_03.png",
+      "url": "/textures/pnagar/facade_residential_03.png",
+      "kind": "facade"
+    },
+    {
+      "id": "facade_commercial_01",
+      "file": "facade_commercial_01.png",
+      "url": "/textures/pnagar/facade_commercial_01.png",
+      "kind": "facade"
+    },
+    {
+      "id": "facade_commercial_02",
+      "file": "facade_commercial_02.png",
+      "url": "/textures/pnagar/facade_commercial_02.png",
+      "kind": "facade"
+    },
+    {
+      "id": "facade_commercial_03",
+      "file": "facade_commercial_03.png",
+      "url": "/textures/pnagar/facade_commercial_03.png",
+      "kind": "facade"
+    },
+    {
+      "id": "facade_apartments_01",
+      "file": "facade_apartments_01.png",
+      "url": "/textures/pnagar/facade_apartments_01.png",
+      "kind": "facade"
+    },
+    {
+      "id": "facade_apartments_02",
+      "file": "facade_apartments_02.png",
+      "url": "/textures/pnagar/facade_apartments_02.png",
+      "kind": "facade"
+    },
+    {
+      "id": "facade_temple_01",
+      "file": "facade_temple_01.png",
+      "url": "/textures/pnagar/facade_temple_01.png",
+      "kind": "facade"
+    },
+    {
+      "id": "facade_school_01",
+      "file": "facade_school_01.png",
+      "url": "/textures/pnagar/facade_school_01.png",
+      "kind": "facade"
+    },
+    {
+      "id": "facade_hospital_01",
+      "file": "facade_hospital_01.png",
+      "url": "/textures/pnagar/facade_hospital_01.png",
+      "kind": "facade"
+    },
+    {
+      "id": "facade_government_01",
+      "file": "facade_government_01.png",
+      "url": "/textures/pnagar/facade_government_01.png",
+      "kind": "facade"
+    },
+    {
+      "id": "road_asphalt",
+      "file": "road_asphalt.png",
+      "url": "/textures/pnagar/road_asphalt.png",
+      "kind": "road"
+    },
+    {
+      "id": "road_sidewalk",
+      "file": "road_sidewalk.png",
+      "url": "/textures/pnagar/road_sidewalk.png",
+      "kind": "road"
+    },
+    {
+      "id": "ground_laterite",
+      "file": "ground_laterite.png",
+      "url": "/textures/pnagar/ground_laterite.png",
+      "kind": "ground"
+    },
+    {
+      "id": "wall_compound",
+      "file": "wall_compound.png",
+      "url": "/textures/pnagar/wall_compound.png",
+      "kind": "wall"
+    },
+    {
+      "id": "roof_mangalore",
+      "file": "roof_mangalore.png",
+      "url": "/textures/pnagar/roof_mangalore.png",
+      "kind": "roof"
+    },
+    {
+      "id": "facade_place_00",
+      "file": "facade_place_00.png",
+      "url": "/textures/pnagar/facade_place_00.png",
+      "kind": "facade",
+      "placeId": "osm_node_953675751",
+      "placeName": "Shanthi Sagar"
+    },
+    {
+      "id": "facade_place_01",
+      "file": "facade_place_01.png",
+      "url": "/textures/pnagar/facade_place_01.png",
+      "kind": "facade",
+      "placeId": "osm_node_1085786963",
+      "placeName": "Bangalore International Public School"
+    },
+    {
+      "id": "facade_place_02",
+      "file": "facade_place_02.png",
+      "url": "/textures/pnagar/facade_place_02.png",
+      "kind": "facade",
+      "placeId": "osm_node_1331929309",
+      "placeName": "Polar Bear"
+    },
+    {
+      "id": "facade_place_03",
+      "file": "facade_place_03.png",
+      "url": "/textures/pnagar/facade_place_03.png",
+      "kind": "facade",
+      "placeId": "osm_node_1331929352",
+      "placeName": "Udupi Swada"
+    },
+    {
+      "id": "facade_place_04",
+      "file": "facade_place_04.png",
+      "url": "/textures/pnagar/facade_place_04.png",
+      "kind": "facade",
+      "placeId": "osm_node_1331929354",
+      "placeName": "NJAC"
+    },
+    {
+      "id": "facade_place_05",
+      "file": "facade_place_05.png",
+      "url": "/textures/pnagar/facade_place_05.png",
+      "kind": "facade",
+      "placeId": "osm_node_1331946753",
+      "placeName": "Kadirenahalli Petrol Pump"
+    },
+    {
+      "id": "facade_place_06",
+      "file": "facade_place_06.png",
+      "url": "/textures/pnagar/facade_place_06.png",
+      "kind": "facade",
+      "placeId": "osm_node_1331946766",
+      "placeName": "Prarthana School"
+    },
+    {
+      "id": "facade_place_07",
+      "file": "facade_place_07.png",
+      "url": "/textures/pnagar/facade_place_07.png",
+      "kind": "facade",
+      "placeId": "osm_node_1339731713",
+      "placeName": "Sagar Hospital Parking"
+    },
+    {
+      "id": "facade_place_08",
+      "file": "facade_place_08.png",
+      "url": "/textures/pnagar/facade_place_08.png",
+      "kind": "facade",
+      "placeId": "osm_node_1339731852",
+      "placeName": "Apollo Pharmacy"
+    },
+    {
+      "id": "facade_place_09",
+      "file": "facade_place_09.png",
+      "url": "/textures/pnagar/facade_place_09.png",
+      "kind": "facade",
+      "placeId": "osm_node_1339732021",
+      "placeName": "Dayanand Sagar College of Engineering"
+    },
+    {
+      "id": "facade_place_10",
+      "file": "facade_place_10.png",
+      "url": "/textures/pnagar/facade_place_10.png",
+      "kind": "facade",
+      "placeId": "osm_node_1463594510",
+      "placeName": "Masala"
+    },
+    {
+      "id": "facade_place_11",
+      "file": "facade_place_11.png",
+      "url": "/textures/pnagar/facade_place_11.png",
+      "kind": "facade",
+      "placeId": "osm_node_1463594776",
+      "placeName": "Masala"
+    },
+    {
+      "id": "facade_place_12",
+      "file": "facade_place_12.png",
+      "url": "/textures/pnagar/facade_place_12.png",
+      "kind": "facade",
+      "placeId": "osm_node_1463595320",
+      "placeName": "Domino's"
+    },
+    {
+      "id": "facade_place_13",
+      "file": "facade_place_13.png",
+      "url": "/textures/pnagar/facade_place_13.png",
+      "kind": "facade",
+      "placeId": "osm_node_1466576385",
+      "placeName": "DG Hospital"
+    },
+    {
+      "id": "facade_place_14",
+      "file": "facade_place_14.png",
+      "url": "/textures/pnagar/facade_place_14.png",
+      "kind": "facade",
+      "placeId": "osm_node_1471920981",
+      "placeName": "Kaggis' Bakery"
+    },
+    {
+      "id": "facade_place_15",
+      "file": "facade_place_15.png",
+      "url": "/textures/pnagar/facade_place_15.png",
+      "kind": "facade",
+      "placeId": "osm_node_1471922225",
+      "placeName": "North Karanataka mess"
+    },
+    {
+      "id": "facade_place_16",
+      "file": "facade_place_16.png",
+      "url": "/textures/pnagar/facade_place_16.png",
+      "kind": "facade",
+      "placeId": "osm_node_1471928745",
+      "placeName": "Shanimahatma Temple"
+    },
+    {
+      "id": "facade_place_17",
+      "file": "facade_place_17.png",
+      "url": "/textures/pnagar/facade_place_17.png",
+      "kind": "facade",
+      "placeId": "osm_node_1471928748",
+      "placeName": "Kaappi"
+    },
+    {
+      "id": "facade_place_18",
+      "file": "facade_place_18.png",
+      "url": "/textures/pnagar/facade_place_18.png",
+      "kind": "facade",
+      "placeId": "osm_node_1471928751",
+      "placeName": "Shop Rite"
+    },
+    {
+      "id": "facade_place_19",
+      "file": "facade_place_19.png",
+      "url": "/textures/pnagar/facade_place_19.png",
+      "kind": "facade",
+      "placeId": "osm_node_1471928752",
+      "placeName": "Sri Sai Gold Palace"
+    },
+    {
+      "id": "facade_place_20",
+      "file": "facade_place_20.png",
+      "url": "/textures/pnagar/facade_place_20.png",
+      "kind": "facade",
+      "placeId": "osm_node_1471945408",
+      "placeName": "Nandhini"
+    },
+    {
+      "id": "facade_place_21",
+      "file": "facade_place_21.png",
+      "url": "/textures/pnagar/facade_place_21.png",
+      "kind": "facade",
+      "placeId": "osm_node_1471945412",
+      "placeName": "Pizza Hut"
+    },
+    {
+      "id": "facade_place_22",
+      "file": "facade_place_22.png",
+      "url": "/textures/pnagar/facade_place_22.png",
+      "kind": "facade",
+      "placeId": "osm_node_1471945416",
+      "placeName": "Lakme Salon"
+    },
+    {
+      "id": "facade_place_23",
+      "file": "facade_place_23.png",
+      "url": "/textures/pnagar/facade_place_23.png",
+      "kind": "facade",
+      "placeId": "osm_node_1473885124",
+      "placeName": "Pizza Hut"
+    },
+    {
+      "id": "facade_palette_0",
+      "file": "facade_palette_0.png",
+      "url": "/textures/pnagar/facade_palette_0.png",
+      "kind": "facade"
+    },
+    {
+      "id": "facade_palette_1",
+      "file": "facade_palette_1.png",
+      "url": "/textures/pnagar/facade_palette_1.png",
+      "kind": "facade"
+    },
+    {
+      "id": "facade_palette_2",
+      "file": "facade_palette_2.png",
+      "url": "/textures/pnagar/facade_palette_2.png",
+      "kind": "facade"
+    },
+    {
+      "id": "facade_palette_3",
+      "file": "facade_palette_3.png",
+      "url": "/textures/pnagar/facade_palette_3.png",
+      "kind": "facade"
+    },
+    {
+      "id": "facade_palette_4",
+      "file": "facade_palette_4.png",
+      "url": "/textures/pnagar/facade_palette_4.png",
+      "kind": "facade"
+    },
+    {
+      "id": "facade_palette_5",
+      "file": "facade_palette_5.png",
+      "url": "/textures/pnagar/facade_palette_5.png",
+      "kind": "facade"
+    },
+    {
+      "id": "facade_palette_6",
+      "file": "facade_palette_6.png",
+      "url": "/textures/pnagar/facade_palette_6.png",
+      "kind": "facade"
+    },
+    {
+      "id": "facade_palette_7",
+      "file": "facade_palette_7.png",
+      "url": "/textures/pnagar/facade_palette_7.png",
+      "kind": "facade"
+    }
+  ],
+  "mapping": {
+    "residential": [
+      "/textures/pnagar/facade_residential_01.png",
+      "/textures/pnagar/facade_residential_02.png",
+      "/textures/pnagar/facade_residential_03.png",
+      "/textures/pnagar/facade_palette_0.png",
+      "/textures/pnagar/facade_palette_1.png",
+      "/textures/pnagar/facade_palette_2.png",
+      "/textures/pnagar/facade_palette_3.png",
+      "/textures/pnagar/facade_palette_4.png",
+      "/textures/pnagar/facade_palette_5.png",
+      "/textures/pnagar/facade_palette_6.png",
+      "/textures/pnagar/facade_palette_7.png"
+    ],
+    "commercial": [
+      "/textures/pnagar/facade_commercial_01.png",
+      "/textures/pnagar/facade_commercial_02.png",
+      "/textures/pnagar/facade_commercial_03.png",
+      "/textures/pnagar/facade_place_00.png",
+      "/textures/pnagar/facade_place_01.png",
+      "/textures/pnagar/facade_place_02.png",
+      "/textures/pnagar/facade_place_03.png",
+      "/textures/pnagar/facade_place_04.png",
+      "/textures/pnagar/facade_place_05.png",
+      "/textures/pnagar/facade_place_06.png",
+      "/textures/pnagar/facade_place_07.png",
+      "/textures/pnagar/facade_place_08.png",
+      "/textures/pnagar/facade_place_09.png",
+      "/textures/pnagar/facade_place_10.png",
+      "/textures/pnagar/facade_place_11.png",
+      "/textures/pnagar/facade_place_12.png",
+      "/textures/pnagar/facade_place_13.png",
+      "/textures/pnagar/facade_place_14.png",
+      "/textures/pnagar/facade_place_15.png",
+      "/textures/pnagar/facade_place_16.png",
+      "/textures/pnagar/facade_place_17.png",
+      "/textures/pnagar/facade_place_18.png",
+      "/textures/pnagar/facade_place_19.png",
+      "/textures/pnagar/facade_place_20.png",
+      "/textures/pnagar/facade_place_21.png",
+      "/textures/pnagar/facade_place_22.png",
+      "/textures/pnagar/facade_place_23.png"
+    ],
+    "apartments": [
+      "/textures/pnagar/facade_apartments_01.png",
+      "/textures/pnagar/facade_apartments_02.png"
+    ],
+    "temple": [
+      "/textures/pnagar/facade_temple_01.png"
+    ],
+    "school": [
+      "/textures/pnagar/facade_school_01.png"
+    ],
+    "hospital": [
+      "/textures/pnagar/facade_hospital_01.png"
+    ],
+    "government": [
+      "/textures/pnagar/facade_government_01.png"
+    ],
+    "asphalt": "/textures/pnagar/road_asphalt.png",
+    "sidewalk": "/textures/pnagar/road_sidewalk.png",
+    "laterite": "/textures/pnagar/ground_laterite.png",
+    "compound": "/textures/pnagar/wall_compound.png",
+    "roof": "/textures/pnagar/roof_mangalore.png"
+  }
+}

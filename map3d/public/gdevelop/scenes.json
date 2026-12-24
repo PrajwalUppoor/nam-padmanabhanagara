@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "updatedAt": "2026-08-10T06:00:00.000Z",
+  "notes": "GDevelop hybrid scene catalog. Prefer gdjsExportUrl when a real GDJS export exists; otherwise entryUrl islands.",
+  "scenes": [
+    {
+      "id": "chai-stall",
+      "title": "Corner Chai Stall",
+      "kind": "interior",
+      "entryUrl": "/gdevelop/islands/chai-stall/index.html",
+      "description": "Buy chai, small talk — Padmanabhanagar vibe. Prototype island until GDJS export replaces it.",
+      "defaultAction": "open_shop"
+    },
+    {
+      "id": "provision-shop",
+      "title": "Provision Store",
+      "kind": "interior",
+      "entryUrl": "/gdevelop/islands/provision-shop/index.html",
+      "description": "Heal + buy snacks. Maps to enter_interior / open_shop.",
+      "defaultAction": "enter_interior"
+    },
+    {
+      "id": "cutscene-arrest",
+      "title": "Arrest Cutscene (stub)",
+      "kind": "cutscene",
+      "entryUrl": "/gdevelop/islands/cutscene-arrest/index.html",
+      "description": "Placeholder for GDevelop timeline cutscenes."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "mcp": {
+    "gta-padmanabhanagar": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["tsx", "src/mcp/server.ts"],
+      "cwd": "D:/gtapadmanabhnagar/agent-engine"
+    }
+  },
+  "instructions": "Follow AGENTS.md, agent-engine/SAFETY.md, and WORLD_CRAFT.md. Prefer world_* tools; always world_validate after craft edits; never remove locked demos without force."
+}

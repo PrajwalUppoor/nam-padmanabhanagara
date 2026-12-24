@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Arrest Cutscene</title>
+  <style>
+    body {
+      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: #020617; color: #f8fafc; font-family: system-ui, sans-serif; text-align: center;
+      padding: 24px;
+    }
+    .box { max-width: 480px; }
+    h1 { font-size: 1.8rem; margin-bottom: 8px; }
+    p { color: #94a3b8; line-height: 1.5; }
+    button {
+      margin-top: 20px; padding: 12px 20px; border: none; border-radius: 8px;
+      background: #3b82f6; color: white; font-weight: 600; cursor: pointer;
+    }
+    .bar {
+      margin: 24px auto 0; height: 4px; width: 200px; background: #1e293b; border-radius: 2px; overflow: hidden;
+    }
+    .bar > i {
+      display: block; height: 100%; width: 0; background: #60a5fa;
+      animation: fill 2.8s ease-out forwards;
+    }
+    @keyframes fill { to { width: 100%; } }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>You're nicked</h1>
+    <p>Placeholder GDevelop cutscene. Swap this island for a real GDJS timeline export when authored in the editor.</p>
+    <div class="bar"><i></i></div>
+    <button id="skip">Skip / Continue</button>
+  </div>
+  <script src="../bridge-client.js"></script>
+  <script>
+    const bridge = PNagarBridge.create();
+    bridge.onInit(() => {});
+    const finish = () => bridge.exit({ setWantedStars: 0, cashDelta: -500, toast: "Bail paid · wanted cleared" });
+    document.getElementById("skip").onclick = finish;
+    setTimeout(finish, 3200);
+  </script>
+</body>
+</html>

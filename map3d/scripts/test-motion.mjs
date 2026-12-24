@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import { advanceRoad, distanceToRoad, lanePosition, buildJunctionIndex, roadContinuation } from '../src/game/trafficMotion.ts';
+const road = [{x:0,z:0},{x:10,z:0},{x:10,z:10}];
+assert.deepEqual(advanceRoad(road,0,0,1,15),{index:1,progress:.5,ended:false});
+assert.deepEqual(advanceRoad(road,0,0,1,25),{index:2,progress:0,ended:true});
+assert.deepEqual(advanceRoad(road,2,0,-1,15),{index:1,progress:.5,ended:false});
+assert.deepEqual(advanceRoad(road,2,0,-1,25),{index:0,progress:0,ended:true});
+assert.deepEqual(advanceRoad([{x:0,z:0},...road],0,0,1,5),{index:1,progress:.5,ended:false});
+assert.equal(distanceToRoad([{x:0,z:0},{x:1000,z:0}],500,2),2);
+assert.equal(distanceToRoad(road,10,5),0);
+console.log('PASS road bends, open endpoints, reverse travel, duplicate vertices, segment proximity');
+assert.deepEqual(lanePosition(road,0,1,1,1),lanePosition(road,1,0,1,1),'Lane position must be continuous at a bend');
+const a={pts:[{x:0,z:0},{x:10,z:0}],oneWay:false,lane:1};
+const b={pts:[{x:10,z:0},{x:20,z:0}],oneWay:true,lane:1};
+const wrongWay={pts:[{x:10,z:10},{x:10,z:0}],oneWay:true,lane:1};
+const nearButDisconnected={pts:[{x:10.1,z:0},{x:30,z:0}],oneWay:false,lane:1};
+let index=buildJunctionIndex([a,b,wrongWay,nearButDisconnected]);
+assert.equal(roadContinuation(index,a.pts[1],a.pts[0],a).road,b);
+index=buildJunctionIndex([a,wrongWay,nearButDisconnected]);
+assert.equal(roadContinuation(index,a.pts[1],a.pts[0],a),null,'Must not drive against one-way or bridge disconnected streets');
+const branch={pts:[{x:10,z:-10},{x:10,z:0},{x:10,z:10}],oneWay:false,lane:1};
+assert(roadContinuation(buildJunctionIndex([a,branch]),a.pts[1],a.pts[0],a),'Shared interior vertex must connect');
+for(let i=0;i<2;i++)for(let t=0;t<=1;t+=.05){const p=lanePosition(road,i,t,1,1.4);assert(distanceToRoad(road,p.x,p.z)<=1.400001);}
+console.log('PASS connected roads, one-way exclusion, disconnected roads, branch connections and continuous lane corridor');
