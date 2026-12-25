@@ -45,8 +45,8 @@ type CarStore = {
   setSuperSpeed: (b: boolean) => void;
   jetpack: boolean;
   setJetpack: (b: boolean) => void;
-  teleportCoords: { lat: number; lng: number } | null;
-  teleportTo: (coords: { lat: number; lng: number }) => void;
+  teleportCoords: { lat: number; lng: number; yaw?: number } | null;
+  teleportTo: (coords: { lat: number; lng: number; yaw?: number }) => void;
   clearTeleport: () => void;
   customVehicles: VehicleDef[];
   addCustomVehicle: (def: VehicleDef) => void;

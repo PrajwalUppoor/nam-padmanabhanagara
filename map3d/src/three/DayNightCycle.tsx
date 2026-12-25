@@ -11,6 +11,9 @@ const SHADOW_M = 48, SHADOW_PX = 2048, UP = new THREE.Vector3(0, 1, 0);
 const sunDir = new THREE.Vector3(), side = new THREE.Vector3(), over = new THREE.Vector3(), look = new THREE.Vector3(), focus = new THREE.Vector3();
 let gameHour=16.4;
 export function getGameHour(){return gameHour;}
+let wanted:number|null=null;
+/** Jump to a time of day, for example dawn when the blossom season is chosen. */
+export function setGameHour(hour:number){wanted=hour;}
 
 /**
  * Continuous Bangalore day/night — Promont/Hanumagiri sunsets biased westward.
@@ -95,6 +98,7 @@ export function DayNightCycle() {
   }, [rainEnabled, scene]);
 
   useFrame((_s, delta) => {
+    if (wanted !== null) { clockRef.current = wanted; wanted = null; shadowHour.current = -1; }
     clockRef.current = (clockRef.current + delta * (dayNightSpeed ?? 1) * 0.0083) % 24;
     const time = clockRef.current;
     gameHour=time;

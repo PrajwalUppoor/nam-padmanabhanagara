@@ -124,7 +124,7 @@ function GlbMesh({ entry }: { entry: FleetEntry }) {
 function TrafficVisual({ entry, loadGlb }: { entry: FleetEntry; loadGlb: boolean }) {
   if (!loadGlb) return <ProxyMesh entry={entry} />;
   return (
-    <Suspense fallback={<ProxyMesh entry={entry} />}>
+    <Suspense fallback={null}>
       <GlbMesh entry={entry} />
     </Suspense>
   );

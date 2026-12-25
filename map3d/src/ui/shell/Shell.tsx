@@ -6,11 +6,11 @@ import { useCarStore } from "@/state/carStore";
 import { useGameMode, type GameMode } from "@/state/gameMode";
 import { useMissionStore } from "@/state/missionStore";
 import { useSettingsStore } from "@/state/settingsStore";
-import { HowToPlay, SavedGames, Settings } from "./panels";
+import { HowToPlay, SavedGames, Seasons, Settings } from "./panels";
 import { useShell } from "./shellStore";
 import "./shell.css";
 
-type Open = null | "settings" | "how" | "saves" | "again";
+type Open = null | "settings" | "seasons" | "how" | "saves" | "again";
 type Item = { label: string; note?: string; go: () => void; first?: boolean };
 const TIPS = [
   "Press Enter near a shop counter, a vendor or an open gate to see what happens.",
@@ -62,7 +62,7 @@ export function Shell({ begin, changeMode, error, retry }: { begin: (mode: GameM
     applySave({ ...s, player: { ...s.player, ...DEFAULT_SPAWN, health: 100, cash: useCarStore.getInitialState().cash, wantedStars: 0 }, mission: { activeMission: null, missionTimeRemaining: null, isMissionComplete: false } });
     setActiveSlot(empty); play("story");
   };
-  const panel = open === "settings" ? <Settings onBack={close} /> : open === "how" ? <HowToPlay onBack={close} /> : open === "saves" ? <SavedGames onBack={close} canSave={phase === "playing"} onLoad={() => { if (phase === "menu") play("story"); else { changeMode("story"); resume(); } }} /> : null;
+  const panel = open === "settings" ? <Settings onBack={close} /> : open === "seasons" ? <Seasons onBack={close} /> : open === "how" ? <HowToPlay onBack={close} /> : open === "saves" ? <SavedGames onBack={close} canSave={phase === "playing"} onLoad={() => { if (phase === "menu") play("story"); else { changeMode("story"); resume(); } }} /> : null;
 
   if (error) return <div className="sh cover"><div className="loading"><h2>The neighbourhood could not be loaded</h2><p>Check that you are connected, then try again.</p><div><button className="btn main" onClick={retry}>Try again</button></div></div></div>;
   if (phase === "menu") {
@@ -73,6 +73,7 @@ export function Shell({ begin, changeMode, error, retry }: { begin: (mode: GameM
         { label: saved ? "Continue story" : "Start story", note: saved ? "Carry on from where you stopped" : "You and your friends, one neighbourhood", first: true, go: () => play("story") },
         { label: "Explore freely", go: () => play("roam") },
         ...(saved ? [{ label: "Start a new story", go: startOver }, { label: "Saved games", go: () => setOpen("saves") }] : []),
+        { label: "Seasons and festivals", go: () => setOpen("seasons") },
         { label: "Choose your player", go: () => useCarStore.getState().setIsCharacterSelectOpen(true) },
         { label: "How to play", go: () => setOpen("how") },
         { label: "Settings", go: () => setOpen("settings") },
@@ -89,6 +90,7 @@ export function Shell({ begin, changeMode, error, retry }: { begin: (mode: GameM
       { label: "Save game", go: () => { saveToLocalStorage(); setSaid("Game saved."); } },
       { label: "Saved games", go: () => setOpen("saves") },
       { label: mode === "story" ? "Switch to exploring" : "Go back to the story", go: () => { changeMode(mode === "story" ? "roam" : "story"); resume(); } },
+      { label: "Seasons and festivals", go: () => setOpen("seasons") },
       { label: "How to play", go: () => setOpen("how") },
       { label: "Settings", go: () => setOpen("settings") },
       { label: "Save and leave", go: () => { saveToLocalStorage(); setSaid(""); set({ phase: "menu", paused: false }); } },

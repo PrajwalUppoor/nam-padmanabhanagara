@@ -3,6 +3,7 @@ import { Heart, Menu as MenuIcon, Star } from "lucide-react";
 import { useAdminStore } from "@/state/adminStore";
 import { useCarStore } from "@/state/carStore";
 import { useSettingsStore } from "@/state/settingsStore";
+import { FestivalHud } from "./FestivalHud";
 import { useShell } from "./shellStore";
 
 /** Only what you need right now: health always; money, speed and police when they matter. */
@@ -20,6 +21,7 @@ export function Hud() {
       {driving && <div className="speed">{speed}<small>km/h</small></div>}
     </div>
     <div className="corner"><button onClick={() => set({ paused: true })} aria-label="Pause"><MenuIcon size={20} /><span>Menu</span><kbd>Esc</kbd></button></div>
+    <FestivalHud />
     {near && !driving && health > 0 && <div className="ask"><kbd>Enter</kbd>Get in</div>}
     {!locked && !showTouchControls && <div className="look">Click the street to look around with the mouse</div>}
     {showHints && <Coach key={driving ? "drive" : "walk"} driving={driving} />}

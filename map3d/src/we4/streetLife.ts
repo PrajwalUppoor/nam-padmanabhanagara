@@ -80,7 +80,7 @@ export class StreetLife {
     for (const role of ["scrap", "veg"] as const) if (!this.actors.some((a) => a.role === role)) { const at = this.place(me, 40, 75); if (at) this.add(role, at, 1.5, { mode: "push", stage: "sell", pace: role === "veg" ? 0.95 : 1.15 }); }
     for (const a of this.actors) this.step(a, dt, me);
     // Nobody disappears in front of you.
-    this.actors = this.actors.filter((a) => !(a.gone && (dist(a, me) > 42 || a.age > 38)) && !(dist(a, me) > (a.role === "bag" ? 260 : 105)) && a.stage !== "done");
+    this.actors = this.actors.filter((a) => !(a.gone && ((dist(a, me) > 42 && a.age > 12) || a.age > 38)) && !(dist(a, me) > (a.role === "bag" ? 260 : 105)) && a.stage !== "done");
   }
 
   private step(a: Mover, dt: number, me: P) {

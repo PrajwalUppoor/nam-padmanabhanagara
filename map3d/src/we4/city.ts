@@ -24,3 +24,5 @@ export function getCity(buildings: any[], roads: any[]): DressedCity {
 }
 export const kitWalls = (): WallIndex | null => cached?.city.walls ?? null;
 export const kitRooms = () => cached?.city.rooms ?? [];
+/** The room you are standing in, if any. */
+export const kitRoomAt = (x: number, z: number) => kitRooms().find((q) => { const u = (x - q.a.x) * q.r.x + (z - q.a.z) * q.r.z, d = -((x - q.a.x) * q.n.x + (z - q.a.z) * q.n.z); return d > 0.1 && d < q.t + q.d && u > q.x0 && u < q.x0 + q.w; }) ?? null;

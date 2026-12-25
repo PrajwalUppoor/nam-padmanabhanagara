@@ -223,9 +223,10 @@ export function setVirtualAxis(strafe: number, forward: number) {
 }
 
 export function setVirtualButton(
-  key: "sprint" | "jump" | "interact" | "punch" | "brake",
+  key: "sprint" | "jump" | "interact" | "more" | "punch" | "brake",
   down: boolean
 ) {
+  if (key === "more") { if (down) live.more = true; return; }
   virtual[key] = down;
   if (key === "interact" && down) live.interact = true;
   if (key === "punch" && down) live.punch = true;

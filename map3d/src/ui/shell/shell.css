@@ -97,3 +97,17 @@ kbd{display:inline-grid;place-items:center;min-width:38px;height:38px;padding:0 
 @media (max-width:900px){.coach{max-width:92vw;bottom:250px}.corner button span,.phone-launcher span{display:none}.row{flex-wrap:wrap}.pause{background:#1f0d22eb}.cover{background-position:58% center}.cover::before{background:linear-gradient(0deg,#1f0d22f2 0,#1f0d2280 62%,#1f0d2240)}}
 @media (max-height:560px){.title{padding-block:14px}.menu button{padding-block:4px}.menu small{display:none}}
 @media (prefers-reduced-motion:reduce){.sh *,.hud *{transition:none!important;animation:none!important}}
+.feast{position:absolute;left:50%;top:20px;transform:translateX(-50%);font-size:20px;white-space:nowrap}
+.look{top:58px}
+.said-aloud{background:#1f0d22d9;color:#fff4e2;font:500 15px Bahnschrift,"Nirmala UI",system-ui,sans-serif;padding:4px 10px;border-radius:6px;white-space:nowrap}
+.dance{position:absolute;left:78%;top:30%;transform:translateX(-50%);display:grid;justify-items:center;gap:8px;font-size:22px}
+.dance p{margin:0}.dance .target{width:74px;height:74px;border-radius:50%;border:5px solid #f6b52e;margin:42px;position:relative}.dance .closing{position:absolute;inset:-5px;border-radius:50%;border:4px solid #fff4e2}
+.dance .streak{color:#f6b52e}.dance .leave{font-size:16px;display:flex;gap:8px;align-items:center;margin-top:6px}
+.splashes{position:absolute;inset:0;overflow:hidden}.splashes i{position:absolute;transform:translate(-50%,-50%);border-radius:47% 53% 60% 40%/52% 42% 58% 48%;opacity:0;filter:blur(3px);animation:splash 3.2s ease-out}
+@keyframes splash{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}4%{opacity:.82;transform:translate(-50%,-50%) scale(1)}45%{opacity:.6}100%{opacity:0;transform:translate(-50%,-30%) scale(1.05,1.25)}}
+.season{display:flex;width:100%;gap:20px;padding:14px 0 14px 26px!important;border-top:1px solid #ffffff1f!important;position:relative;align-items:baseline}
+.season::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:10px;transform:scaleY(0);background:repeating-linear-gradient(0deg,var(--marigold) 0 9px,#17141a 9px 18px)}
+.season[aria-checked=true]::before{transform:none}.season strong{font-size:23px;font-weight:600;flex:0 0 200px}.season strong small{display:block;font-size:17px;font-weight:400;color:var(--dim)}.season:hover strong{color:var(--marigold)}.season span{color:var(--dim)}
+@media (max-width:700px){.season{flex-direction:column;gap:2px}.season strong{flex:none}}
+/* Touch screens: the thumbs own the lower corners, so Phone and Menu sit under the health bar. */
+@media (pointer:coarse){.game-minimap{position:fixed;left:22px;top:12px}.phone-launcher{top:56px!important;bottom:auto!important;right:78px!important}.corner{top:56px!important;bottom:auto!important}.corner kbd,.phone-launcher kbd,.phone-launcher span,.corner button span{display:none}}

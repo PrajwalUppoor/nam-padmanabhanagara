@@ -12,7 +12,7 @@ import { VEHICLE_SPECS, GROUND_Y } from "@/game/vehicles";
 import { projectRoadside } from "@/game/modelFit";
 import { GEO_SCALE, REF_LAT, REF_LNG, project, unproject, haversineMeters } from "@/game/geo";
 import { getCharacterPerks } from "@/game/characters";
-import { kitWalls } from "@/we4/city";
+import { kitRoomAt, kitWalls } from "@/we4/city";
 import { queryObstacles } from "@/game/obstacleRegistry";
 import {
   buildBuildingHash,
@@ -20,7 +20,9 @@ import {
   separateCircleFromAabb,
   separateCircles,
 } from "@/game/buildingCollision";
-import { heroBusy } from "@/we4/doings";
+import { useFestival } from "@/we4/festival";
+import { beatNow } from "@/we4/dandiya";
+import { closeUp, heroBusy, heroPath, skyward, throwing } from "@/we4/doings";
 import { WALK } from "@/we4/gait";
 import { TexturedHuman, CITIZEN_MODELS } from "./TexturedHuman";
 import { createLocomotionState, evaluateLocomotion, LocomotionPose } from "@/game/animationEngine";
@@ -58,6 +60,8 @@ const VEHICLE_HALF: Record<string, [number, number, number]> = {
 
 const Car = React.forwardRef<THREE.Group, { buildings?: any[]; vegetation?: any[] }>(
   ({ buildings = [], vegetation = [] }, ref) => {
+    const gaze = useRef(0);
+    const dancing = useFestival((f) => f.dancing);
     const bodyRef = useRef<RapierRigidBody>(null);
     const trackerRef = useRef<THREE.Group>(null);
     const visualRef = useRef<THREE.Group>(null);
@@ -154,6 +158,7 @@ const Car = React.forwardRef<THREE.Group, { buildings?: any[]; vegetation?: any[
       );
       bodyRef.current.setTranslation({ x: pos.x, y: GROUND_Y + 1.0, z: pos.z }, true);
       bodyRef.current.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      if (teleportCoords.yaw !== undefined) camYaw.current = playerYaw.current = teleportCoords.yaw;
       clearTeleport();
     }, [teleportCoords, clearTeleport]);
 
@@ -222,7 +227,8 @@ const Car = React.forwardRef<THREE.Group, { buildings?: any[]; vegetation?: any[
       }
       wasInVehicle.current = isInVehicle;
 
-      if (input.punch && !isInVehicle) {
+      if (heroPath.at) { rb.setTranslation({ x: heroPath.at.x, y: t.y, z: heroPath.at.z }, true); playerYaw.current = heroPath.at.yaw + Math.PI; camYaw.current += dt * 0.12; camPitch.current = THREE.MathUtils.damp(camPitch.current, 0.2, 2, dt); }
+      if (input.punch && !isInVehicle && !throwing.on) {
         const now = performance.now();
         if (now - lastImpactAt.current > 400) {
           lastImpactAt.current = now;
@@ -355,6 +361,7 @@ const Car = React.forwardRef<THREE.Group, { buildings?: any[]; vegetation?: any[
           ? "punch"
           : "idle";
         if (heroBusy.mode && performance.now() < heroBusy.until && !hasMove) animState.mode = heroBusy.mode;
+        animState.beat = beatNow(performance.now());
 
         locomotionPoseRef.current = evaluateLocomotion(animState, dt);
 
@@ -498,8 +505,11 @@ const Car = React.forwardRef<THREE.Group, { buildings?: any[]; vegetation?: any[
       const height = baseHeight + Math.sin(camPitch.current) * 4;
       _camOffset.set(Math.sin(camYaw.current) * dist, height, Math.cos(camYaw.current) * dist);
       _desiredCam.set(tr.x, tr.y, tr.z).add(_camOffset);
+      // Indoors: over the shoulder, below the top of the door, so the wall above it never gets in the way.
+      const room = isInVehicle ? null : kitRoomAt(tr.x, tr.z), side = room ? 0.85 : 0, sx = Math.cos(camYaw.current) * side, sz = -Math.sin(camYaw.current) * side;
+      if (room) { _camOffset.x += sx; _camOffset.z += sz; _desiredCam.set(tr.x + _camOffset.x, GROUND_Y + Math.min(2.02, room.height - 0.2), tr.z + _camOffset.z); }
       // Pull the camera in rather than letting it look out from inside a house.
-      const walls = kitWalls(), eye = tr.y + 1.5;
+      const walls = kitWalls(), eye = room ? _desiredCam.y : tr.y + 1.5;
       if (walls) for (let k = 1; k <= 14; k++) {
         const f = k / 14, y = eye + (_desiredCam.y - eye) * f;
         if (!walls.blocksView(tr.x + _camOffset.x * f, tr.z + _camOffset.z * f, 0.3, y)) continue;
@@ -509,8 +519,12 @@ const Car = React.forwardRef<THREE.Group, { buildings?: any[]; vegetation?: any[
       }
       const follow = 1 - Math.exp(-28 * dt);
       camera.position.lerp(_desiredCam, follow);
-      _lookAt.set(tr.x, tr.y + (isInVehicle ? 1.7 : 1.5), tr.z);
+      const up = performance.now() < skyward.until ? 1 : 0; gaze.current = THREE.MathUtils.damp(gaze.current, up, up ? 2.4 : 1.6, dt);
+      _lookAt.set(tr.x + sx, room ? GROUND_Y + 1.42 : tr.y + (isInVehicle ? 1.7 : 1.5) + gaze.current * 3.1, tr.z + sz);
       camera.lookAt(_lookAt);
+      const close = performance.now() < closeUp.until;
+      if (close) { camera.position.set(closeUp.from[0], closeUp.from[1], closeUp.from[2]); _lookAt.set(closeUp.at[0], closeUp.at[1], closeUp.at[2]); camera.lookAt(_lookAt); }
+      if (visualRef.current) visualRef.current.visible = !close;
       if (import.meta.env.DEV) (window as any).__GTA_MOTION__ = {
         x: tr.x, z: tr.z, yaw: playerYaw.current, cameraYaw: camYaw.current,
         vx, vz, forwardX: -Math.sin(playerYaw.current), forwardZ: -Math.cos(playerYaw.current),
@@ -541,7 +555,7 @@ const Car = React.forwardRef<THREE.Group, { buildings?: any[]; vegetation?: any[
           )}
           {!isInVehicle && (
             <group ref={visualRef} position={[0, -0.9, 0]}>
-              <TexturedHuman poseRef={locomotionPoseRef} yaw={Math.PI}
+              <TexturedHuman sticks={dancing} poseRef={locomotionPoseRef} yaw={Math.PI}
                 url={!selectedCharacter || selectedCharacter === '/human.glb' ? CITIZEN_MODELS[0] : selectedCharacter}/>
 
             </group>

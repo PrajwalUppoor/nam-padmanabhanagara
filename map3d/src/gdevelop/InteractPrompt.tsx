@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useCaption } from "@/we4/doings";
+import { closeUp, useCaption } from "@/we4/doings";
 import { useGDevelopStore } from "./gdevelopStore";
 
 /** Shows craft / GDevelop F-prompt when near an interaction zone. */
@@ -9,7 +9,7 @@ export function InteractPrompt() {
 
   useEffect(() => {
     const id = window.setInterval(() => {
-      if (gdOpen) {
+      if (gdOpen || performance.now() < closeUp.until) {
         setPrompt(null);
         return;
       }

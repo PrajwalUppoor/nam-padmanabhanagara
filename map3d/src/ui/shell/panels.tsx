@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { applySave, deleteSlot, getActiveSlot, loadSlots, saveToSlot, setActiveSlot, SAVE_SLOT_COUNT } from "@/game/saveGame";
+import { SEASONS } from "@/we4/seasons";
 import { RECOMMENDED, useSettingsStore } from "@/state/settingsStore";
 
 export function Panel({ title, onBack, children }: { title: string; onBack: () => void; children: ReactNode }) {
@@ -56,6 +57,11 @@ export function HowToPlay({ onBack }: { onBack: () => void }) {
     <section><h3>Any time</h3><div className="keys"><span><K>Tab</K></span><span>Open your phone</span><span><K>Esc</K></span><span>Pause and open this menu</span></div>
       <p style={{ marginTop: 18, maxWidth: "60ch" }}>In the story, the top left corner tells you what to do next, and the dot on the map shows where. Your game is saved for you every minute or so.</p></section>
   </Panel>;
+}
+
+export function Seasons({ onBack }: { onBack: () => void }) {
+  const { season, change } = useSettingsStore();
+  return <Panel title="Seasons and festivals" onBack={onBack}><p className="where">Same streets, different time of year. Pick one and go outside.</p><section role="radiogroup" aria-label="Season">{SEASONS.map((s) => <button key={s.id} className="season" role="radio" aria-checked={season === s.id} onClick={() => change({ season: s.id })}><strong>{s.name}<small lang="kn">{s.kn}</small></strong><span>{s.about}</span></button>)}</section></Panel>;
 }
 
 const when = (iso: string) => { const d = new Date(iso); return isNaN(+d) ? "Earlier" : d.toLocaleString("en-IN", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }); };

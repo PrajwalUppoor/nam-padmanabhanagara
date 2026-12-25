@@ -77,7 +77,7 @@ export function TouchControls() {
 
   const btn = (
     label: string,
-    key: "sprint" | "jump" | "interact" | "punch" | "brake",
+    key: "sprint" | "jump" | "interact" | "more" | "punch" | "brake",
     color: string
   ) => (
     <button
@@ -123,7 +123,7 @@ export function TouchControls() {
         display: "flex",
         justifyContent: "space-between",
         alignItems: "flex-end",
-        padding: "0 28px 100px",
+        padding: "0 28px 64px",
       }}
     >
       <div
@@ -169,8 +169,9 @@ export function TouchControls() {
       >
         {btn("SPRINT", "sprint", "#38bdf8")}
         {btn("JUMP", "jump", "#fbbf24")}
-        {btn("F", "interact", "#f59e0b")}
+        {btn("USE", "interact", "#f59e0b")}
         {btn("HIT", "punch", "#f43f5e")}
+        {btn("MORE", "more", "#a3e635")}
       </div>
     </div>
   );

@@ -52,12 +52,13 @@ try {
       await page.screenshot({path:path.join(out,`${label}-world.png`)});return state;
     });
     await check(`${label}: phone apps and supplied assets`,async()=>{
-      await page.keyboard.press('Escape');await page.getByRole('button',{name:'Open phone',exact:true}).click();
+      if(mobile)await page.getByRole('button',{name:'Open phone',exact:true}).tap();else await page.keyboard.press('Tab');
       const phone=page.getByRole('dialog',{name:'Phone',exact:true});await phone.waitFor();console.log('  phone opened');
       await phone.getByRole('button',{name:'contacts',exact:true}).click();assert.equal(await phone.locator('.phone-contact').count(),6);console.log('  contacts opened');
+      await page.waitForTimeout(900); // friends without a picture have switched to their initial by now
       for(const img of await phone.locator('img').all())await img.evaluate(async el=>{try{await el.decode();}catch(error){throw new Error(`${el.currentSrc||el.src}: ${error.message}; loaded=${el.complete}, size=${el.naturalWidth}x${el.naturalHeight}`);}});
       await phone.getByRole('button',{name:'Home',exact:true}).click();await phone.getByRole('button',{name:'quests',exact:true}).click();
-      assert(await phone.getByRole('heading',{name:'Welcome to Padmanabhanagar'}).isVisible());
+      assert(await phone.getByRole('heading',{name:'Chapter 2: South of the Flyover'}).isVisible());
       await phone.getByRole('button',{name:'Home',exact:true}).click();await phone.getByRole('button',{name:'map',exact:true}).click();
       await phone.getByText('187 cached Street View references',{exact:true}).waitFor();
       assert(await phone.getByRole('link',{name:'Open nearest Street View ↗'}).isVisible());
@@ -96,7 +97,7 @@ try {
         return {before,after:await page.evaluate(()=>window.__GTA_DEBUG__.getState().playerCoords)};
       });
       await check('desktop: save and restore slot through UI',async()=>{
-        await page.keyboard.press('Escape');await page.keyboard.press('F6');await page.getByRole('heading',{name:'Save Manager',exact:true}).waitFor();
+        await page.keyboard.press('F6');await page.getByRole('heading',{name:'Save Manager',exact:true}).waitFor();
         const dialog=page.getByRole('dialog',{name:'Save Manager'});await dialog.getByRole('button',{name:'SAVE',exact:true}).first().click();
         const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('gta_pnagar_slots_v1')||'{}'));assert(stored['1']?.player);
         await page.getByRole('button',{name:'LOAD',exact:true}).first().click();await page.getByText('Loaded SLOT 1',{exact:true}).waitFor();

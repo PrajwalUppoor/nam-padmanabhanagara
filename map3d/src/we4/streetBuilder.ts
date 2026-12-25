@@ -12,11 +12,11 @@ import { insidePolygon, nearestOnSegment, WallIndex, type P, type Wall } from ".
 export type Front = { a: P; r: P; n: P; w: number; gap: number; compound: number; id: string };
 export type City = { houses: number; compounds: number; chunks: Chunk[]; walls: WallIndex; roads: RoadIndex; fronts: Front[]; ids: Set<string>; tex: TextureInfo; rooms: Room[]; signs: Sign[]; openGates: number; kerbs: Kerb[] };
 /** One metre of painted kerb or road divider. */
-export type Kerb = { x: number; z: number; yaw: number; w: number; h: number; tint: number[]; end: boolean };
+export type Kerb = { x: number; z: number; yaw: number; w: number; h: number; tint: number[]; end: boolean; /** Which side the footpath is on, in the kerb's own space. */ path?: 1 | -1 };
 export type { TextureInfo, Chunk };
 export type ThingKind = "tree" | "pole" | "scooter" | "car" | "pots";
 /** clearance = metres from the nearest road's centre line to the object's near side. */
-export type Thing = { kind: ThingKind; x: number; z: number; yaw: number; size: number; seed: number; clearance: number };
+export type Thing = { kind: ThingKind; x: number; z: number; yaw: number; size: number; seed: number; clearance: number; /** Pink trumpet (1) or golden trumpet (2) tree: flowers in the blossom season. */ bloom?: 1 | 2 };
 
 const FOOT_ROADS = ["footway", "path", "steps", "cycleway", "pedestrian"];
 export const toWorld = (p: LatLng): P => { const q = project(p.lat, p.lng); return { x: q.x, z: -q.y }; };
@@ -170,8 +170,12 @@ export function buildStreets(buildings: any[], roads: any[], tex: TextureInfo, o
         furnish(m, base, room, signs, wallTex, tint, (pts, top) => walls.addPolygon(pts, base + top));
       } else face.paint(e.w, H + 0.85, wallTex, tint);
       if (e !== front) {
-        // Side and back walls: one plain window a floor, where there is room to see it.
-        if (e.w > 4 && !walls.resolve(e.mx + e.n.x * 1.4, e.mz + e.n.z * 1.4, 0.05)) for (let f = 0; f < levels; f++) face.photo(e.w / 2 - 0.6, f * FLOOR_M + 1, 1.2, 1.2, 0.05, "win_white", 0.85);
+        // Side and back walls: uneven rows of plain windows and a line at each floor, where there is room to see them.
+        if (e.w > 4 && !walls.resolve(e.mx + e.n.x * 1.4, e.mz + e.n.z * 1.4, 0.05)) {
+          const r = seeded(`${id}:${Math.round(e.mx * 10)}`), n = Math.max(1, Math.min(16, Math.floor(e.w / 4.4))), cw = e.w / n, tex = r() < 0.5 ? "win_white" : "win_slide";
+          for (let c = 0; c < n; c++) { const gone = n > 1 && r() < 0.22; for (let f = 0; f < levels; f++) if (!gone && r() > 0.12) face.photo((c + 0.5) * cw - 0.6, f * FLOOR_M + 1, 1.2, 1.2, 0.05, tex, 0.85); }
+          if (e.w > 9) for (let f = 1; f <= levels; f++) face.box(0, f * FLOOR_M - 0.1, e.w, 0.12, 0, 0.06, wallTex, [0.74, 0.7, 0.68]);
+        }
         continue;
       }
       const reach = Math.max(0.3, Math.min(1.05, gap - 3.6));
@@ -262,7 +266,7 @@ const YELLOW = [1.25, 0.95, 0.16], BLACK = [0.13, 0.13, 0.14], WHITE_PAINT = [1.
 function paintKerbs(roads: any[], city: City, ways: { a: P; b: P; half: number }[]): Kerb[] {
   const out: Kerb[] = [], lines = roads.filter((r) => !FOOT_ROADS.includes(r.road_type)).map((r) => ({ id: String(r.id), r, pts: parseGeometry(r.geometry).map(toWorld) }));
   for (const { id, r, pts } of lines) {
-    const median = id === MEDIAN; if (!median && !(r.road_type === "residential" && seeded(`${id}:kerb`)() < 0.4)) continue;
+    const median = id === MEDIAN, main = !median && ["primary", "secondary", "tertiary"].includes(r.road_type); if (!median && !main && !(r.road_type === "residential" && seeded(`${id}:kerb`)() < 0.4)) continue;
     // Junctions stay open: no stones where another road runs through.
     const box = { x0: Math.min(...pts.map((p) => p.x)) - 9, x1: Math.max(...pts.map((p) => p.x)) + 9, z0: Math.min(...pts.map((p) => p.z)) - 9, z1: Math.max(...pts.map((p) => p.z)) + 9 }, near: [P, P][] = [];
     for (const o of lines) if (o.id !== id) for (let i = 1; i < o.pts.length; i++) { const a = o.pts[i - 1], b = o.pts[i]; if (Math.max(a.x, b.x) > box.x0 && Math.min(a.x, b.x) < box.x1 && Math.max(a.z, b.z) > box.z0 && Math.min(a.z, b.z) < box.z1) near.push([a, b]); }
@@ -274,7 +278,7 @@ function paintKerbs(roads: any[], city: City, ways: { a: P; b: P; half: number }
         if (near.some(([p, q]) => nearestOnSegment(x, z, p, q).d < open) || ways.some((w) => nearestOnSegment(x, z, w.a, w.b).d < w.half + 0.6) || city.walls.resolve(x, z, 0.05)) continue;
         // The divider also breaks now and then so you can turn across.
         if (median && n % 45 > 38) continue;
-        out.push({ x, z, yaw: Math.atan2(tx, tz), w: median ? 0.42 : 0.2, h: median ? 0.42 : 0.13, tint: n % 2 ? BLACK : median ? WHITE_PAINT : YELLOW, end: median });
+        out.push({ x, z, yaw: Math.atan2(tx, tz), w: median ? 0.42 : 0.2, h: median ? 0.42 : 0.13, tint: n % 2 ? BLACK : median ? WHITE_PAINT : YELLOW, end: median, ...(main && { path: (s === 1 ? -1 : 1) as 1 | -1 }) });
         if (median) city.walls.addSegment({ x: x - tx * 0.5, z: z - tz * 0.5 }, { x: x + tx * 0.5, z: z + tz * 0.5 }, 0.21, 0.9);
       }
     }
@@ -284,24 +288,29 @@ function paintKerbs(roads: any[], city: City, ways: { a: P; b: P; half: number }
 
 export function dressRoads(roads: any[], city: City): Thing[] {
   const out: Thing[] = [], ways = city.rooms.map((q) => ({ a: q.spot, b: { x: q.door.x + q.n.x * q.gap, z: q.door.z + q.n.z * q.gap }, half: Math.min(1.6, q.opening / 2 + 0.5) }));
-  const put = (kind: ThingKind, x: number, z: number, yaw: number, size: number, seed: number) => {
+  // Neighbours are looked up by 8 m square, so a bigger area does not slow this down.
+  const near = new Map<string, Thing[]>(), cell = (v: number) => Math.floor(v / 8);
+  const crowded = (x: number, z: number, reach: number) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const t of near.get(`${cell(x) + i}_${cell(z) + j}`) ?? []) if (Math.hypot(t.x - x, t.z - z) < reach + HALF_LENGTH[t.kind] + RADIUS[t.kind]) return true; return false; };
+  const wayCells = new Map<string, typeof ways>(); for (const w of ways) { const pad = w.half + 1; for (let i = cell(Math.min(w.a.x, w.b.x) - pad); i <= cell(Math.max(w.a.x, w.b.x) + pad); i++) for (let j = cell(Math.min(w.a.z, w.b.z) - pad); j <= cell(Math.max(w.a.z, w.b.z) + pad); j++) { const k = `${i}_${j}`, l = wayCells.get(k); if (l) l.push(w); else wayCells.set(k, [w]); } }
+  const put = (kind: ThingKind, x: number, z: number, yaw: number, size: number, seed: number, bloom?: 1 | 2) => {
     const half = HALF_LENGTH[kind], rad = RADIUS[kind]; let clearance = Infinity;
     // Checked at both ends as well as the middle, so nothing pokes into the road or a wall.
     for (const s of half ? [-1, 0, 1] : [0]) {
       const px = x + Math.sin(yaw) * half * s, pz = z + Math.cos(yaw) * half * s;
       if (city.walls.resolve(px, pz, rad)) return false;
       // Keep every way in clear.
-      if (ways.some((w) => nearestOnSegment(px, pz, w.a, w.b).d < rad + w.half)) return false;
+      if (wayCells.get(`${cell(px)}_${cell(pz)}`)?.some((w) => nearestOnSegment(px, pz, w.a, w.b).d < rad + w.half)) return false;
       clearance = Math.min(clearance, city.roads.edge(px, pz) - rad);
     }
     if (clearance < 0) return false;
-    if (out.some((t) => Math.hypot(t.x - x, t.z - z) < half + HALF_LENGTH[t.kind] + rad + RADIUS[t.kind] + 0.3)) return false;
-    out.push({ kind, x, z, yaw, size, seed, clearance }); return true;
+    if (crowded(x, z, half + rad + 0.3)) return false;
+    const t: Thing = { kind, x, z, yaw, size, seed, clearance, ...(bloom && { bloom }) }, k = `${cell(x)}_${cell(z)}`, l = near.get(k); if (l) l.push(t); else near.set(k, [t]);
+    out.push(t); return true;
   };
   for (const road of roads) {
     if (FOOT_ROADS.includes(road.road_type)) continue;
     const g = parseGeometry(road.geometry); if (!g.some((p) => isInWe4Area(p.lat, p.lng))) continue;
-    const pts = g.map(toWorld), r = seeded(`${road.id}:dress`), leafy = WE4_ROAD_IDS.includes(String(road.id)) ? 0.8 : 0.5;
+    const pts = g.map(toWorld), r = seeded(`${road.id}:dress`), main = ['primary', 'secondary', 'tertiary'].includes(road.road_type), leafy = main ? 0.95 : WE4_ROAD_IDS.includes(String(road.id)) ? 0.8 : 0.5;
     let along = 0;
     for (let i = 1; i < pts.length; i++) {
       const a = pts[i - 1], b = pts[i], L = Math.hypot(b.x - a.x, b.z - a.z); if (L < 0.5) continue;
@@ -316,7 +325,7 @@ export function dressRoads(roads: any[], city: City): Thing[] {
           for (const off of [start + r() * 0.5, start]) {
             const x = a.x + tx * d - tz * off * s, z = a.z + tz * d + tx * off * s;
             if (!isInside(x, z)) continue;
-            if ((done = put(kind, x, z, kind === "scooter" ? yaw + (r() - 0.5) * 0.5 : yaw + (r() < 0.5 ? Math.PI : 0), 0.85 + r() * 0.4, seed))) break;
+            if ((done = put(kind, x, z, kind === "scooter" ? yaw + (r() - 0.5) * 0.5 : yaw + (r() < 0.5 ? Math.PI : 0), 0.85 + r() * 0.4, seed, kind === "tree" && (main || seed % 7 === 0) ? (seed % 9 === 0 ? 2 : 1) : undefined))) break;
           }
           if (done) break;
         }

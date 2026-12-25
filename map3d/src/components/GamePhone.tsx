@@ -14,6 +14,12 @@ const references = ['carmel_school', 'brahmins_cafe', 'rk_layout_park', 'yoganan
 const apps = ['contacts', 'map', 'quests', 'gallery'] as const;
 type PhoneApp = typeof apps[number] | 'home';
 
+/** A friend's picture, or their initial when there is no picture of them. */
+function Contact({ id }: { id: string }) {
+  const [plain, setPlain] = useState(false), name = id.split('_').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
+  return <div className="phone-contact">{plain ? <span className="phone-initial" aria-hidden style={{ background: `hsl(${(id.length * 47 + id.charCodeAt(0) * 13) % 360} 45% 38%)` }}>{name[0]}</span> : <img src={`/local-assets/characters/${id}.jpg`} alt="" onError={() => setPlain(true)} />}<span>{name}</span></div>;
+}
+
 export function GamePhone({ onChangeMode }: { onChangeMode: (mode: GameMode) => void }) {
   const gameMode = useGameMode((g) => g.mode);
   const [open, setOpen] = useState(false);
@@ -59,7 +65,7 @@ export function GamePhone({ onChangeMode }: { onChangeMode: (mode: GameMode) => 
         <h2>{app === 'home' ? 'Your neighborhood' : app}</h2>
         <main>
           {app === 'home' && <div className="phone-apps">{apps.map(name => <button key={name} onClick={() => setApp(name)}><img src={`/local-assets/phone/buttons/${name}.png`} alt="" />{name}</button>)}<button onClick={() => { setOpen(false); onChangeMode(gameMode === "story" ? "roam" : "story"); }}><span aria-hidden style={{ fontSize: 30, lineHeight: "44px" }}>{gameMode === "story" ? "🚲" : "📖"}</span>{gameMode === "story" ? "free roam" : "story"}</button><button onClick={() => { setOpen(false); useShell.getState().set({ paused: true }); }}><span className="phone-glyph" aria-hidden="true">💾</span>save and settings</button></div>}
-          {app === 'contacts' && contacts.map(name => <div className="phone-contact" key={name}><img src={`/local-assets/characters/${name}.jpg`} alt={name} /><span>{name}</span></div>)}
+          {app === 'contacts' && contacts.map(name => <Contact key={name} id={name} />)}
           {app === 'map' && <><p>Current GPS</p><p>{coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}</p><p>{points.length} cached Street View references</p>{error && <p role="alert">{error}</p>}{panorama && <a href={`https://www.google.com/maps/@?api=1&map_action=pano&pano=${encodeURIComponent(panorama.pano_id)}`} target="_blank" rel="noopener noreferrer">Open nearest Street View ↗</a>}</>}
           {app === 'quests' && (mission ? <><h3>{mission.title}</h3>{mission.objectives.map(objective => <p key={objective.id}>{objective.completed ? '✓' : '○'} {objective.text}</p>)}</> : <p>No active mission.</p>)}
           {app === 'gallery' && references.map(name => <figure key={name}><img loading="lazy" src={`/local-assets/background/${name}.png`} alt={name.replace(/_/g, ' ')} /><figcaption>{name.replace(/_/g, ' ')}</figcaption></figure>)}

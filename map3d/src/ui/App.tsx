@@ -18,6 +18,7 @@ import { CharacterSelect } from "@/components/CharacterSelect";
 import { SaveManager } from "@/components/SaveManager";
 import { TouchControls } from "@/components/TouchControls";
 import { Shell } from "@/ui/shell/Shell";
+import { useFestival } from "@/we4/festival";
 import { Hud } from "@/ui/shell/Hud";
 import { useShell } from "@/ui/shell/shellStore";
 import { GDevelopHost } from "@/gdevelop/GDevelopHost";
@@ -36,7 +37,7 @@ import { applySave, hasLocalSave, loadFromLocalStorage, saveToLocalStorage } fro
 function MiniMap({ roads = [], playerPos, mapTiles = [], missionTarget = null }: any) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const tileImagesRef = useRef<Record<string, HTMLImageElement>>({});
-  const [pulse, setPulse] = useState(0);
+  const [pulse, setPulse] = useState(0), marks = useFestival((f) => f.marks);
 
   // Pre-load tile images once
   useEffect(() => {
@@ -103,9 +104,9 @@ function MiniMap({ roads = [], playerPos, mapTiles = [], missionTarget = null }:
 
     // Draw road network on top (thinner if tiles are present)
     ctx.strokeStyle = hasTiles ? "rgba(255, 80, 80, 0.6)" : "#e9cfc4";
-    ctx.lineWidth = hasTiles ? 1.5 : 2.5;
-    const radarScale = 9000;
-    const viewDist = 0.009;
+    ctx.lineWidth = hasTiles ? 1.5 : 5;
+    const radarScale = 32600; // the size the map tiles are drawn at: about 280 m across
+    const viewDist = 0.004;
 
     roads.forEach((road: any) => {
       let geom = road.geometry;
@@ -128,6 +129,10 @@ function MiniMap({ roads = [], playerPos, mapTiles = [], missionTarget = null }:
       ctx.stroke();
     });
 
+    for (const m of marks) {
+      const x = (m.lng - playerPos.lng) * radarScale, y = -(m.lat - playerPos.lat) * radarScale; if (Math.hypot(x, y) > size / 2 - 8) continue;
+      ctx.fillStyle = m.done ? "#8fc98a" : "#ff7a12"; ctx.beginPath(); ctx.arc(size / 2 + x, size / 2 + y, 4, 0, Math.PI * 2); ctx.fill();
+    }
     // Mission objective blip (VC-style radar marker)
     if (missionTarget?.lat != null && missionTarget?.lng != null) {
       const bx = (missionTarget.lng - playerPos.lng) * radarScale;
@@ -168,7 +173,7 @@ function MiniMap({ roads = [], playerPos, mapTiles = [], missionTarget = null }:
     ctx.font = "600 13px Bahnschrift, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText("N", size/2, 14);
-  }, [roads, playerPos, mapTiles, missionTarget, pulse]);
+  }, [roads, playerPos, mapTiles, missionTarget, pulse, marks]);
 
   return (
     <canvas
@@ -338,9 +343,9 @@ function App() {
     const existing = loadFromLocalStorage();
     if (existing) applySave(existing);
     useGameMode.getState().setMode(mode);
-    // Free roam opens outside SLV, in the middle of the neighbourhood, unless a save already put you somewhere.
+    // Free roam opens round the corner from SLV, looking down the street with the most blossom, in the middle of the neighbourhood, unless a save already put you somewhere.
     const at = useCarStore.getState().playerCoords;
-    if (mode === "roam" && Math.hypot(at.lat - 12.92148, at.lng - 77.56005) < 0.0002) useCarStore.getState().teleportTo({ lat: 12.9181, lng: 77.55738 });
+    if (mode === "roam" && Math.hypot(at.lat - 12.92148, at.lng - 77.56005) < 0.0002) useCarStore.getState().teleportTo({ lat: 12.9177, lng: 77.55756, yaw: -1.9 });
     ensureStoryMission();
   };
 

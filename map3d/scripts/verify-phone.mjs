@@ -1,11 +1,14 @@
 import { chromium } from 'playwright';
+import { spawn } from 'node:child_process';
+import { root } from './lib-game.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 const base=process.env.GTA_TEST_URL||'http://127.0.0.1:5180';
 await fs.mkdir('playwright-report',{recursive:true});
-const results=[];let browser;
+const results=[];let browser,server;
 const timeout=setTimeout(async()=>{results.push({pass:false,error:'Phone fixture timed out'});await fs.writeFile('playwright-report/phone.json',JSON.stringify(results,null,2));process.exit(1);},120000);
 try{
+  if(!process.env.GTA_TEST_URL){server=spawn(process.execPath,['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port','5180','--strictPort'],{cwd:root,windowsHide:true,stdio:'ignore'});for(let i=0;i<60;i++){try{if((await fetch(base)).ok)break;}catch{}await new Promise(r=>setTimeout(r,400));}}
   browser=await chromium.launch({headless:true});
   for(const mobile of [false,true]){
     const context=await browser.newContext({viewport:mobile?{width:844,height:390}:{width:1280,height:720},isMobile:mobile,hasTouch:mobile});
@@ -14,7 +17,7 @@ try{
     await page.goto(base+'/__phone_fixture');
     await page.getByRole('button',{name:'Open phone'}).click();const phone=page.getByRole('dialog',{name:'Phone',exact:true});await phone.waitFor();
     await phone.getByRole('button',{name:'contacts',exact:true}).click();assert.equal(await phone.locator('.phone-contact').count(),6);
-    await phone.getByRole('button',{name:'Home',exact:true}).click();await phone.getByRole('button',{name:'quests',exact:true}).click();assert(await phone.getByRole('heading',{name:'Welcome to Padmanabhanagar'}).isVisible());
+    await phone.getByRole('button',{name:'Home',exact:true}).click();await phone.getByRole('button',{name:'quests',exact:true}).click();assert(await phone.getByRole('heading',{name:'Chapter 2: South of the Flyover'}).isVisible());
     await phone.getByRole('button',{name:'Home',exact:true}).click();await phone.getByRole('button',{name:'map',exact:true}).click();await phone.getByText('187 cached Street View references',{exact:true}).waitFor();
     await phone.getByRole('button',{name:'Home',exact:true}).click();await phone.getByRole('button',{name:'gallery',exact:true}).click();assert.equal(await phone.locator('figure').count(),5);
     await phone.locator('figure img').first().evaluate(img=>img.decode());
@@ -27,4 +30,4 @@ try{
     console.log('PASS phone',mobile?'mobile':'desktop');await context.close();
   }
 }catch(error){results.push({pass:false,error:error.message});console.error(error.message);process.exitCode=1;}
-finally{await fs.writeFile('playwright-report/phone.json',JSON.stringify(results,null,2));await browser?.close();clearTimeout(timeout);}
+finally{await fs.writeFile('playwright-report/phone.json',JSON.stringify(results,null,2));await browser?.close();server?.kill();clearTimeout(timeout);}

@@ -1,6 +1,10 @@
 import { palmCrownGeometry } from "./palmGeometry";
 import { AuthoredBuilding, PipelineReplacement } from "./AuthoredBuilding";
 import { isDevegowdaKadirenahalliCorridor, roadCarriagewayWidth } from "@/game/roadWidth";
+import LeafyTrees from "@/we4/LeafyTrees";
+import ParkedVehicles from "@/we4/ParkedVehicles";
+import SeasonLayer from "@/we4/SeasonLayer";
+import StreetLamps from "@/we4/StreetLamps";
 import StreetCorners from "@/we4/StreetCorners";
 import StreetLifeLayer from "@/we4/StreetLifeLayer";
 import PostFX from "@/we4/PostFX";
@@ -1066,23 +1070,13 @@ function PoleWithLight({ pole }: { pole: any }) {
       </mesh>
       {/* Yellow/amber glowing bulb */}
       <mesh position={[1.4, 6.08, 0]}>
-        <sphereGeometry args={[0.16, 12, 12]} />
+        <boxGeometry args={[0.38, 0.03, 0.2]} />
         <meshStandardMaterial
           color="#fef08a"
           emissive="#fbbf24"
           emissiveIntensity={lit ? 2.5 : 0.05}
         />
       </mesh>
-      {/* Actual road illumination light */}
-      {lit && (
-        <pointLight
-          position={[1.4, 5.8, 0]}
-          intensity={1.8}
-          distance={28}
-          decay={2}
-          color="#fed7aa"
-        />
-      )}
     </group>
   );
 }
@@ -1097,61 +1091,18 @@ function UtilityPoles({ roads }: { roads: any[]; playerRef: React.RefObject<THRE
   );
 }
 
-function TreeModel({ lat, lng }: any) {
-  const pos = project(lat, lng);
-  const isCoconut = useMemo(() => Math.random() > 0.5, [lat, lng]);
-  
-  if (isCoconut) {
-    return (
-      <group position={[pos.x, 0, -pos.y]} userData={{ exportToGLB: true }}>
-        <mesh position={[0, 4, 0]}>
-          <cylinderGeometry args={[0.1, 0.22, 8, 6]} />
-          <meshStandardMaterial color="#8a6d4d" roughness={0.9} />
-        </mesh>
-        <group position={[0, 8, 0]}>
-          {[0, 1, 2, 3, 4, 5].map((idx) => (
-            <mesh
-               key={idx}
-               rotation={[0.3, (idx * Math.PI) / 3, 0.1]}
-               position={[0, 0, 0]}
-            >
-              <boxGeometry args={[3, 0.05, 0.6]} />
-              <meshStandardMaterial color="#2d7e35" roughness={0.8} />
-            </mesh>
-          ))}
-        </group>
-      </group>
-    );
-  }
-
-  return (
-    <group position={[pos.x, 0, -pos.y]} userData={{ exportToGLB: true }}>
-      <mesh position={[0, 2.5, 0]}>
-        <cylinderGeometry args={[0.2, 0.35, 5, 8]} />
-        <meshStandardMaterial color="#4a3b2b" roughness={0.9} />
-      </mesh>
-      <mesh position={[0, 6, 0]}>
-        <sphereGeometry args={[2.5, 8, 8]} />
-        <meshStandardMaterial color="#1c5520" roughness={0.8} />
-      </mesh>
-    </group>
-  );
-}
-
 function InstancedTrees({ trees }: { trees: any[] }) {
   const palmCrown=useMemo(palmCrownGeometry,[]);
   useEffect(()=>()=>palmCrown.dispose(),[palmCrown]);
   const coconutTrunksRef = useRef<THREE.InstancedMesh>(null);
   const coconutLeavesRef = useRef<THREE.InstancedMesh>(null);
-  const regularTrunksRef = useRef<THREE.InstancedMesh>(null);
-  const regularLeavesRef = useRef<THREE.InstancedMesh>(null);
 
   const coconutTrees = useMemo(() => {
-    return trees.filter((t) => (Math.floor(t.lat * 100000) + Math.floor(t.lng * 100000)) % 2 === 0);
+    return trees.filter((t) => (Math.floor(t.lat * 100000) + Math.floor(t.lng * 100000)) % 6 === 0);
   }, [trees]);
 
   const regularTrees = useMemo(() => {
-    return trees.filter((t) => (Math.floor(t.lat * 100000) + Math.floor(t.lng * 100000)) % 2 !== 0);
+    return trees.filter((t) => (Math.floor(t.lat * 100000) + Math.floor(t.lng * 100000)) % 6 !== 0);
   }, [trees]);
 
   useEffect(() => {
@@ -1183,35 +1134,7 @@ function InstancedTrees({ trees }: { trees: any[] }) {
       coconutLeavesRef.current.instanceMatrix.needsUpdate = true;
     }
 
-    // 3. Regular Trunks
-    if (regularTrunksRef.current && regularTrees.length > 0) {
-      regularTrees.forEach((t, idx) => {
-        const pos = project(t.lat, t.lng);
-        tempObject.position.set(pos.x, 2.5, -pos.y);
-        tempObject.rotation.set(0, 0, 0);
-        tempObject.scale.set(1, 1, 1);
-        tempObject.updateMatrix();
-        regularTrunksRef.current!.setMatrixAt(idx, tempObject.matrix);
-      });
-      regularTrunksRef.current.instanceMatrix.needsUpdate = true;
-    }
-
-    // 4. Regular Leaves
-    if (regularLeavesRef.current && regularTrees.length > 0) {
-      regularTrees.forEach((t, idx) => {
-        const pos = project(t.lat, t.lng);
-        // Broad, varied street-tree crowns instead of identical green balls.
-        // Keep the existing mapped positions and the single instanced draw.
-        const variation = Math.abs(Math.sin(t.lat * 127.1 + t.lng * 311.7));
-        tempObject.position.set(pos.x, 5.8 + variation * 0.6, -pos.y);
-        tempObject.rotation.set(0, variation * Math.PI, 0);
-        tempObject.scale.set(1.25 + variation * 0.45, 0.8 + variation * 0.2, 1.15 + variation * 0.35);
-        tempObject.updateMatrix();
-        regularLeavesRef.current!.setMatrixAt(idx, tempObject.matrix);
-      });
-      regularLeavesRef.current.instanceMatrix.needsUpdate = true;
-    }
-  }, [coconutTrees, regularTrees]);
+  }, [coconutTrees]);
 
   return (
     <>
@@ -1228,20 +1151,17 @@ function InstancedTrees({ trees }: { trees: any[] }) {
         </>
       )}
 
-      {regularTrees.length > 0 && (
-        <>
-          <instancedMesh ref={regularTrunksRef} args={[null as any, null as any, regularTrees.length]} castShadow receiveShadow>
-            <cylinderGeometry args={[0.2, 0.35, 5, 8]} />
-            <meshStandardMaterial color="#4a3b2b" roughness={0.9} />
-          </instancedMesh>
-          <instancedMesh ref={regularLeavesRef} args={[null as any, null as any, regularTrees.length]} castShadow receiveShadow>
-            <sphereGeometry args={[2.5, 8, 8]} />
-            <meshStandardMaterial color="#426936" roughness={0.95} />
-          </instancedMesh>
-        </>
-      )}
+      {regularTrees.length > 0 && <LeafyTrees trees={regularTrees} />}
     </>
   );
+}
+
+let earth: THREE.CanvasTexture | null = null;
+/** Dusty brown earth with pebbles, for plots and verges beyond the finished streets. */
+function earthTexture() {
+  if (earth) return earth; const c = document.createElement("canvas"); c.width = c.height = 512; const x = c.getContext("2d")!; x.fillStyle = "#9a826a"; x.fillRect(0, 0, 512, 512); let q = 7; const r = () => (q = (q * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 2600; i++) { const big = i < 140, s = big ? 30 + r() * 60 : 1 + r() * 3.2, l = 34 + r() * 24, a = big ? 0.1 : 0.55, X = r() * 512, Y = r() * 512; x.fillStyle = `hsla(${24 + r() * 14},${16 + r() * 14}%,${l}%,${a})`; for (const ox of [-512, 0, 512]) for (const oy of [-512, 0, 512]) { if (X + ox + s < 0 || X + ox - s > 512 || Y + oy + s < 0 || Y + oy - s > 512) continue; x.beginPath(); x.ellipse(X + ox, Y + oy, s, s * 0.8, 0, 0, 7); x.fill(); } }
+  earth = new THREE.CanvasTexture(c); earth.colorSpace = THREE.SRGBColorSpace; earth.wrapS = earth.wrapT = THREE.RepeatWrapping; earth.anisotropy = 8; const sw = project(GEO_BOUNDS.south, GEO_BOUNDS.west), ne = project(GEO_BOUNDS.north, GEO_BOUNDS.east); earth.repeat.set((ne.x - sw.x) / 6, (ne.y - sw.y) / 6); return earth;
 }
 
 function Terrain({ elevation }: { elevation: any[] }) {
@@ -1258,7 +1178,7 @@ function Terrain({ elevation }: { elevation: any[] }) {
       {/* Base fill so gaps never punch through to sky */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, ROAD_Y - 0.28, 0]} receiveShadow={false}>
         <planeGeometry args={[3200, 3200]} />
-        <meshStandardMaterial color="#918d7e" roughness={1} />
+        <meshStandardMaterial color="#6d6153" roughness={1} />
       </mesh>
     <mesh 
       geometry={geometry} 
@@ -1267,11 +1187,7 @@ function Terrain({ elevation }: { elevation: any[] }) {
       receiveShadow={false}
       userData={{ exportToGLB: true }}
     >
-      <meshStandardMaterial 
-        color="#aaa596"
-        roughness={0.97}
-        flatShading={false}
-      />
+      <meshStandardMaterial map={earthTexture()} roughness={0.97} />
     </mesh>
     </>
   );
@@ -1525,22 +1441,13 @@ function StreetLamp({ lat, lng, offset = [0, 0] }: { lat: number; lng: number; o
         <meshStandardMaterial color="#334155" />
       </mesh>
       <mesh position={[1.2, 5.82, 0]}>
-        <sphereGeometry args={[0.18, 12, 12]} />
+        <boxGeometry args={[0.38, 0.03, 0.2]} />
         <meshStandardMaterial
           color="#fef08a"
           emissive="#fbbf24"
           emissiveIntensity={lit ? 3.0 : 0.05}
         />
       </mesh>
-      {lit && (
-        <pointLight
-          position={[1.2, 5.6, 0]}
-          intensity={2.2}
-          distance={32}
-          decay={2}
-          color="#ffd27a"
-        />
-      )}
     </group>
   );
 }
@@ -1718,136 +1625,25 @@ function BBMPRoadDivider({ road }: any) {
 }
 
 // Speed breaker at road intersections
+/** Low rounded humps across the road, a little way in from the junction, in worn yellow and black. */
 function SpeedBreakers({ roads }: { roads: any[] }) {
-  const bumps = useMemo(() => {
-    const list: any[] = [];
-    const seen = new Set<string>();
-    roads.forEach(road => {
-      let geom = road.geometry;
-      if (typeof geom === "string") {
-        try { geom = JSON.parse(geom); } catch(e) { return; }
+  const mesh = useMemo(() => {
+    const spots: { x: number; z: number; yaw: number; w: number }[] = [];
+    for (const road of roads) {
+      const g = typeof road.geometry === "string" ? JSON.parse(road.geometry) : road.geometry; if (!g || g.length < 2) continue;
+      const pts = g.map((pt: any) => project(pt.lat, pt.lng)), w = Math.min(9, roadCarriagewayWidth(road));
+      for (const line of [pts, [...pts].reverse()]) {
+        let left = 11; for (let i = 1; i < line.length; i++) { const a = line[i - 1], b = line[i], L = a.distanceTo(b); if (L < left) { left -= L; continue; } const x = a.x + ((b.x - a.x) * left) / L, y = a.y + ((b.y - a.y) * left) / L; if (!spots.some((q) => Math.hypot(q.x - x, q.z + y) < 25)) spots.push({ x, z: -y, yaw: Math.atan2(b.x - a.x, -(b.y - a.y)), w }); break; }
       }
-      if (!geom || geom.length < 2) return;
-      // Place speed breakers at the start and end of each road
-      [geom[0], geom[geom.length - 1]].forEach((pt: any) => {
-        const key = `${pt.lat.toFixed(5)}_${pt.lng.toFixed(5)}`;
-        if (seen.has(key)) return;
-        seen.add(key);
-        const proj = project(pt.lat, pt.lng);
-        list.push({ x: proj.x, z: -proj.y });
-      });
-    });
-    return list.slice(0, 200); // Cap to prevent overload
-  }, [roads]);
-
-  return (
-    <group>
-      {bumps.map((b, idx) => (
-        <mesh key={idx} position={[b.x, ROAD_Y + 0.05, b.z]} receiveShadow>
-          <boxGeometry args={[5.5, 0.1, 0.55]} />
-          <meshStandardMaterial color="#e8c840" roughness={0.85} />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
-// Procedural roadside trees for Garden City canopy
-function RoadsideTrees({ roads }: { roads: any[] }) {
-  const trunksRef = useRef<THREE.InstancedMesh>(null);
-  const canopyRef = useRef<THREE.InstancedMesh>(null);
-  const gulmoharCanopyRef = useRef<THREE.InstancedMesh>(null);
-
-  const treeData = useMemo(() => {
-    const trees: { x: number; z: number; scale: number; isGulmohar: boolean }[] = [];
-    const seen = new Set<string>();
-    roads.forEach(road => {
-      let geom = road.geometry;
-      if (typeof geom === "string") {
-        try { geom = JSON.parse(geom); } catch(e) { return; }
-      }
-      if (!geom || geom.length < 2) return;
-      const projected = geom.map((pt: any) => project(pt.lat, pt.lng));
-      const width = roadCarriagewayWidth(road) + roadSidewalkWidth(road) * 2;
-      let dist = 0;
-      for (let i = 0; i < projected.length - 1; i++) {
-        const p1 = projected[i];
-        const p2 = projected[i + 1];
-        const dx = p2.x - p1.x;
-        const dy = p2.y - p1.y;
-        const len = Math.sqrt(dx * dx + dy * dy);
-        dist += len;
-        if (dist >= 20) {
-          dist = 0;
-          const tangent = new THREE.Vector2(dx, dy).normalize();
-          const normal = new THREE.Vector2(-tangent.y, tangent.x);
-          const offsetDist = width / 2 + 2.5;
-          // Place tree on both sides
-          for (const side of [-1, 1]) {
-            const pos = p1.clone().add(normal.clone().multiplyScalar(side * offsetDist));
-            const key = `${Math.round(pos.x)}_${Math.round(pos.y)}`;
-            if (seen.has(key)) continue;
-            seen.add(key);
-            const hash = Math.abs((pos.x * 73856093) ^ (pos.y * 19349663)) | 0;
-            const isGulmohar = hash % 8 === 0; // ~12% are Gulmohar
-            trees.push({ x: pos.x, z: -pos.y, scale: 0.8 + (hash % 5) * 0.15, isGulmohar });
-          }
-        }
-      }
-    });
-    return trees.slice(0, 400); // Cap for performance
-  }, [roads]);
-
-  const regularTrees = useMemo(() => treeData.filter(t => !t.isGulmohar), [treeData]);
-  const gulmoharTrees = useMemo(() => treeData.filter(t => t.isGulmohar), [treeData]);
-
-  useEffect(() => {
-    const dummy = new THREE.Object3D();
-    if (trunksRef.current && canopyRef.current) {
-      regularTrees.forEach((t, i) => {
-        dummy.position.set(t.x, 3 * t.scale, t.z);
-        dummy.scale.set(t.scale, t.scale, t.scale);
-        dummy.updateMatrix();
-        trunksRef.current!.setMatrixAt(i, dummy.matrix);
-        dummy.position.set(t.x, 6.5 * t.scale, t.z);
-        canopyRef.current!.setMatrixAt(i, dummy.matrix);
-      });
-      trunksRef.current.instanceMatrix.needsUpdate = true;
-      canopyRef.current.instanceMatrix.needsUpdate = true;
     }
-    if (gulmoharCanopyRef.current) {
-      gulmoharTrees.forEach((t, i) => {
-        dummy.position.set(t.x, 5.5 * t.scale, t.z);
-        dummy.scale.set(t.scale * 1.3, t.scale, t.scale * 1.3);
-        dummy.updateMatrix();
-        gulmoharCanopyRef.current!.setMatrixAt(i, dummy.matrix);
-      });
-      gulmoharCanopyRef.current.instanceMatrix.needsUpdate = true;
-    }
-  }, [regularTrees, gulmoharTrees]);
-
-  return (
-    <>
-      {regularTrees.length > 0 && (
-        <>
-          <instancedMesh ref={trunksRef} args={[null as any, null as any, regularTrees.length]} castShadow>
-            <cylinderGeometry args={[0.12, 0.2, 6, 6]} />
-            <meshStandardMaterial color="#5d4037" roughness={0.9} />
-          </instancedMesh>
-          <instancedMesh ref={canopyRef} args={[null as any, null as any, regularTrees.length]} castShadow>
-            <sphereGeometry args={[2.8, 8, 6]} />
-            <meshStandardMaterial color="#2d6b30" roughness={0.85} />
-          </instancedMesh>
-        </>
-      )}
-      {gulmoharTrees.length > 0 && (
-        <instancedMesh ref={gulmoharCanopyRef} args={[null as any, null as any, gulmoharTrees.length]} castShadow>
-          <sphereGeometry args={[3.2, 8, 6]} />
-          <meshStandardMaterial color="#c0392b" roughness={0.8} />
-        </instancedMesh>
-      )}
-    </>
-  );
+    const N = 14, S = 8, position: number[] = [], color: number[] = [], index: number[] = [];
+    for (let i = 0; i < N; i++) for (let k = 0; k < S; k++) { const q = position.length / 3, c = i % 2 ? [0.62, 0.42, 0.03] : [0.03, 0.03, 0.033]; for (const [u, v] of [[i, k], [i + 1, k], [i + 1, k + 1], [i, k + 1]]) { position.push(u / N - 0.5, Math.sin((v / S) * Math.PI) ** 1.3 * 0.075, (v / S - 0.5) * 0.7); const wear = 0.75 + 0.25 * Math.sin(u * 5 + v * 2); color.push(c[0] * wear, c[1] * wear, c[2] * wear); } index.push(q, q + 2, q + 1, q, q + 3, q + 2); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(position, 3)); geo.setAttribute("color", new THREE.Float32BufferAttribute(color, 3)); geo.setIndex(index); geo.computeVertexNormals();
+    const m = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }), spots.length), o = new THREE.Object3D();
+    spots.forEach((b, i) => { o.position.set(b.x, GROUND_Y - 0.02, b.z); o.rotation.y = b.yaw; o.scale.set(b.w, 1, 1); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.receiveShadow = true; m.frustumCulled = false; return m;
+  }, [roads]);
+  useEffect(() => () => { mesh.geometry.dispose(); (mesh.material as THREE.Material).dispose(); mesh.dispose(); }, [mesh]);
+  return <primitive object={mesh} />;
 }
 
 function TileManager({ playerRef, onActiveTilesChange }: any) {
@@ -1877,109 +1673,6 @@ function TileManager({ playerRef, onActiveTilesChange }: any) {
   });
 
   return null;
-}
-
-function StreetFurnitureForRoad({ road }: any) {
-  const data = useMemo(() => {
-    let geom = road.geometry;
-    if (typeof geom === "string") {
-      try { geom = JSON.parse(geom); } catch(e) { return null; }
-    }
-    if (!geom || geom.length < 2) return null;
-    const projected = geom.map((pt: any) => project(pt.lat, pt.lng));
-    const width = roadCarriagewayWidth(road) + roadSidewalkWidth(road) * 2;
-    
-    const furnitureList: any[] = [];
-    let distCounter = 0;
-    
-    for (let i = 0; i < projected.length - 1; i++) {
-      const p1 = projected[i];
-      const p2 = projected[i + 1];
-      const dx = p2.x - p1.x;
-      const dy = p2.y - p1.y;
-      const len = Math.sqrt(dx * dx + dy * dy);
-      
-      distCounter += len;
-      // Spawn a piece of street furniture every 60 meters
-      if (distCounter >= 60) {
-        distCounter = 0;
-        const tangent = new THREE.Vector2(dx, dy).normalize();
-        const normal = new THREE.Vector2(-tangent.y, tangent.x);
-        
-        // Alternate sides of the street
-        const side = i % 2 === 0 ? 1 : -1;
-        const offsetDist = (width / 2 + 0.8) * side;
-        const pos = p1.clone().add(normal.multiplyScalar(offsetDist));
-        
-        // Pick type of furniture
-        const typeSeed = (i + Math.floor(pos.x)) % 3;
-        const type = typeSeed === 0 ? "trash_can" : typeSeed === 1 ? "stop_sign" : "barricade";
-        
-        furnitureList.push({
-          x: pos.x,
-          z: -pos.y,
-          angle: Math.atan2(dy, dx),
-          type
-        });
-      }
-    }
-    return furnitureList;
-  }, [road]);
-
-  if (!data) return null;
-
-  return (
-    <group userData={{ exportToGLB: true }}>
-      {data.map((item, idx) => (
-        <group key={idx} position={[item.x, 0, item.z]} rotation={[0, item.angle, 0]}>
-          {item.type === "trash_can" && (
-            <mesh position={[0, 0.4, 0]}>
-              <cylinderGeometry args={[0.25, 0.25, 0.8, 8]} />
-              <meshStandardMaterial color="#16a34a" roughness={0.8} />
-              {/* Lid */}
-              <mesh position={[0, 0.42, 0]}>
-                <cylinderGeometry args={[0.27, 0.27, 0.08, 8]} />
-                <meshStandardMaterial color="#14532d" />
-              </mesh>
-            </mesh>
-          )}
-          {item.type === "stop_sign" && (
-            <group position={[0, 0, 0]}>
-              {/* Pole */}
-              <mesh position={[0, 1.2, 0]}>
-                <cylinderGeometry args={[0.04, 0.04, 2.4, 6]} />
-                <meshStandardMaterial color="#94a3b8" metalness={0.9} />
-              </mesh>
-              {/* Signboard */}
-              <mesh position={[0, 2.2, 0]} rotation={[0, Math.PI / 2, 0]}>
-                <boxGeometry args={[0.06, 0.5, 0.5]} />
-                <meshStandardMaterial color="#dc2626" roughness={0.5} />
-              </mesh>
-            </group>
-          )}
-          {item.type === "barricade" && (
-            <group position={[0, 0.4, 0]}>
-              {/* Left support */}
-              <mesh position={[-0.8, 0, 0]} rotation={[0, 0, 0.2]}>
-                <boxGeometry args={[0.1, 0.8, 0.1]} />
-                <meshStandardMaterial color="#eab308" />
-              </mesh>
-              {/* Right support */}
-              <mesh position={[0.8, 0, 0]} rotation={[0, 0, -0.2]}>
-                <boxGeometry args={[0.1, 0.8, 0.1]} />
-                <meshStandardMaterial color="#eab308" />
-              </mesh>
-              {/* Cross board */}
-              <mesh position={[0, 0.2, 0]}>
-                <boxGeometry args={[1.8, 0.2, 0.05]} />
-                <meshStandardMaterial color="#eab308" roughness={0.6} />
-              </mesh>
-            </group>
-          )}
-        </group>
-      ))}
-    </group>
-  );
 }
 
 const CityRoads = React.memo(function CityRoads({ roads }: { roads: any[] }) {
@@ -2083,7 +1776,7 @@ function TileGroupView({
         return <React.Fragment key={road.id}>
           {!geom.some((p: any) => isInWe4Area(Number(p.lat), Number(p.lng))) && <UtilityPolesForRoad road={road} />}
           {["primary", "secondary"].includes(road.road_type) && <>
-            <StreetFurnitureForRoad road={road} /><BBMPRoadDivider road={road} />
+            <BBMPRoadDivider road={road} />
           </>}
         </React.Fragment>;
       })}
@@ -2152,15 +1845,6 @@ function TileGroupView({
             if (infra.infra_type === "bus_stop") return <BusStop key={infra.id} lat={infra.lat} lng={infra.lng} />;
             if (infra.infra_type === "street_lamp") return <StreetLamp key={infra.id} lat={infra.lat} lng={infra.lng} />;
             if (infra.infra_type === "barrier") return <BarrierWall key={infra.id} infra={infra} />;
-            if (infra.infra_type === "speed_bump") {
-              const pos = project(infra.lat, infra.lng);
-              return (
-                <mesh key={infra.id} position={[pos.x, 0.06, -pos.y]} receiveShadow>
-                  <boxGeometry args={[5.5, 0.12, 0.55]} />
-                  <meshStandardMaterial color="#e8c840" roughness={0.85} />
-                </mesh>
-              );
-            }
             return null;
             };
             return <PipelineReplacement key={infra.id} kind="infrastructure" mapId={infra.id} fallback={renderDefault()}/>;
@@ -2358,6 +2042,9 @@ function SpaceScene({
       <CityRoads roads={activeRoads} />
       <StreetKit city={city} />
       <StreetCorners city={city} />
+      <StreetLamps city={city} />
+      <React.Suspense fallback={null}><ParkedVehicles city={city} /></React.Suspense>
+      <SeasonLayer city={city} roads={mapData.roads || NO_ROADS} playerRef={playerRef} />
       <StreetLifeLayer city={city} roads={mapData.roads || NO_ROADS} playerRef={playerRef} />
       <PostFX />
       
@@ -2412,10 +2099,6 @@ function SpaceScene({
         landUse={mapData.landUse || []}
         npcSpawns={mapData.npcSpawns || []}
       />
-      {/* Fallback Garden City canopy if OSM vegetation is still sparse */}
-      {(mapData.vegetation?.length || 0) < 80 && (
-        <RoadsideTrees roads={mapData.roads || []} />
-      )}
       <SpeedBreakers roads={(mapData.roads || []).filter((r: any) =>
         ["primary", "secondary", "tertiary"].includes(r.road_type)
       )} />

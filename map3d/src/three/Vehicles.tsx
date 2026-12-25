@@ -187,7 +187,7 @@ function VehicleModel({
     <group ref={groupRef} position={[worldPos.x, GROUND_Y, worldPos.z]} rotation={[0, def.rotation, 0]}>
       <group rotation={[currentPitch, 0, currentRoll]}>
         {loadGlb || isThisVehicle ? (
-          <Suspense fallback={<ProxyMesh type={def.type} />}>
+          <Suspense fallback={null}>
             <GlbMesh path={modelPath} targetLength={def.targetLength} />
           </Suspense>
         ) : (

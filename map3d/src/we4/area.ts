@@ -2,7 +2,7 @@
 export const WE4_ROAD_IDS: string[] = [
   "road_41196287", "road_41196284", "road_41196243", "road_794238872", "road_41196249", "road_41196257",
 ];
-export const AREA = { south: 12.9143, north: 12.9206, west: 77.5546, east: 77.5630 } as const;
+export const AREA = { south: 12.9143, north: 12.9226, west: 77.5546, east: 77.5630 } as const;
 
 export function isInWe4Area(lat: number, lng: number): boolean {
   return lat >= AREA.south && lat <= AREA.north && lng >= AREA.west && lng <= AREA.east;

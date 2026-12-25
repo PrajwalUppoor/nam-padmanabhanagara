@@ -23,6 +23,9 @@ const SIZE: Record<RoomKind, { w: number; d: number; open: number; h: number }> 
 /** About one ordinary house in six keeps its front door open. */
 export const isOpenHome = (id: string) => seeded(`${id}:open`)() < 0.17;
 
+/** Homes without a table at the back have room for a doll display there. */
+export const hasTable = (id: string) => seeded(`${id}:table`)() < 0.55;
+
 /** The biggest straight-sided room that fits behind the front wall, or null. */
 export function findRoom(pts: P[], e: Edge, gap: number, id: string, place?: Place): Room | null {
   const kind = place?.kind ?? "home", size = SIZE[kind];
@@ -144,7 +147,7 @@ export function furnish(m: Mesher, base: number, q: Room, signs: Sign[], wallTex
     const cloth = pick(rnd, [[0.4, 0.2, 0.2], [0.25, 0.35, 0.5], [0.45, 0.4, 0.28], [0.3, 0.42, 0.3]]), len = Math.min(1.9, D - 1.6);
     block(0.08, 1, 0.75, 0.42, len, cloth); box(0.05, 0.42, 1, 0.2, 0.45, len, cloth);
     if (W > 3) { block(W - 0.45, 1.1, 0.4, 0.5, Math.min(1.4, D - 1.6), WOOD); box(W - 0.2, 0.62, 1.3, 0.06, 0.6, Math.min(1, D - 2), DARK); }
-    if (D > 3.6) { block(Math.max(0.2, W / 2 - 0.6), D - 1.1, 1.2, 0.75, 0.75, WOOD); for (let k = 0; k < 4; k++) box(Math.max(0.2, W / 2 - 0.6) + 0.12 + k * 0.26, 0.75, D - 0.85, 0.18, 0.08, 0.18, STEEL); }
+    if (D > 3.6 && hasTable(q.id)) { block(Math.max(0.2, W / 2 - 0.6), D - 1.1, 1.2, 0.75, 0.75, WOOD); for (let k = 0; k < 4; k++) box(Math.max(0.2, W / 2 - 0.6) + 0.12 + k * 0.26, 0.75, D - 0.85, 0.18, 0.08, 0.18, STEEL); }
     rear.box(W / 2 - 0.4, 1.5, 0.8, 0.6, 0, 0.04, plain, pick(rnd, GOODS), 0.9);
   }
 

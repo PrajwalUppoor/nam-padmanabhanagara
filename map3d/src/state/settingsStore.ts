@@ -3,8 +3,8 @@ import { create } from "zustand";
 export type FpsLimit = 0 | 30 | 60;
 type Picture = "performance" | "balanced" | "cinematic";
 /** What a player can change. `picture` is null until they choose one. */
-export type Preferences = { picture: Picture | null; mouseSpeed: number; invertLook: boolean; radioVolume: number; bigText: boolean; showHints: boolean; showMap: boolean };
-export const RECOMMENDED: Preferences = { picture: null, mouseSpeed: 50, invertLook: false, radioVolume: 40, bigText: false, showHints: true, showMap: true };
+export type Preferences = { picture: Picture | null; mouseSpeed: number; invertLook: boolean; radioVolume: number; bigText: boolean; showHints: boolean; showMap: boolean; season: string };
+export const RECOMMENDED: Omit<Preferences, "season"> = { picture: null, mouseSpeed: 50, invertLook: false, radioVolume: 40, bigText: false, showHints: true, showMap: true };
 
 type SettingsStore = Preferences & {
   change: (p: Partial<Preferences>) => void;
@@ -50,7 +50,8 @@ function detectTouchDefault() {
 
 export const useSettingsStore = create<SettingsStore>((set) => ({
   ...RECOMMENDED,
-  ...Object.fromEntries(Object.entries(initial).filter(([k]) => k in RECOMMENDED)),
+  season: "blossom",
+  ...Object.fromEntries(Object.entries(initial).filter(([k]) => k in RECOMMENDED || k === "season")),
   change: (p) => { persist(p); set(p); },
   fpsLimit: (initial.fpsLimit as FpsLimit) ?? 0,
   setFpsLimit: (fpsLimit) => {

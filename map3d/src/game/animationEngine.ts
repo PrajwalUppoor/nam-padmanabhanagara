@@ -35,7 +35,8 @@ export type LocomotionMode =
   | "push"
   | "carry"
   | "shove"
-  | "sorry";
+  | "sorry"
+  | "dandiya";
 
 export interface LocomotionState {
   phase: number;
@@ -50,6 +51,8 @@ export interface LocomotionState {
   time: number;
   /** Blend weights kept between frames so moves flow into each other. */
   moving?: number; air?: number; act?: number; lastAct?: LocomotionMode; leftHand?: boolean; pace?: number;
+  /** Where the music is, in beats, for dancing. */
+  beat?: number;
 }
 
 export interface LimbPose {
@@ -247,6 +250,13 @@ export function evaluateLocomotion(state: LocomotionState, dt: number): Locomoti
       const push = Math.max(0, Math.sin(t * 1.7)) ** 6;
       Object.assign(pose.rightArm, { shoulderPitch: -0.9 - push * 0.5 + Math.sin(t * 7) * 0.12, elbowPitch: 0.9 - push * 0.75 }); Object.assign(pose.leftArm, { shoulderPitch: -0.35 - push, elbowPitch: 0.9 - push * 0.7, shoulderRoll: 0.3 });
       pose.torso.pitch += 0.08 + push * 0.18; pose.leftLeg.hipPitch -= 0.22; pose.leftLeg.kneePitch += 0.22; pose.rightLeg.hipPitch += 0.2; pose.head.yaw = Math.sin(t * 2.3) * 0.12; break;
+    }
+    case "dandiya": {
+      // Four counts: strike high, open wide with a dip, strike low, open and turn. Feet change on every beat.
+      const b = state.beat ?? t * 2, near = Math.pow(0.5 + 0.5 * Math.cos(b * Math.PI), 2.2), high = 0.5 + 0.5 * Math.cos((b * Math.PI) / 2), step = Math.sin(b * Math.PI), lift = Math.max(0, step), lift2 = Math.max(0, -step);
+      for (const [arm, k] of [[pose.leftArm, 1], [pose.rightArm, -1]] as const) Object.assign(arm, { shoulderPitch: -0.75 - high * 0.95 - near * 0.15, shoulderRoll: k * (0.58 - near * 0.85), shoulderYaw: k * near * 0.25, elbowPitch: 0.55 + near * 0.75 });
+      pose.hips.y = -0.05 + 0.055 * Math.abs(Math.cos(b * Math.PI)); pose.hips.sway = Math.sin((b * Math.PI) / 2) * 0.05; pose.torso.yaw = Math.sin((b * Math.PI) / 2) * 0.38; pose.torso.roll = Math.sin((b * Math.PI) / 2) * 0.1; pose.torso.pitch = 0.05 + (1 - high) * 0.16; pose.head.yaw = -Math.sin((b * Math.PI) / 2) * 0.3; pose.head.pitch = -0.06;
+      Object.assign(pose.leftLeg, { hipPitch: -0.22 - lift * 0.55, kneePitch: 0.42 + lift * 0.85, anklePitch: -0.2 - lift * 0.2 }); Object.assign(pose.rightLeg, { hipPitch: -0.22 - lift2 * 0.55, kneePitch: 0.42 + lift2 * 0.85, anklePitch: -0.2 - lift2 * 0.2 }); break;
     }
     case "sorry":
       pose.head.pitch = 0.4; pose.torso.pitch += 0.12; break;

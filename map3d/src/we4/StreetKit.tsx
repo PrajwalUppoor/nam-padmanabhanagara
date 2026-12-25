@@ -12,12 +12,15 @@ import { moodAt } from "./mood";
 import { getGameHour } from "@/three/DayNightCycle";
 import { useAdminStore } from "@/state/adminStore";
 import { useVisualQualityStore } from "@/three/VisualQuality";
+import { blossomTexture } from "./Blossom";
+import { useSettingsStore } from "@/state/settingsStore";
 import { seeded } from "./random";
 import { toWorld } from "./streetBuilder";
 
-function toGeometry(c: { position: number[]; normal: number[]; uv: number[]; color: number[]; index: number[]; layer?: number[] }) {
+function toGeometry(c: { position: number[]; normal: number[]; uv: number[]; color: number[]; index: number[]; layer?: number[]; bloom?: number[] }) {
   const g = new THREE.BufferGeometry(), f = (a: number[], n: number) => new THREE.Float32BufferAttribute(a, n);
   g.setAttribute("position", f(c.position, 3)); g.setAttribute("normal", f(c.normal, 3)); g.setAttribute("color", f(c.color, 3));
+  if (c.bloom) g.setAttribute("bloom", f(c.bloom, 1));
   if (c.layer) { g.setAttribute("puv", f(c.uv, 2)); g.setAttribute("layer", f(c.layer, 1)); } else g.setAttribute("uv", f(c.uv, 2));
   g.setIndex(c.index); g.computeBoundingSphere(); return g;
 }
@@ -59,11 +62,18 @@ export default function StreetKit({ city }: { city: DressedCity }) {
   const kit = useMemo(() => {
     const uniforms = streetUniforms(), photo = streetMaterial(uniforms), leaves = new THREE.MeshStandardMaterial({ roughness: 0.8, vertexColors: true, color: "#47603a", side: THREE.DoubleSide, alphaTest: 0.5 });
     // Leaves right in front of the camera thin out, so trees never hide the player.
-    leaves.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace("#include <alphatest_fragment>", `#include <alphatest_fragment>
+    const season = { value: 0 }, flowers = { value: blossomTexture() };
+    leaves.onBeforeCompile = (sh) => { sh.uniforms.season = season; sh.uniforms.flowers = flowers;
+      sh.vertexShader = "attribute float bloom; varying float vBloom;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvBloom = bloom;");
+      // In blossom season the trumpet trees swap leaves for bunches of flowers.
+      sh.fragmentShader = "uniform float season; uniform sampler2D flowers; varying float vBloom;\n" + sh.fragmentShader.replace("#include <map_fragment>", `
+      #ifdef USE_MAP
+        if (vBloom > .5 && season > .5) { vec4 fl = texture2D(flowers, vec2(fract(vMapUv.x * 4.), vMapUv.y)); diffuseColor = vec4(fl.rgb * (vBloom > 1.5 ? vec3(1.15, .72, .05) : vec3(1.05, .27, .50)), fl.a); } else { diffuseColor *= texture2D(map, vMapUv); }
+      #endif`).replace("#include <color_fragment>", "if (vBloom > .5 && season > .5) diffuseColor.rgb *= .45 + .6 * vColor.g; else { diffuseColor.rgb *= vColor; }").replace("#include <alphatest_fragment>", `#include <alphatest_fragment>
       float nearby = length(vViewPosition); if (nearby < 7. && fract(sin(dot(gl_FragCoord.xy, vec2(12.99, 78.23))) * 43758.5) > (nearby - 4.) / 3.) discard;`); };
     const shade = new THREE.MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false }), wire = new THREE.LineBasicMaterial({ color: "#1d1b1e" });
     const wires = new THREE.BufferGeometry(); wires.setAttribute("position", new THREE.Float32BufferAttribute(city.wires, 3));
-    return { uniforms, photo, leaves, shade, wire, wires, verge: vergeGeometry(), shadows: shadowGeometry(city.shadows), solid: city.chunks.map(block), props: city.props.map(block), foliage: city.foliage.map(block) };
+    return { season, flowers, uniforms, photo, leaves, shade, wire, wires, verge: vergeGeometry(), shadows: shadowGeometry(city.shadows), solid: city.chunks.map(block), props: city.props.map(block), foliage: city.foliage.map(block) };
   }, [city]);
 
   useEffect(() => {
@@ -78,7 +88,9 @@ export default function StreetKit({ city }: { city: DressedCity }) {
   }, [kit]);
 
   const shadows = useVisualQualityStore((s) => s.shadows);
+  const blossom = useSettingsStore((s) => s.season === "blossom");
   useFrame((_, dt) => {
+    kit.season.value = blossom ? 1 : 0;
     const u = kit.uniforms, sun = moodAt(getGameHour()).sun; u.night.value = THREE.MathUtils.clamp((1.5 - sun) / 1.1, 0, 1);
     u.wet.value = THREE.MathUtils.damp(u.wet.value, useAdminStore.getState().rainEnabled ? 1 : 0, 0.35, dt);
     kit.shade.opacity = shadows ? 0.35 : 1;
