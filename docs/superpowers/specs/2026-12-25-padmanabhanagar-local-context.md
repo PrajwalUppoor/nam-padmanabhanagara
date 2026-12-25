@@ -113,3 +113,19 @@ for food orders, delivery gigs and family chat; many languages overheard on the 
 bargaining with a price that moves; day-part ambience; improvised comic weapons; street
 people who react to being bumped. Left out: Koramangala places, routes and its cast.
 Its models, voices, music and pictures are NOT copied: rights not confirmed.
+
+## Seasons and festivals (built)
+
+Chosen from "Seasons and festivals" in the title and pause menus. Kept in settings; each one sets the time of day.
+
+- **Pink blossom**: the "cherry blossom" of the main roads is taken to be Bengaluru's pink trumpet tree (tabebuia). Dawn, falling petals, petals on the road.
+- **Holi**: click throws a water balloon. Only the seven people who came out to play can be hit; they run and throw back. No police stars.
+- **Ugadi**: mango leaves on doors and across lanes.
+- **Ganesha**: 21 homes with a vigraha, pandal on Carmel ground, ratha on the temple road (pull the rope, throw flowers).
+- **Navaratri**: nine doll displays, dandiya in Lakshmikanta Park. The hero dances on the same skeleton as every other movement.
+- **Deepavali**: flower pot, bhuchakra, rocket, bijli, sara pataki on Carmel ground.
+
+The doll steps follow the photo the owner shared; only the decoration was used, no person in it.
+The number 21 is from general knowledge, not confirmed by a source. The ratha stands by the mapped Ganapathi temple; the exact Siddhi Vinayaka and Ramanjaneya spots are still to be confirmed. No cash is paid for a festival.
+
+Models not stored in git: run `scripts/we4/ganesha.py` and `scripts/we4/parked.py` in Blender.
