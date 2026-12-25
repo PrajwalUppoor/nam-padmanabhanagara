@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
-import { VERGE_Y, type DressedCity } from "./city";
+import { EARTH_Y, VERGE_Y, type DressedCity } from "./city";
+import { parkedOutside } from "./outer";
+import { inArea } from "./streetBuilder";
 import { parkedAs, type Parked } from "./dressing";
 
 const FILE = "/we4/parked.glb", MOST: Record<Parked, number> = { car: 14, auto: 6, scooter: 34 }, REACH: Record<Parked, number> = { car: 125, auto: 115, scooter: 85 };
@@ -20,9 +22,10 @@ export default function ParkedVehicles({ city }: { city: DressedCity }) {
   const o = useMemo(() => new THREE.Object3D(), []), c = useMemo(() => new THREE.Color(), []);
   useFrame(({ camera }, dt) => {
     if ((wait.current -= dt) > 0) return; wait.current = 0.4; const { x, z } = camera.position;
+    const outside = [...parkedOutside.values()].flat();
     for (const { kind, mesh, spots } of kinds) {
-      const near = spots.map((t) => ({ t, d: Math.hypot(t.x - x, t.z - z) })).filter((e) => e.d < REACH[kind]).sort((a, b) => a.d - b.d).slice(0, MOST[kind]);
-      near.forEach(({ t }, i) => { o.position.set(t.x, VERGE_Y + 0.005, t.z); o.rotation.set(0, t.yaw, kind === "scooter" ? (t.seed % 2 ? 0.1 : 0.06) : 0); o.updateMatrix(); mesh.setMatrixAt(i, o.matrix); mesh.setColorAt(i, c.set(PAINT[kind][t.seed % PAINT[kind].length])); });
+      const near = [...spots, ...outside.filter((t) => parkedAs(t) === kind)].map((t) => ({ t, d: Math.hypot(t.x - x, t.z - z) })).filter((e) => e.d < REACH[kind]).sort((a, b) => a.d - b.d).slice(0, MOST[kind]);
+      near.forEach(({ t }, i) => { o.position.set(t.x, (inArea(t.x, t.z) ? VERGE_Y : EARTH_Y) + 0.005, t.z); o.rotation.set(0, t.yaw, kind === "scooter" ? (t.seed % 2 ? 0.1 : 0.06) : 0); o.updateMatrix(); mesh.setMatrixAt(i, o.matrix); mesh.setColorAt(i, c.set(PAINT[kind][t.seed % PAINT[kind].length])); });
       mesh.count = near.length; mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     }
   });

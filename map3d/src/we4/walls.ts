@@ -20,9 +20,11 @@ export function insidePolygon(x: number, z: number, pts: P[]): boolean {
 
 export class WallIndex {
   private cells = new Map<string, Wall[]>();
+  /** Every thin wall, post and parked vehicle, in the order they were added. */
+  segments: Wall[] = [];
 
   addPolygon(pts: P[], top = Infinity) { return this.add({ pts, closed: true, half: 0, top }); }
-  addSegment(a: P, b: P, half: number, top = Infinity) { this.add({ pts: [a, b], closed: false, half, top }); }
+  addSegment(a: P, b: P, half: number, top = Infinity) { this.segments.push(this.add({ pts: [a, b], closed: false, half, top })); }
 
   private add(w: Wall): Wall {
     const xs = w.pts.map((p) => p.x), zs = w.pts.map((p) => p.z);

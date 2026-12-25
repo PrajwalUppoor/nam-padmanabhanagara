@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildStreets, dressRoads } from '../src/we4/streetBuilder.ts';
+import { buildStreets, dressRoads, toWorld } from '../src/we4/streetBuilder.ts';
 import { PLACES, counterOffer } from '../src/we4/places.ts';
 const read = p => JSON.parse(fs.readFileSync(new URL(p, import.meta.url)));
 const tex = read('../src/we4/textures.json'), map = read('../public' + read('../public/data/world/manifest.json').url);
@@ -24,6 +24,9 @@ for (const r of city.rooms) {
   assert(city.walls.resolve(p.x, p.z, .1), `${name}: wall beside the door is not solid`);
 }
 for (const p of PLACES) { assert(city.signs.some(s => s.id === p.id), `${p.id} has a sign`); assert(p.kn && p.name); }
+// Each stands where the map pin is (looked up by hand, 25 Dec 2026), not on a lookalike down the road.
+const PINS = { satvik: [12.91805, 77.55718], iyengar: [12.91795, 77.55653], choultry: [12.91568, 77.55679], jvvp: [12.91541, 77.55653], prarthana: [12.91449, 77.55885], hillside: [12.91626, 77.55898], royal: [12.9185, 77.55539], shoprite: [12.91968, 77.55983], yogananda: [12.91797, 77.55953], dg_hospital: [12.9207, 77.55983] };
+for (const [id, [lat, lng]] of Object.entries(PINS)) { const r = named.get(id); assert(r, `${id} is missing`); const p = toWorld({ lat, lng }), d = Math.hypot(r.door.x - p.x, r.door.z - p.z); assert(d < 32, `${id}: ${Math.round(d)} m from its pin`); }
 const homes = city.rooms.filter(r => !r.place); assert(homes.length >= 80, `open homes ${homes.length}`);
 assert(city.openGates > 60, `open gates ${city.openGates}`);
 assert.match(counterOffer('slv', 8).reply, /in time/); assert.match(counterOffer('slv', 12).reply, /over/);

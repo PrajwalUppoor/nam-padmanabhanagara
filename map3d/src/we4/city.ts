@@ -8,6 +8,8 @@ import type { WallIndex } from "./walls";
 
 /** Height of the verge: just under the asphalt, so roads always draw on top. */
 export const VERGE_Y = GROUND_Y - 0.065;
+/** Ground past the finished area: a finger lower, so the paved part always draws on top. */
+export const EARTH_Y = VERGE_Y - 0.03;
 export type DressedCity = City & Dressing;
 /** Hand-made models, except where the building is now a place you can walk into. */
 /** Hand models whose saved position is wrong; the street kit builds these plots from the map instead. */

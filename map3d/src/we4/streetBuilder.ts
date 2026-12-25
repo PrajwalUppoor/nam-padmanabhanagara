@@ -262,15 +262,17 @@ export function buildStreets(buildings: any[], roads: any[], tex: TextureInfo, o
 const RADIUS: Record<ThingKind, number> = { tree: 0.25, pole: 0.16, scooter: 0.38, car: 0.85, pots: 0.22 };
 const HALF_LENGTH: Record<ThingKind, number> = { tree: 0, pole: 0, scooter: 0.7, car: 1.9, pots: 0.4 };
 
-const YELLOW = [1.25, 0.95, 0.16], BLACK = [0.13, 0.13, 0.14], WHITE_PAINT = [1.2, 1.2, 1.16], MEDIAN = "road_731726457";
+type Inside = (x: number, z: number, margin?: number) => boolean;
+const YELLOW = [1.25, 0.95, 0.16], LANE_GREEN = [0.1, 0.36, 0.24], BLACK = [0.13, 0.13, 0.14], WHITE_PAINT = [1.2, 1.2, 1.16], MEDIAN = "road_731726457";
 /** Yellow and black kerb stones on some lanes, and the black and white divider down Uttarahalli Main Road. */
-function paintKerbs(roads: any[], city: City, ways: { a: P; b: P; half: number }[]): Kerb[] {
+function paintKerbs(roads: any[], city: City, ways: { a: P; b: P; half: number }[], isInside: Inside): Kerb[] {
   const out: Kerb[] = [], lines = roads.filter((r) => !FOOT_ROADS.includes(r.road_type)).map((r) => ({ id: String(r.id), r, pts: parseGeometry(r.geometry).map(toWorld) }));
   for (const { id, r, pts } of lines) {
     const median = id === MEDIAN, main = !median && ["primary", "secondary", "tertiary"].includes(r.road_type); if (!median && !main && !(r.road_type === "residential" && seeded(`${id}:kerb`)() < 0.4)) continue;
     // Junctions stay open: no stones where another road runs through.
     const box = { x0: Math.min(...pts.map((p) => p.x)) - 9, x1: Math.max(...pts.map((p) => p.x)) + 9, z0: Math.min(...pts.map((p) => p.z)) - 9, z1: Math.max(...pts.map((p) => p.z)) + 9 }, near: [P, P][] = [];
     for (const o of lines) if (o.id !== id) for (let i = 1; i < o.pts.length; i++) { const a = o.pts[i - 1], b = o.pts[i]; if (Math.max(a.x, b.x) > box.x0 && Math.min(a.x, b.x) < box.x1 && Math.max(a.z, b.z) > box.z0 && Math.min(a.z, b.z) < box.z1) near.push([a, b]); }
+    const dark = seeded(`${id}:paint`)() < 0.3 ? LANE_GREEN : BLACK; // some lanes are painted yellow and green
     const half = roadCarriagewayWidth(r) / 2 + 0.1, open = median ? 6.5 : half + 2.2; let n = 0;
     for (let i = 1; i < pts.length; i++) {
       const a = pts[i - 1], b = pts[i], L = Math.hypot(b.x - a.x, b.z - a.z), tx = (b.x - a.x) / L, tz = (b.z - a.z) / L;
@@ -279,7 +281,7 @@ function paintKerbs(roads: any[], city: City, ways: { a: P; b: P; half: number }
         if (near.some(([p, q]) => nearestOnSegment(x, z, p, q).d < open) || ways.some((w) => nearestOnSegment(x, z, w.a, w.b).d < w.half + 0.6) || city.walls.resolve(x, z, 0.05)) continue;
         // The divider also breaks now and then so you can turn across.
         if (median && n % 45 > 38) continue;
-        out.push({ x, z, yaw: Math.atan2(tx, tz), w: median ? 0.42 : 0.2, h: median ? 0.42 : 0.13, tint: n % 2 ? BLACK : median ? WHITE_PAINT : YELLOW, end: median, ...(main && { path: (s === 1 ? -1 : 1) as 1 | -1 }) });
+        out.push({ x, z, yaw: Math.atan2(tx, tz), w: median ? 0.42 : 0.2, h: median ? 0.42 : 0.13, tint: n % 2 ? (median ? BLACK : dark) : median ? WHITE_PAINT : YELLOW, end: median, ...(main && { path: (s === 1 ? -1 : 1) as 1 | -1 }) });
         if (median) city.walls.addSegment({ x: x - tx * 0.5, z: z - tz * 0.5 }, { x: x + tx * 0.5, z: z + tz * 0.5 }, 0.21, 0.9);
       }
     }
@@ -287,7 +289,9 @@ function paintKerbs(roads: any[], city: City, ways: { a: P; b: P; half: number }
   return out;
 }
 
-export function dressRoads(roads: any[], city: City): Thing[] {
+/** `only` limits the work to one square of the wider neighbourhood; without it the finished area is dressed. */
+export function dressRoads(roads: any[], city: City, only?: Inside): Thing[] {
+  const isInside = only ?? inArea;
   const out: Thing[] = [], ways = city.rooms.map((q) => ({ a: q.spot, b: { x: q.door.x + q.n.x * q.gap, z: q.door.z + q.n.z * q.gap }, half: Math.min(1.6, q.opening / 2 + 0.5) }));
   // Neighbours are looked up by 8 m square, so a bigger area does not slow this down.
   const near = new Map<string, Thing[]>(), cell = (v: number) => Math.floor(v / 8);
@@ -310,7 +314,7 @@ export function dressRoads(roads: any[], city: City): Thing[] {
   };
   for (const road of roads) {
     if (FOOT_ROADS.includes(road.road_type)) continue;
-    const g = parseGeometry(road.geometry); if (!g.some((p) => isInWe4Area(p.lat, p.lng))) continue;
+    const g = parseGeometry(road.geometry); if (!only && !g.some((p) => isInWe4Area(p.lat, p.lng))) continue;
     const pts = g.map(toWorld), r = seeded(`${road.id}:dress`), main = ['primary', 'secondary', 'tertiary'].includes(road.road_type), leafy = main ? 0.95 : WE4_ROAD_IDS.includes(String(road.id)) ? 0.8 : 0.5;
     let along = 0;
     for (let i = 1; i < pts.length; i++) {
@@ -325,7 +329,7 @@ export function dressRoads(roads: any[], city: City): Thing[] {
           let done = false;
           for (const off of [start + r() * 0.5, start]) {
             const x = a.x + tx * d - tz * off * s, z = a.z + tz * d + tx * off * s;
-            if (!isInside(x, z)) continue;
+            if (!isInside(x, z, HALF_LENGTH[kind] + RADIUS[kind] + 0.2)) continue;
             if ((done = put(kind, x, z, kind === "scooter" ? yaw + (r() - 0.5) * 0.5 : yaw + (r() < 0.5 ? Math.PI : 0), 0.85 + r() * 0.4, seed, kind === "tree" && (main || seed % 7 === 0) ? (seed % 9 === 0 ? 2 : 1) : undefined))) break;
           }
           if (done) break;
@@ -333,8 +337,8 @@ export function dressRoads(roads: any[], city: City): Thing[] {
       }
     }
   }
-  city.kerbs = paintKerbs(roads, city, ways);
-  for (const park of PARKS) {
+  city.kerbs = paintKerbs(roads, city, ways, isInside);
+  if (!only) for (const park of PARKS) {
     const c = toWorld(park), r = seeded(`park:${park.lat}`), planted: P[] = [];
     for (let k = 0; k < 400 && planted.length < park.trees; k++) {
       // Denser towards the edge, leaving the middle open for walking and dandiya.
@@ -346,4 +350,5 @@ export function dressRoads(roads: any[], city: City): Thing[] {
   return out;
 }
 const lo = toWorld({ lat: AREA.south, lng: AREA.west }), hi = toWorld({ lat: AREA.north, lng: AREA.east });
-function isInside(x: number, z: number) { return x > lo.x && x < hi.x && z < lo.z && z > hi.z; }
+/** Inside the finished area. */
+export function inArea(x: number, z: number) { return x > lo.x && x < hi.x && z < lo.z && z > hi.z; }

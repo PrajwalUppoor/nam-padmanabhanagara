@@ -138,3 +138,24 @@ Models not stored in git: run `scripts/we4/ganesha.py` and `scripts/we4/parked.p
 - A police star needs a punch that lands on somebody.
 - Body models are not in git. To rebuild: run `scripts/we4/fix-legs.mjs`, copy its three citizen files to `.cache/models-legs/`, then run `scripts/we4/fix_arms.py`.
 - Wall pictures: `scripts/we4/build_textures.py SOURCE_DIR`.
+
+## Third Street View pass (25 Dec) - looked at only, nothing copied
+
+About 30 street points over the whole area, plus the map entry of each named place.
+
+**Positions, read off the map (good to about 10 m):** Satvik 12.91805,77.55718; Iyengar 12.91795,77.55653; choultry 12.91568,77.55679; JVVP 12.91541,77.55653; Prarthana 12.91449,77.55885; Hillside 12.91626,77.55898; Royal Mart 12.9185,77.55539; Shop Rite 12.91968,77.55983; Yogananda 12.91797,77.55953; DG Hospital 12.9207,77.55983; bus stops by Carmel ground 12.91874,77.55966; Kumaran's ground 12.91218,77.5576; Kanaka Layout 12.91148,77.55943; Banagiri Varasiddhi Vinayaka temple 12.92379,77.55737; Dharmagiri 12.9213,77.56435; Promont 12.92057,77.53683.
+**Corrected in the game:** Yogananda was 262 m off, Prarthana 200 m, DG Hospital 650 m, the bus stand 580 m. `test-places.mjs` now holds these pins.
+**Not checked:** `isro_layout`, `uttarahalli_main`, `big_bazaar`, `banashankari_temple_rd` are still rough pins. Siddhi Vinayaka and Ramanjaneya: several temples share those names, so the owner must say which.
+
+**Streets:** yellow and green stripes on ramps in Bendre Nagar as well as yellow and black kerbs; grey meter boxes and loops of cable on poles; green pedestrian railings along Thimmaiah Road; shops under a long blue awning on Uttarahalli Main Road; African tulip trees with red flowers by SLV; tractors with trailers by the lake; lots with sand heaps and concrete blocks; school buses behind a black iron fence near Banagiri Park.
+**Places still to be built to match:**
+- Promont: seen from the east as three or four pale towers on a long deck above a scrub slope, a row of grey five-floor flats below.
+- DG bunk: orange and blue canopy beside the raised road, planters along the median, a tall phone mast behind.
+- Banagiri Park: terraced, pink and yellow checked tiles, steel handrails, white-blue benches, view west over roofs.
+- Dharmagiri: red, white and grey octagon paving, painted Shiva rock, bright painted figures, tall trees.
+- Yogananda: narrow white front with an orange strip, dark wood fascia, steps; DG Hospital: cream block with a porch on brown pillars.
+- Prarthana: maroon and blue glass front with steps and a sun drawing; Hillside: grey porch, red gates.
+- Shop Rite: glass front, yellow board, cream awnings. SLV: long maroon board, striped awning, big trees.
+- Kumaran's ground: rough block wall with bushes in front and tall nets.
+
+Outer streets now also get kerbs, footpaths, poles, wires, lamps, trees, pots and parked vehicles (`buildOuterTile`).

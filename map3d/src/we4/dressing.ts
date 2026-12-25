@@ -51,6 +51,11 @@ export function meshThings(city: City, things: Thing[], base = 0): Dressing {
     } else if (t.kind === "pole") {
       const lean = (r() - 0.5) * 0.5, grey = [1, 0.98, 0.95]; tube([0, -0.1, 0], [lean, 7.6, 0], 0.15, 0.1, 6, grey, "wall_stain", 0.6);
       for (const y of [6.6, 7.2]) { const x = lean * (y / 7.6); face([w(x - 0.75, y, 0.07), w(x + 0.75, y, 0.07), w(x + 0.75, y + 0.1, 0.07), w(x - 0.75, y + 0.1, 0.07)], [0.4, 0.36, 0.32]); face([w(x + 0.75, y, -0.07), w(x - 0.75, y, -0.07), w(x - 0.75, y + 0.1, -0.07), w(x + 0.75, y + 0.1, -0.07)], [0.4, 0.36, 0.32]); }
+      if (t.seed % 3 === 0) {
+        // The grey meter box and loops of spare cable found on so many poles.
+        const x = lean * 0.2, g = [0.62, 0.64, 0.64], b = (x0: number, x1: number, z0: number, z1: number, y0: number, y1: number) => { const q = [[x0, z1], [x1, z1], [x1, z0], [x0, z0]]; q.forEach(([ax, az], i) => { const [bx, bz] = q[(i + 1) % 4]; face([w(ax, y0, az), w(bx, y0, bz), w(bx, y1, bz), w(ax, y1, az)], g, 0.7, 1); }); face([w(x0, y1, z1), w(x1, y1, z1), w(x1, y1, z0), w(x0, y1, z0)], g); };
+        b(x - 0.24, x + 0.24, 0.13, 0.36, 1.35, 1.95); for (let i = 0; i < 3; i++) tube([x - 0.05 + i * 0.05, 4.1 - i * 0.22, 0.16], [x + 0.05 - i * 0.05, 4.75 + i * 0.12, 0.19], 0.05, 0.05, 5, [0.1, 0.1, 0.11]);
+      }
       if (t.seed % 5 < 3) {
         const q = city.roads.nearest(t.x, t.z), L = Math.hypot(q.x - t.x, q.z - t.z) || 1, dx = (q.x - t.x) / L, dz = (q.z - t.z) / L, lx = c * dx - s * dz, lz = s * dx + c * dz, x0 = lean * 0.78, iron = [0.42, 0.44, 0.45];
         const arm = (d: number, y: number) => [x0 + lx * d, y, lz * d]; tube(arm(0, 5.7), arm(0.8, 6.35), 0.035, 0.03, 5, iron); tube(arm(0.8, 6.35), arm(1.75, 6.45), 0.03, 0.028, 5, iron); tube(arm(1.6, 6.45), arm(2.25, 6.42), 0.1, 0.07, 6, [0.5, 0.52, 0.53]);

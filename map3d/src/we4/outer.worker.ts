@@ -2,9 +2,10 @@ import textures from "./textures.json";
 import { buildOuterTile } from "./outer.ts";
 
 self.onmessage = (e: MessageEvent) => {
-  const { key, buildings, roads, base } = e.data;
+  const { key, buildings, roads, base, around, trees } = e.data, post = (m: unknown, t: Transferable[] = []) => (self as unknown as Worker).postMessage(m, t);
   try {
-    const t = buildOuterTile(key, buildings, roads, textures, base);
-    (self as unknown as Worker).postMessage(t, t.chunks.flatMap((c) => [c.position.buffer, c.normal.buffer, c.uv.buffer, c.layer.buffer, c.color.buffer, c.index.buffer]) as Transferable[]);
-  } catch (err) { (self as unknown as Worker).postMessage({ key, chunks: [], solids: [], error: String(err) }); }
+    const t = buildOuterTile(key, buildings, roads, textures, base, around, trees);
+    // Handed over instead of copied, so the game does not pause.
+    post(t, [t.wires.buffer as ArrayBuffer, ...[...t.chunks, ...t.props, ...t.foliage].flatMap((c) => Object.values(c).filter((v) => ArrayBuffer.isView(v)).map((v) => (v as Float32Array).buffer as ArrayBuffer))]);
+  } catch (err) { post({ key, chunks: [], solids: [], props: [], foliage: [], wires: new Float32Array(), shadows: [], lamps: [], things: [], posts: [], error: String(err) }); }
 };

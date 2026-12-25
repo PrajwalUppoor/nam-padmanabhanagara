@@ -10,7 +10,7 @@ export type Place = {
 };
 const b = (n: number) => `building_${n}`;
 const MAROON = { bg: "#7a1420", fg: "#ffe9a8" }, RED = { bg: "#b3202a", fg: "#ffffff" }, BLUE = { bg: "#1f4f8f", fg: "#ffffff" };
-const TEMPLE = { bg: "#8c2b16", fg: "#ffe08a" }, GREEN = { bg: "#1f6b3a", fg: "#ffffff" }, WHITE = { bg: "#f1efe6", fg: "#7a1420" };
+const TEMPLE = { bg: "#8c2b16", fg: "#ffe08a" }, WHITE = { bg: "#f1efe6", fg: "#7a1420" };
 
 export const PLACES: Place[] = [
   { id: "slv", name: "SLV", kn: "ಎಸ್.ಎಲ್.ವಿ", buildingId: b(348267712), kind: "hotel", sign: { ...MAROON, kn: "#f4c93a" }, awning: [[0.62, 0.13, 0.14], [0.95, 0.92, 0.86]], railing: true },
@@ -24,11 +24,12 @@ export const PLACES: Place[] = [
   { id: "lakshmikantha_temple", name: "LAKSHMIKANTHA SWAMY TEMPLE", kn: "ಶ್ರೀ ಲಕ್ಷ್ಮೀಕಾಂತ ಸ್ವಾಮಿ ದೇವಸ್ಥಾನ", buildingId: b(731648897), kind: "temple", sign: TEMPLE },
   { id: "choultry", name: "LAKSHMIKANTHA KALYANA MANTAPA", kn: "ಲಕ್ಷ್ಮೀಕಾಂತ ಕಲ್ಯಾಣ ಮಂಟಪ", buildingId: b(347553842), kind: "hall", sign: WHITE },
   { id: "jvvp", name: "JNANA VIJNANA VIDYAPEETHA", kn: "ಜ್ಞಾನ ವಿಜ್ಞಾನ ವಿದ್ಯಾಪೀಠ", buildingId: b(348122118), kind: "school", sign: { bg: "#e3b81c", fg: "#3a1a0a" } },
-  { id: "prarthana", name: "PRARTHANA SCHOOL", kn: "ಪ್ರಾರ್ಥನಾ ಸ್ಕೂಲ್", buildingId: b(354284369), kind: "school", sign: BLUE },
+  { id: "prarthana", name: "PRARTHANA SCHOOL", kn: "ಪ್ರಾರ್ಥನಾ ಸ್ಕೂಲ್", buildingId: b(348124508), kind: "school", sign: { bg: "#e8d3bd", fg: "#2c5f8a", kn: "#7a2230" } },
   { id: "pavithra", name: "PAVITHRA FINANCE", kn: "ಪವಿತ್ರ ಫೈನಾನ್ಸ್", buildingId: b(348123998), kind: "office", sign: WHITE },
-  { id: "yogananda", name: "YOGANANDA HOSPITAL", kn: "ಯೋಗಾನಂದ ಆಸ್ಪತ್ರೆ", buildingId: b(347139560), kind: "clinic", sign: GREEN },
+  { id: "yogananda", name: "YOGANANDA HOSPITAL", kn: "ಯೋಗಾನಂದ ಆಸ್ಪತ್ರೆ", buildingId: b(347138887), kind: "clinic", sign: { bg: "#f4f1ea", fg: "#d2491c", kn: "#8c1a1a" } },
+  { id: "dg_hospital", name: "DG HOSPITAL", kn: "ಡಿ.ಜಿ ಆಸ್ಪತ್ರೆ", buildingId: b(347138900), kind: "clinic", sign: { bg: "#f4f1ea", fg: "#8a5a1c", kn: "#5b2f1a" } },
   { id: "agrasen", name: "AGRASEN HOSPITAL", kn: "ಅಗ್ರಸೇನ್ ಆಸ್ಪತ್ರೆ", buildingId: b(348124468), kind: "clinic", sign: BLUE },
-  { id: "hillside", name: "HILLSIDE HOSPITAL", kn: "ಹಿಲ್ ಸೈಡ್ ಆಸ್ಪತ್ರೆ", buildingId: b(348102139), kind: "clinic", sign: GREEN },
+  { id: "hillside", name: "HILLSIDE HOSPITAL", kn: "ಹಿಲ್ ಸೈಡ್ ಆಸ್ಪತ್ರೆ", buildingId: b(348102139), kind: "clinic", sign: { bg: "#e9e7e2", fg: "#b3202a", kn: "#2b2f7a" } },
   { id: "anjaneya", name: "ANJANEYA TEMPLE", kn: "ಶ್ರೀ ಆಂಜನೇಯ ದೇವಸ್ಥಾನ", buildingId: b(348267715), kind: "temple", sign: TEMPLE },
   { id: "holla", name: "HOLLA TUTORIALS", kn: "ಹೊಳ್ಳ ಟ್ಯುಟೋರಿಯಲ್ಸ್", buildingId: b(348267628), kind: "school", sign: { bg: "#f4f0e2", fg: "#1f4f8f" }, approximate: true },
 ];
@@ -43,7 +44,7 @@ export function counterOffer(id: string, hour: number): { prompt: string; price:
     case "choice": return { prompt: "[F] Cold Horlicks and a cupcake · ₹70", price: 70, heal: 25, reply: "One rupee change? Here, a mango toffee." };
     case "iyengar": return { prompt: "[F] Honey cake and khara bun · ₹50", price: 50, heal: 20, reply: "Still warm." };
     case "brahmins": return { prompt: hour >= 20 ? "[F] Badam milk · ₹40" : "[F] Filter coffee · ₹25", price: hour >= 20 ? 40 : 25, heal: 15, reply: "Drink it standing in the corner, like always." };
-    case "yogananda": case "agrasen": return { prompt: "[F] See the doctor · ₹300", price: 300, heal: 100, reply: "Rest today. No cricket till Sunday." };
+    case "yogananda": case "agrasen": case "dg_hospital": return { prompt: "[F] See the doctor · ₹300", price: 300, heal: 100, reply: "Rest today. No cricket till Sunday." };
     default: return null;
   }
 }

@@ -161,16 +161,16 @@ export const VEHICLE_SPECS: Record<string, { maxSpeed: number; accel: number; tu
 
 export const PADMANABHANAGAR_LANDMARKS = [
   { id: "tata_promount", name: "Tata The Promont", nameKn: "ಟಾಟಾ ಪ್ರೋಮಾಂಟ್", lat: 12.9206, lng: 77.5369 },
-  { id: "banagiri_park", name: "Banagiri Park", nameKn: "ಬನಗಿರಿ ಪಾರ್ಕ್", lat: 12.9188, lng: 77.5568 },
-  { id: "puttalingaiah_ground", name: "Puttalingaiah Ground", nameKn: "ಪುಟ್ಟಲಿಂಗಯ್ಯ ಮೈದಾನ", lat: 12.9165, lng: 77.5575 },
-  { id: "bus_stand", name: "Padmanabhanagar Bus Stand", nameKn: "ಪದ್ಮನಾಭನಗರ ಬಸ್ ನಿಲ್ದಾಣ", lat: 12.9150, lng: 77.5560 },
+  { id: "banagiri_park", name: "Banagiri Park", nameKn: "ಬನಗಿರಿ ಪಾರ್ಕ್", lat: 12.9229, lng: 77.5586 },
+  { id: "puttalingaiah_ground", name: "Puttalingaiah Ground", nameKn: "ಪುಟ್ಟಲಿಂಗಯ್ಯ ಮೈದಾನ", lat: 12.91868, lng: 77.5592 },
+  { id: "bus_stand", name: "Padmanabhanagar Bus Stand", nameKn: "ಪದ್ಮನಾಭನಗರ ಬಸ್ ನಿಲ್ದಾಣ", lat: 12.91874, lng: 77.55966 },
   { id: "isro", name: "ISRO Layout Junction", nameKn: "ಇಸ್ರೋ ಲೇಔಟ್", lat: 12.9180, lng: 77.5580 },
   { id: "uttarahalli", name: "Uttarahalli Main Road", nameKn: "ಉತ್ತರಹಳ್ಳಿ ಮುಖ್ಯ ರಸ್ತೆ", lat: 12.9120, lng: 77.5530 },
   { id: "big_bazaar", name: "Big Bazaar Area", nameKn: "ಬಿಗ್ ಬಜಾರ್", lat: 12.9200, lng: 77.5600 },
   { id: "banashankari", name: "Banashankari Temple Road", nameKn: "ಬನಶಂಕರಿ", lat: 12.9250, lng: 77.5610 },
-  { id: "devegowda", name: "Devegowda Petrol Bunk", nameKn: "ದೇವೇಗೌಡ ಪೆಟ್ರೋಲ್", lat: 12.9175, lng: 77.5555 },
-  { id: "yogananda_hospital", name: "Yogananda Hospital", nameKn: "ಯೋಗಾನಂದ ಆಸ್ಪತ್ರೆ", lat: 12.9192, lng: 77.5582 },
-  { id: "devegowda_hospital", name: "Devegowda Hospital", nameKn: "ದೇವೇಗೌಡ ಆಸ್ಪತ್ರೆ", lat: 12.9168, lng: 77.5542 },
+  { id: "devegowda", name: "Devegowda Petrol Bunk", nameKn: "ದೇವೇಗೌಡ ಪೆಟ್ರೋಲ್", lat: 12.92218, lng: 77.55995 },
+  { id: "yogananda_hospital", name: "Yogananda Hospital", nameKn: "ಯೋಗಾನಂದ ಆಸ್ಪತ್ರೆ", lat: 12.91797, lng: 77.55953 },
+  { id: "devegowda_hospital", name: "Devegowda Hospital", nameKn: "ದೇವೇಗೌಡ ಆಸ್ಪತ್ರೆ", lat: 12.9207, lng: 77.55983 },
 ];
 
 /**

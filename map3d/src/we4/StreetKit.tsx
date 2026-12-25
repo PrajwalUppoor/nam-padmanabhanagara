@@ -59,7 +59,7 @@ function shadowTexture() {
 
 const block = (c: Parameters<typeof toGeometry>[0] & { key: string }) => { const [x, z] = c.key.split("_").map(Number); return { key: c.key, x: (x + 0.5) * CHUNK_M, z: (z + 0.5) * CHUNK_M, g: toGeometry(c) }; };
 
-export default function StreetKit({ city, buildings, roads, playerRef }: { city: DressedCity; buildings: any[]; roads: any[]; playerRef: RefObject<THREE.Group | null> }) {
+export default function StreetKit({ city, buildings, roads, trees, playerRef }: { city: DressedCity; buildings: any[]; roads: any[]; trees: any[]; playerRef: RefObject<THREE.Group | null> }) {
   const kit = useMemo(() => {
     const uniforms = streetUniforms(), photo = streetMaterial(uniforms), leaves = new THREE.MeshStandardMaterial({ roughness: 0.8, vertexColors: true, color: "#47603a", side: THREE.DoubleSide, alphaTest: 0.5 });
     // Leaves right in front of the camera thin out, so trees never hide the player.
@@ -108,7 +108,7 @@ export default function StreetKit({ city, buildings, roads, playerRef }: { city:
       {kit.solid.map((c) => <mesh castShadow receiveShadow ref={track(c, HOUSES_M)} key={c.key} geometry={c.g} material={kit.photo} />)}
       {kit.props.map((c) => <mesh castShadow receiveShadow ref={track(c, THINGS_M)} key={c.key} geometry={c.g} material={kit.photo} />)}
       {kit.foliage.map((c) => <mesh castShadow receiveShadow ref={track(c, THINGS_M + 40)} key={c.key} geometry={c.g} material={kit.leaves} />)}
-      <OuterStreets buildings={buildings} roads={roads} city={city} photo={kit.photo} playerRef={playerRef} />
+      <OuterStreets buildings={buildings} roads={roads} trees={trees} city={city} kit={kit} playerRef={playerRef} />
       <PlaceSigns signs={city.signs} />
       <lineSegments geometry={kit.wires} material={kit.wire} />
     </group>

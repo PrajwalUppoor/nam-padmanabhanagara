@@ -12,7 +12,7 @@ import StreetLifeLayer from "@/we4/StreetLifeLayer";
 import PostFX from "@/we4/PostFX";
 import { dressAsphalt } from "@/we4/asphalt";
 import StreetKit from "@/we4/StreetKit";
-import { getCity, isAuthoredHere } from "@/we4/city";
+import { getCity, isAuthoredHere, EARTH_Y } from "@/we4/city";
 import { isInWe4Area, onOpenPlot } from "@/we4/area";
 import { hasAuthoredBuilding, pipelineAsset } from "@/game/authoredBuildings";
 import React, { useEffect, useState, useMemo, useRef } from "react";
@@ -1185,7 +1185,7 @@ function Terrain({ elevation }: { elevation: any[] }) {
     <mesh 
       geometry={geometry} 
       rotation={[-Math.PI / 2, 0, 0]} 
-      position={[0, ROAD_Y - 0.2, 0]}
+      position={[0, EARTH_Y, 0]}
       receiveShadow={false}
       userData={{ exportToGLB: true }}
     >
@@ -1507,7 +1507,7 @@ function LandUseMesh({ zone }: { zone: any }) {
     t === "scrub" ? "#6b8f5a" :
     "#5a9e5a";
   const green = !(t === "water" || t.includes("water"));
-  const y = t === "water" || t.includes("water") ? ROAD_Y - 0.06 : ROAD_Y - 0.006;
+  const y = t === "water" || t.includes("water") ? ROAD_Y - 0.03 : ROAD_Y - 0.006;
 
   return (
     <mesh geometry={mesh} position={[0, y, 0]} receiveShadow={false}>
@@ -2046,9 +2046,9 @@ function SpaceScene({
       <Terrain elevation={mapData.elevation} />
       <TileManager playerRef={playerRef} onActiveTilesChange={setActiveTiles} />
       <CityRoads roads={activeRoads} />
-      <StreetKit city={city} buildings={mode === "creator" ? NO_ROADS : mapData.buildings || NO_ROADS} roads={mapData.roads || NO_ROADS} playerRef={playerRef} />
+      <StreetKit city={city} buildings={mode === "creator" ? NO_ROADS : mapData.buildings || NO_ROADS} roads={mapData.roads || NO_ROADS} trees={mapData.vegetation || NO_ROADS} playerRef={playerRef} />
       <StreetCorners city={city} />
-      <StreetLamps city={city} />
+      <StreetLamps lamps={city.lamps} />
       <React.Suspense fallback={null}><ParkedVehicles city={city} /></React.Suspense>
       <HomeLife city={city} playerRef={playerRef} />
       <SeasonLayer city={city} roads={mapData.roads || NO_ROADS} playerRef={playerRef} />
