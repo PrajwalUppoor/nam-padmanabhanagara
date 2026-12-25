@@ -333,6 +333,9 @@ function App() {
     const existing = loadFromLocalStorage();
     if (existing) applySave(existing);
     useGameMode.getState().setMode(mode);
+    // Free roam opens outside SLV, in the middle of the neighbourhood, unless a save already put you somewhere.
+    const at = useCarStore.getState().playerCoords;
+    if (mode === "roam" && Math.hypot(at.lat - 12.92148, at.lng - 77.56005) < 0.0002) useCarStore.getState().teleportTo({ lat: 12.9181, lng: 77.55738 });
     setShellPhase("clickstart");
   };
 
@@ -744,7 +747,8 @@ function App() {
                 <div style={{ color: "#94a3b8", fontWeight: 700, marginBottom: 2, letterSpacing: 0.5 }}>CONTROLS</div>
                 <div><span style={{ color: "#38bdf8", fontWeight: "bold" }}>[WASD / ARROWS]</span> MOVE</div>
                 <div><span style={{ color: "#38bdf8", fontWeight: "bold" }}>[MOUSE]</span> LOOK</div>
-                <div><span style={{ color: "#38bdf8", fontWeight: "bold" }}>[SHIFT]</span> SPRINT</div>
+                <div><span style={{ color: "#38bdf8", fontWeight: "bold" }}>[SHIFT]</span> RUN</div>
+                <div><span style={{ color: "#38bdf8", fontWeight: "bold" }}>[C]</span> STROLL</div>
                 <div><span style={{ color: "#38bdf8", fontWeight: "bold" }}>[SPACE]</span> JUMP</div>
                 <div><span style={{ color: "#38bdf8", fontWeight: "bold" }}>[CLICK]</span> LOCK / PUNCH</div>
                 <div><span style={{ color: "#f59e0b", fontWeight: "bold" }}>[F]</span> ENTER / EXIT VEHICLE</div>

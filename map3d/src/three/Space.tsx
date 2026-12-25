@@ -1,5 +1,6 @@
 import { palmCrownGeometry } from "./palmGeometry";
 import { AuthoredBuilding, PipelineReplacement } from "./AuthoredBuilding";
+import StreetLifeLayer from "@/we4/StreetLifeLayer";
 import PostFX from "@/we4/PostFX";
 import { dressAsphalt } from "@/we4/asphalt";
 import StreetKit from "@/we4/StreetKit";
@@ -53,6 +54,7 @@ const CURB_Y = GROUND_Y - 0.01;
 const SIDEWALK_Y = GROUND_Y - 0.018;
 /** World meters per asphalt/sidewalk texture tile */
 const ROAD_TILE_M = 8;
+const NO_ROADS: any[] = [];
 
 function roadSurfaceY(roadType: string): number {
   if (["motorway", "trunk", "primary"].includes(roadType)) return ROAD_Y + 0.014;
@@ -2392,6 +2394,7 @@ function SpaceScene({
       <TileManager playerRef={playerRef} onActiveTilesChange={setActiveTiles} />
       <CityRoads roads={activeRoads} />
       <StreetKit city={city} />
+      <StreetLifeLayer city={city} roads={mapData.roads || NO_ROADS} playerRef={playerRef} />
       <PostFX />
       
       {activeTiles.map(key => {

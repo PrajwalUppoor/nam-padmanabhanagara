@@ -19,6 +19,7 @@ import {
   separateCircleFromAabb,
   separateCircles,
 } from "@/game/buildingCollision";
+import { heroBusy } from "@/we4/doings";
 import { WALK } from "@/we4/gait";
 import { TexturedHuman, CITIZEN_MODELS } from "./TexturedHuman";
 import { createLocomotionState, evaluateLocomotion, LocomotionPose } from "@/game/animationEngine";
@@ -351,6 +352,7 @@ const Car = React.forwardRef<THREE.Group, { buildings?: any[]; vegetation?: any[
           : animState.punchTimer > 0
           ? "punch"
           : "idle";
+        if (heroBusy.mode && performance.now() < heroBusy.until && !hasMove) animState.mode = heroBusy.mode;
 
         locomotionPoseRef.current = evaluateLocomotion(animState, dt);
 

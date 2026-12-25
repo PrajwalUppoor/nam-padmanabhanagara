@@ -65,6 +65,18 @@ export const SPAWN_VEHICLES: VehicleDef[] = [
 
 export const LANDMARK_VEHICLES: VehicleDef[] = [
   {
+    id: "slv_auto",
+    type: "auto",
+    model: "/auto.glb",
+    lat: 12.91785,
+    lng: 77.5573,
+    rotation: 0.1,
+    targetLength: 2.6,
+    yOffset: 0,
+    label: "Auto Rickshaw",
+    roadsideOffset: 0,
+  },
+  {
     id: "auto_stand",
     type: "auto",
     model: "/auto.glb",

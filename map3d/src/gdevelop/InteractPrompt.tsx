@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useCaption } from "@/we4/doings";
 import { useGDevelopStore } from "./gdevelopStore";
 
 /** Shows craft / GDevelop F-prompt when near an interaction zone. */
@@ -18,9 +19,10 @@ export function InteractPrompt() {
     return () => window.clearInterval(id);
   }, [gdOpen]);
 
-  if (!prompt) return null;
-
-  return (
+  const said = useCaption((s) => s.text);
+  return (<>
+    {said && <div style={{ position: "fixed", bottom: "9%", left: "50%", transform: "translateX(-50%)", zIndex: 50, maxWidth: "min(720px, 86vw)", textAlign: "center", color: "#f7ead0", font: "500 19px Georgia, serif", textShadow: "0 2px 6px #000, 0 0 2px #000", pointerEvents: "none" }}>{said}</div>}
+    {prompt && (
     <div
       style={{
         position: "fixed",
@@ -41,5 +43,6 @@ export function InteractPrompt() {
     >
       {prompt}
     </div>
-  );
+    )}
+  </>);
 }

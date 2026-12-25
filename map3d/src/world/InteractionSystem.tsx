@@ -6,6 +6,7 @@ import { getFrameInput } from "@/game/input";
 import { useWorldCraftStore } from "./worldStore";
 import { latLngToWorld } from "./geoWorld";
 import { GROUND_Y } from "@/game/vehicles";
+import { doingAt } from "@/we4/doings";
 import type { InteractionSpec } from "./types";
 import { useGDevelopStore } from "@/gdevelop/gdevelopStore";
 
@@ -58,6 +59,10 @@ export function InteractionSystem({ playerRef }: { playerRef: React.RefObject<TH
     (window as any).__GTA_NEAR_INTERACT__ = nearest
       ? { id: nearest.id, prompt: nearest.prompt, action: nearest.action, payload: nearest.payload }
       : null;
+    if (!nearest) {
+      const doing = doingAt(p); if (doing) (window as any).__GTA_NEAR_INTERACT__ = { id: doing.id, prompt: doing.prompt, action: "custom" };
+      if (doing && input.interact && !consumed.current) { consumed.current = true; doing.run(); }
+    }
 
     if (input.interact && !consumed.current && nearest) {
       consumed.current = true;

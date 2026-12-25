@@ -30,7 +30,12 @@ export type LocomotionMode =
   | "stretch"
   | "vendor"
   | "eat"
-  | "drink";
+  | "drink"
+  | "film"
+  | "push"
+  | "carry"
+  | "shove"
+  | "sorry";
 
 export interface LocomotionState {
   phase: number;
@@ -226,6 +231,25 @@ export function evaluateLocomotion(state: LocomotionState, dt: number): Locomoti
       pose.rightArm.elbowPitch = 0.6;
       pose.leftArm.shoulderPitch = 0.2;
       break;
+
+    case "film":
+      // Phone held up in both hands, swaying to keep everyone in the frame.
+      Object.assign(pose.rightArm, { shoulderPitch: -1.25 + Math.sin(t * 0.9) * 0.03, shoulderRoll: 0.12, elbowPitch: 0.75 }); Object.assign(pose.leftArm, { shoulderPitch: -1.2, shoulderRoll: -0.2, elbowPitch: 0.85 });
+      pose.torso.yaw += Math.sin(t * 0.6) * 0.1; pose.head.pitch = 0.05; break;
+    case "push":
+      for (const [arm, k] of [[pose.leftArm, 1], [pose.rightArm, -1]] as const) Object.assign(arm, { shoulderPitch: -0.62, shoulderRoll: 0.06 * k, elbowPitch: 0.55 });
+      pose.torso.pitch += 0.12; pose.head.pitch -= 0.08; break;
+    case "carry":
+      for (const [arm, k] of [[pose.leftArm, 1], [pose.rightArm, -1]] as const) Object.assign(arm, { shoulderPitch: -0.45, shoulderRoll: -0.12 * k, elbowPitch: 1.15 });
+      pose.torso.pitch -= 0.06; break;
+    case "shove": {
+      // Pointing, chest out, with a sudden push now and then.
+      const push = Math.max(0, Math.sin(t * 1.7)) ** 6;
+      Object.assign(pose.rightArm, { shoulderPitch: -0.9 - push * 0.5 + Math.sin(t * 7) * 0.12, elbowPitch: 0.9 - push * 0.75 }); Object.assign(pose.leftArm, { shoulderPitch: -0.35 - push, elbowPitch: 0.9 - push * 0.7, shoulderRoll: 0.3 });
+      pose.torso.pitch += 0.08 + push * 0.18; pose.leftLeg.hipPitch -= 0.22; pose.leftLeg.kneePitch += 0.22; pose.rightLeg.hipPitch += 0.2; pose.head.yaw = Math.sin(t * 2.3) * 0.12; break;
+    }
+    case "sorry":
+      pose.head.pitch = 0.4; pose.torso.pitch += 0.12; break;
 
     case "eat":
     case "drink":
