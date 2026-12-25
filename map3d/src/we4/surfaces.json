@@ -1,0 +1,76 @@
+{
+ "size": 1024,
+ "columns": 4,
+ "layers": [
+  {
+   "name": "painted_plaster_wall",
+   "metres": 2.0,
+   "mean": [
+    0.657,
+    0.626,
+    0.615
+   ],
+   "rough": 0.919
+  },
+  {
+   "name": "concrete_pavement",
+   "metres": 1.8,
+   "mean": [
+    0.459,
+    0.419,
+    0.369
+   ],
+   "rough": 0.862
+  },
+  {
+   "name": "monastery_stone_floor",
+   "metres": 1.8,
+   "mean": [
+    0.383,
+    0.321,
+    0.268
+   ],
+   "rough": 0.834
+  },
+  {
+   "name": "dirt_floor",
+   "metres": 2.07,
+   "mean": [
+    0.684,
+    0.523,
+    0.374
+   ],
+   "rough": 0.92
+  },
+  {
+   "name": "bark_brown_02",
+   "metres": 1.0,
+   "mean": [
+    0.308,
+    0.279,
+    0.208
+   ],
+   "rough": 0.902
+  },
+  {
+   "name": "leafy_grass",
+   "metres": 2.0,
+   "mean": [
+    0.523,
+    0.455,
+    0.309
+   ],
+   "rough": 0.685
+  },
+  {
+   "name": "asphalt_02",
+   "metres": 3.0,
+   "mean": [
+    0.31,
+    0.308,
+    0.29
+   ],
+   "rough": 0.77
+  }
+ ]
+}

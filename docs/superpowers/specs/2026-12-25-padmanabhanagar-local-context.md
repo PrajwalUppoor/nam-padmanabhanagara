@@ -77,3 +77,10 @@ Rajyotsava; "nam area".
     the collection auto. Repeat offenders get woken by the auto's song at 6 AM.
     Lessons are embarrassing, not violent. The cleaned spot gets a rangoli and
     stays clean.
+
+## Street life to see on every walk (user, 25 Dec)
+- Scrap collector walking the lanes calling "hale paper, kali seesa" (old paper, empty bottles).
+- Vegetable vendor pushing a cart: "tomato, carrot, tarkari!"
+- When people fight, bystanders gather and film on their phones instead of separating them. The hero can step in.
+- People throwing garbage at empty sites (see mission 13).
+- Small observed habits matter more than big events; keep adding them.

@@ -69,7 +69,7 @@ export function ParkGrassGround({ radius = 22, size, flowerCount = 36 }: ParkGra
         <meshStandardMaterial
           map={grass.map}
           normalMap={grass.normalMap || undefined}
-          color={grass.source === "procedural" ? "#8f8a5a" : "#93865e"}
+          color={grass.source === "procedural" ? "#8f8a5a" : "#8f9a62"}
           roughness={0.92}
           metalness={0}
         />

@@ -1,5 +1,7 @@
 import { palmCrownGeometry } from "./palmGeometry";
 import { AuthoredBuilding, PipelineReplacement } from "./AuthoredBuilding";
+import PostFX from "@/we4/PostFX";
+import { dressAsphalt } from "@/we4/asphalt";
 import StreetKit from "@/we4/StreetKit";
 import { getCity, isAuthoredHere } from "@/we4/city";
 import { isInWe4Area, onOpenPlot } from "@/we4/area";
@@ -40,7 +42,7 @@ import { WorldCraftLayer, WorldCraftBootstrap, InteractionSystem } from "@/world
 import { IconicLandmarksLayer } from "@/world/IconicLandmarksLayer";
 import { StreetStallsLayer } from "@/world/StreetStallsLayer";
 import { GaussianSplatLayer } from "@/world/GaussianSplatLayer";
-import { VisualQualityController } from "@/three/VisualQuality";
+import { VisualQualityController, useVisualQualityStore } from "@/three/VisualQuality";
 
 import { project, unproject, GEO_BOUNDS } from "@/game/geo";
 
@@ -914,7 +916,7 @@ function makeRoadMaterials() {
   const dashW = getDashMarkingTexture(false);
   const dashY = getDashMarkingTexture(true);
   return {
-    roadMaterial: new THREE.MeshStandardMaterial({
+    roadMaterial: dressAsphalt(ROAD_TILE_M, {
       color: "#e8e8e8",
       map: asphalt,
       roughness: 0.94,
@@ -2222,7 +2224,7 @@ function SpaceScene({
   onSpawnAtCoords
 }: any) {
   const playerRef = useRef<THREE.Group>(null);
-  const fpsLimit = useSettingsStore((s) => s.fpsLimit);
+  const fpsLimit = useSettingsStore((s) => s.fpsLimit), softShadows = useVisualQualityStore((s) => s.shadows);
   const [activeTiles, setActiveTiles] = useState<string[]>([]);
   const TILE_SIZE = 150;
 
@@ -2369,7 +2371,7 @@ function SpaceScene({
       dpr={[1, 1.5]}
       frameloop={fpsLimit > 0 ? "demand" : "always"}
       gl={{ antialias: true, powerPreference: "high-performance", stencil: false }}
-      shadows={false}
+      shadows={softShadows ? "soft" : false}
       performance={{ min: 0.5 }}
     >
       <FpsLimiter />
@@ -2390,6 +2392,7 @@ function SpaceScene({
       <TileManager playerRef={playerRef} onActiveTilesChange={setActiveTiles} />
       <CityRoads roads={activeRoads} />
       <StreetKit city={city} />
+      <PostFX />
       
       {activeTiles.map(key => {
         const tile = tileMap[key];

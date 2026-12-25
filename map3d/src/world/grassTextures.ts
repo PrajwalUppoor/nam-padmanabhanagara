@@ -14,8 +14,9 @@ export const GRASS_PUBLIC_DIR = "/textures/nature/grass";
 
 /** Expected filenames after exporting from the Unity pack (rename to match). */
 export const GRASS_PACK_FILES = {
-  diffuse: `${GRASS_PUBLIC_DIR}/grass_diffuse.png`,
-  normal: `${GRASS_PUBLIC_DIR}/grass_normal.png`,
+  // Poly Haven "leafy_grass" (CC0), packed by scripts/we4/build_surfaces.py
+  diffuse: "/we4/grass.webp",
+  normal: "/we4/grass_normal.webp",
   rough: `${GRASS_PUBLIC_DIR}/grass_roughness.png`,
   flowerAtlas: `${GRASS_PUBLIC_DIR}/flowers_atlas.png`,
   manifest: `${GRASS_PUBLIC_DIR}/manifest.json`,

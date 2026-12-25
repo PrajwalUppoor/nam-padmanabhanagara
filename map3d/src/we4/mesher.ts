@@ -3,7 +3,7 @@ import type { P } from "./walls.ts";
 export type TextureInfo = { layers: { name: string; layer: number; m: number[]; color: string }[] };
 export type Chunk = { key: string; position: number[]; normal: number[]; uv: number[]; layer: number[]; color: number[]; index: number[] };
 /** Side of one drawing block, and how far blocks of houses / street things are drawn. */
-export const CHUNK_M = 130, HOUSES_M = 330, THINGS_M = 190;
+export const CHUNK_M = 130, HOUSES_M = 270, THINGS_M = 190;
 
 export class Mesher {
   chunks = new Map<string, Chunk>(); private c!: Chunk;

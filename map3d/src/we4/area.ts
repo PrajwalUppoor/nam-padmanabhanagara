@@ -22,6 +22,8 @@ export const OPEN_PLOTS = [
   { lat: 12.91495, lng: 77.5570, radiusM: 18 }, // RK Layout Park
   { lat: 12.9154, lng: 77.5615, radiusM: 32 }, // Kadirenahalli Park open zone
 ];
+/** Parks that get their own scattered trees. */
+export const PARKS = [{ lat: 12.91808, lng: 77.5577, radiusM: 38, trees: 30 }, { lat: 12.91495, lng: 77.557, radiusM: 17, trees: 12 }];
 export function onOpenPlot(raw: unknown): boolean {
   const g = parseGeometry(raw); if (!g.length) return false;
   const lat = g.reduce((s, p) => s + p.lat, 0) / g.length, lng = g.reduce((s, p) => s + p.lng, 0) / g.length;

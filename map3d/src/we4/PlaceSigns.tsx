@@ -1,5 +1,8 @@
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
+import { useFrame } from "@react-three/fiber";
+import { getGameHour } from "@/three/DayNightCycle";
+import { moodAt } from "./mood";
 import type { Sign } from "./rooms";
 
 const COLS = 4, CW = 512, CH = 128;
@@ -30,5 +33,6 @@ export default function PlaceSigns({ signs }: { signs: Sign[] }) {
     return { geometry, texture, material: new THREE.MeshStandardMaterial({ map: texture, roughness: 0.55, emissive: "#ffffff", emissiveMap: texture, emissiveIntensity: 0.12 }) };
   }, [signs]);
   useEffect(() => () => { geometry.dispose(); material.dispose(); texture.dispose(); }, [geometry, material, texture]);
+  useFrame(() => { material.emissiveIntensity = moodAt(getGameHour()).sun < 1.2 ? 1.1 : 0.08; });
   return <mesh geometry={geometry} material={material} />;
 }

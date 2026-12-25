@@ -1,6 +1,6 @@
 import { ShapeUtils, Vector2 } from "three";
 import { project } from "../game/geo.ts";
-import { AREA, inKitBounds, isInWe4Area, onOpenPlot, parseGeometry, WE4_ROAD_IDS, type LatLng } from "./area.ts";
+import { AREA, inKitBounds, isInWe4Area, onOpenPlot, PARKS, parseGeometry, WE4_ROAD_IDS, type LatLng } from "./area.ts";
 import { FLOOR_M, layoutFacade } from "./facade.ts";
 import { pick, seeded } from "./random.ts";
 import { Face, FIT, Mesher, WHITE, type Chunk, type TextureInfo } from "./mesher.ts";
@@ -282,6 +282,15 @@ export function dressRoads(roads: any[], city: City): Thing[] {
           if (done) break;
         }
       }
+    }
+  }
+  for (const park of PARKS) {
+    const c = toWorld(park), r = seeded(`park:${park.lat}`), planted: P[] = [];
+    for (let k = 0; k < 400 && planted.length < park.trees; k++) {
+      // Denser towards the edge, leaving the middle open for walking and dandiya.
+      const a = r() * Math.PI * 2, d = park.radiusM * Math.sqrt(0.25 + 0.75 * r()), p = { x: c.x + Math.cos(a) * d, z: c.z + Math.sin(a) * d };
+      if (planted.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 5) || !put("tree", p.x, p.z, r() * 6.28, 0.95 + r() * 0.45, Math.floor(r() * 1e6))) continue;
+      planted.push(p);
     }
   }
   return out;

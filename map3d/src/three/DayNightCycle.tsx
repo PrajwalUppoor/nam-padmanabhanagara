@@ -2,10 +2,13 @@ import React, { useRef, useEffect } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { moodAt, sunAt } from "@/we4/mood";
+import { useVisualQualityStore } from "@/three/VisualQuality";
 import SkyDome from "@/we4/SkyDome";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { useAdminStore } from "@/state/adminStore";
 
+const SHADOW_M = 48, SHADOW_PX = 2048, UP = new THREE.Vector3(0, 1, 0);
+const sunDir = new THREE.Vector3(), side = new THREE.Vector3(), over = new THREE.Vector3(), look = new THREE.Vector3(), focus = new THREE.Vector3();
 let gameHour=16.4;
 export function getGameHour(){return gameHour;}
 
@@ -21,7 +24,7 @@ export function DayNightCycle() {
   const dayNightSpeed = useAdminStore((state) => state.physics.dayNightSpeed);
   const rainEnabled = useAdminStore((state) => state.rainEnabled);
   const streetLightsOn = useAdminStore((state) => state.streetLightsOn);
-  const clockRef = useRef(16.4);
+  const clockRef = useRef(16.4), shadowHour = useRef(-1), frame = useRef(0), shadows = useVisualQualityStore((s) => s.shadows);
   const rainRef = useRef<THREE.Points>(null);
   const { scene, gl } = useThree();
   useEffect(() => {
@@ -98,7 +101,14 @@ export function DayNightCycle() {
     const mood = moodAt(time), rgb = (c: THREE.Color, v: number[]) => c.setRGB(v[0], v[1], v[2], THREE.SRGBColorSpace);
     const [sunX, sunY, sunZ] = sunAt(time);
     if (dirLightRef.current) {
-      dirLightRef.current.position.set(sunX, Math.max(sunY, 40), sunZ);
+      // The shadow area follows the view, moved in whole shadow pixels so edges do not crawl.
+      const light = dirLightRef.current, cam = _s.camera;
+      if (Math.abs(time - shadowHour.current) > 0.04) { shadowHour.current = time; sunDir.set(sunX, Math.max(sunY, 40), sunZ).normalize(); side.crossVectors(sunDir, UP).normalize(); over.crossVectors(side, sunDir); }
+      cam.getWorldDirection(look); focus.copy(cam.position).addScaledVector(look.setY(0).normalize(), SHADOW_M * 0.55); focus.y = 0;
+      const px = (SHADOW_M * 2) / SHADOW_PX, a = focus.dot(side), b = focus.dot(over);
+      focus.addScaledVector(side, Math.round(a / px) * px - a).addScaledVector(over, Math.round(b / px) * px - b);
+      light.position.copy(focus).addScaledVector(sunDir, 160); light.target.position.copy(focus); light.target.updateMatrixWorld();
+      _s.gl.shadowMap.autoUpdate = false; frame.current++; if (frame.current % 2 === 0) _s.gl.shadowMap.needsUpdate = true;
       dirLightRef.current.intensity = mood.sun;
       rgb(dirLightRef.current.color, mood.sunColor);
     }
@@ -128,7 +138,9 @@ export function DayNightCycle() {
   return (
     <>
       <ambientLight ref={ambRef} intensity={0.45} color="#fff5e6" />
-      <directionalLight ref={dirLightRef} castShadow={false} intensity={1.1} color="#fff2d6" />
+      <directionalLight ref={dirLightRef} castShadow={shadows} intensity={1.1} color="#fff2d6" shadow-mapSize={[SHADOW_PX, SHADOW_PX]} shadow-bias={-0.0004} shadow-normalBias={0.05} shadow-radius={2.2}>
+        <orthographicCamera attach="shadow-camera" args={[-SHADOW_M, SHADOW_M, SHADOW_M, -SHADOW_M, 20, 330]} />
+      </directionalLight>
       <hemisphereLight ref={hemiLightRef} args={["#87b8d4", "#c4a574", 0.4]} />
       <SkyDome />
     </>

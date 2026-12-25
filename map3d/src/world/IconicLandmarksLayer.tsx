@@ -88,7 +88,7 @@ function ParkKit({ lm }: { lm: PNagarLandmark }) {
         <ringGeometry args={[8, 10, 24]} />
         <meshStandardMaterial color="#a8a29e" roughness={0.9} />
       </mesh>
-      {trees.map(([x, z], i) => (
+      {!isInWe4Area(lm.lat, lm.lng) && trees.map(([x, z], i) => (
         <Tree key={i} x={x} z={z} h={5 + (i % 4)} />
       ))}
       <Label lm={lm} y={6} />
