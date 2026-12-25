@@ -9,7 +9,9 @@ import { carve, findRoom, furnish, isOpenHome, type Room, type Sign } from "./ro
 import { insidePolygon, nearestOnSegment, WallIndex, type P, type Wall } from "./walls.ts";
 
 export type Front = { a: P; r: P; n: P; w: number; gap: number; compound: number; id: string };
-export type City = { houses: number; compounds: number; chunks: Chunk[]; walls: WallIndex; roads: RoadIndex; fronts: Front[]; ids: Set<string>; tex: TextureInfo; rooms: Room[]; signs: Sign[]; openGates: number };
+export type City = { houses: number; compounds: number; chunks: Chunk[]; walls: WallIndex; roads: RoadIndex; fronts: Front[]; ids: Set<string>; tex: TextureInfo; rooms: Room[]; signs: Sign[]; openGates: number; kerbs: Kerb[] };
+/** One metre of painted kerb or road divider. */
+export type Kerb = { x: number; z: number; yaw: number; w: number; h: number; tint: number[]; end: boolean };
 export type { TextureInfo, Chunk };
 export type ThingKind = "tree" | "pole" | "scooter" | "car" | "pots";
 /** clearance = metres from the nearest road's centre line to the object's near side. */
@@ -176,7 +178,12 @@ export function buildStreets(buildings: any[], roads: any[], tex: TextureInfo, o
           continue;
         }
         face.photo(p.x, p.y, p.w, p.h, 0.05, p.tex, under ? 0.68 : 1);
-        if (p.kind === "window" && !under) face.box(p.x - 0.15, p.y + p.h + 0.08, p.w + 0.3, 0.09, 0, 0.45, wallTex, [0.8, 0.78, 0.76]);
+        if (p.kind === "window" && !under && seeded(`${id}:shade`)() < 0.4) {
+          // Clay-tile shade with a white edge, as over so many windows here.
+          const x0 = p.x - 0.18, x1 = p.x + p.w + 0.18, y1 = p.y + p.h + 0.42, y0 = p.y + p.h + 0.1, q = [face.p(x0, y0, 0.62), face.p(x1, y0, 0.62), face.p(x1, y1, 0.02), face.p(x0, y1, 0.02)];
+          m.quad(q, [0, 0.9, 0.5, 0.1], "wall_white", 0.75, 1.05, [0.78, 0.33, 0.22]); m.quad([q[1], q[0], q[3], q[2]], [0, 0.9, 0.5, 0.1], "wall_white", 0.4, 0.5, [0.5, 0.42, 0.36]);
+          m.quad([face.p(x0, y0 - 0.09, 0.625), face.p(x1, y0 - 0.09, 0.625), face.p(x1, y0, 0.625), face.p(x0, y0, 0.625)], [0, 0.9, 0.5, 0.1], "wall_white", 1, 1, [1.15, 1.13, 1.08]);
+        } else if (p.kind === "window" && !under) face.box(p.x - 0.15, p.y + p.h + 0.08, p.w + 0.3, 0.09, 0, 0.45, wallTex, [0.8, 0.78, 0.76]);
       }
       // Floor line and roof edge.
       for (let f = 1; f <= levels; f++) face.box(0, f * FLOOR_M - 0.12, e.w, 0.14, 0, 0.09, wallTex, [0.72, 0.68, 0.66]);
@@ -237,11 +244,36 @@ export function buildStreets(buildings: any[], roads: any[], tex: TextureInfo, o
   }
   // Only now, so that while fronts were being chosen every house still counted as solid.
   for (const c of carved) c.solid.pts = c.pts;
-  return { houses: homes.length, compounds, chunks: [...m.chunks.values()], walls, roads: index, fronts, ids, tex, rooms, signs, openGates };
+  return { houses: homes.length, compounds, chunks: [...m.chunks.values()], walls, roads: index, fronts, ids, tex, rooms, signs, openGates, kerbs: [] };
 }
 
 const RADIUS: Record<ThingKind, number> = { tree: 0.25, pole: 0.16, scooter: 0.38, car: 0.85, pots: 0.22 };
 const HALF_LENGTH: Record<ThingKind, number> = { tree: 0, pole: 0, scooter: 0.7, car: 1.9, pots: 0.4 };
+
+const YELLOW = [1.25, 0.95, 0.16], BLACK = [0.13, 0.13, 0.14], WHITE_PAINT = [1.2, 1.2, 1.16], MEDIAN = "road_731726457";
+/** Yellow and black kerb stones on some lanes, and the black and white divider down Uttarahalli Main Road. */
+function paintKerbs(roads: any[], city: City, ways: { a: P; b: P; half: number }[]): Kerb[] {
+  const out: Kerb[] = [], lines = roads.filter((r) => !FOOT_ROADS.includes(r.road_type)).map((r) => ({ id: String(r.id), r, pts: parseGeometry(r.geometry).map(toWorld) }));
+  for (const { id, r, pts } of lines) {
+    const median = id === MEDIAN; if (!median && !(r.road_type === "residential" && seeded(`${id}:kerb`)() < 0.4)) continue;
+    // Junctions stay open: no stones where another road runs through.
+    const box = { x0: Math.min(...pts.map((p) => p.x)) - 9, x1: Math.max(...pts.map((p) => p.x)) + 9, z0: Math.min(...pts.map((p) => p.z)) - 9, z1: Math.max(...pts.map((p) => p.z)) + 9 }, near: [P, P][] = [];
+    for (const o of lines) if (o.id !== id) for (let i = 1; i < o.pts.length; i++) { const a = o.pts[i - 1], b = o.pts[i]; if (Math.max(a.x, b.x) > box.x0 && Math.min(a.x, b.x) < box.x1 && Math.max(a.z, b.z) > box.z0 && Math.min(a.z, b.z) < box.z1) near.push([a, b]); }
+    const half = (Number(r.width) || 5) / 2 + 0.1, open = median ? 6.5 : half + 2.2; let n = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i], L = Math.hypot(b.x - a.x, b.z - a.z), tx = (b.x - a.x) / L, tz = (b.z - a.z) / L;
+      for (let d = 0.5; d < L; d += 1, n++) for (const s of median ? [0] : [-1, 1]) {
+        const x = a.x + tx * d - tz * half * s, z = a.z + tz * d + tx * half * s; if (!isInside(x, z)) continue;
+        if (near.some(([p, q]) => nearestOnSegment(x, z, p, q).d < open) || ways.some((w) => nearestOnSegment(x, z, w.a, w.b).d < w.half + 0.6) || city.walls.resolve(x, z, 0.05)) continue;
+        // The divider also breaks now and then so you can turn across.
+        if (median && n % 45 > 38) continue;
+        out.push({ x, z, yaw: Math.atan2(tx, tz), w: median ? 0.42 : 0.2, h: median ? 0.42 : 0.13, tint: n % 2 ? BLACK : median ? WHITE_PAINT : YELLOW, end: median });
+        if (median) city.walls.addSegment({ x: x - tx * 0.5, z: z - tz * 0.5 }, { x: x + tx * 0.5, z: z + tz * 0.5 }, 0.21, 0.9);
+      }
+    }
+  }
+  return out;
+}
 
 export function dressRoads(roads: any[], city: City): Thing[] {
   const out: Thing[] = [], ways = city.rooms.map((q) => ({ a: q.spot, b: { x: q.door.x + q.n.x * q.gap, z: q.door.z + q.n.z * q.gap }, half: Math.min(1.6, q.opening / 2 + 0.5) }));
@@ -284,6 +316,7 @@ export function dressRoads(roads: any[], city: City): Thing[] {
       }
     }
   }
+  city.kerbs = paintKerbs(roads, city, ways);
   for (const park of PARKS) {
     const c = toWorld(park), r = seeded(`park:${park.lat}`), planted: P[] = [];
     for (let k = 0; k < 400 && planted.length < park.trees; k++) {

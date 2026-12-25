@@ -17,7 +17,8 @@ export default function PlaceSigns({ signs }: { signs: Sign[] }) {
       x.fillStyle = s.fg; x.textAlign = "center"; x.textBaseline = "middle";
       // The board may be wider or narrower than its cell: squeeze the lettering so it looks right on the wall.
       const squeeze = (s.w / s.h) / (CW / CH);
-      for (const [text, y, size] of [[s.kn, 40, 44], [s.name, 92, 42]] as const) {
+      for (const [text, y, size, colour] of [[s.kn, 40, 44, s.knColor ?? s.fg], [s.name, 92, 42, s.fg]] as const) {
+        x.fillStyle = colour;
         x.save(); x.translate(cx + CW / 2, cy + y); x.scale(1 / squeeze, 1); x.font = `800 ${size}px "Nirmala UI", "Noto Sans Kannada", Tunga, Arial, sans-serif`;
         const fit = Math.min(1, (CW * squeeze - 30) / x.measureText(text).width); x.scale(fit, fit); x.fillText(text, 0, 0); x.restore();
       }

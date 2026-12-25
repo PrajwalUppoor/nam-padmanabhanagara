@@ -84,3 +84,32 @@ Rajyotsava; "nam area".
 - When people fight, bystanders gather and film on their phones instead of separating them. The hero can step in.
 - People throwing garbage at empty sites (see mission 13).
 - Small observed habits matter more than big events; keep adding them.
+
+## Second Street View and photo pass (25 Dec) - looked at only, nothing copied
+**Streets:** yellow/black painted kerb stones along concrete side lanes; black/white
+concrete median on Uttarahalli Main Road with autos parked beside it; granite slab
+footpaths; rangoli painted in front of gates; clay-tile shades with a white scalloped
+edge over windows; outside staircases with black railings; terracotta pots in rows on
+the road edge; cars under blue tarps; tender-coconut heap by the hospital wall;
+tin-roofed tea stall with a bench under a tree on Contour Road; scrap shop with
+cardboard and sacks piled outside near Kadirenahalli; big old trees arching over
+Thimmaiah Road and Contour Road; coconut palms behind compounds; wavy cream compound
+walls with a dark coping.
+**Places:** SLV - maroon board, yellow Kannada over white English, red/white striped
+awning, steel standing tables on the steps, yellow railing. Udupi Brahmins Cafe - dark
+brown fascia, cream and yellow letters, on the main road corner. Lakshmikantha temple -
+small white gopura inside the park with coloured lights. Prasanna Ganapathi temple -
+painted gopura over a white board with red letters, mango-leaf toran. RK Layout park -
+bright yellow-green hedge, green/yellow kerb. Choice Bakery - glass jars and shelves
+floor to ceiling, open front.
+**Map facts:** Carmel School is just north of its ground; Atal Bihari Vajpayee Ranga
+Mandira (stage) is on the ground; Guru Shankara Park is on Contour Road; a coffee works
+shop on the lane east of the temple; Palm Oil Tank lake south-east of the area.
+
+## Ideas worth taking from the Benglooru standalone (ideas only)
+Dodge, block and crouch; horn and look-behind; photo mode; "get unstuck" key; phone apps
+for food orders, delivery gigs and family chat; many languages overheard on the street
+(Kannada, Tamil, Telugu, Hindi); power cuts; vehicle jobs (auto fares, ambulance);
+bargaining with a price that moves; day-part ambience; improvised comic weapons; street
+people who react to being bumped. Left out: Koramangala places, routes and its cast.
+Its models, voices, music and pictures are NOT copied: rights not confirmed.

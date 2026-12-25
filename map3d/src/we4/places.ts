@@ -6,18 +6,18 @@
 export type RoomKind = "hotel" | "bakery" | "shop" | "temple" | "hall" | "school" | "clinic" | "office" | "home";
 export type Place = {
   id: string; name: string; kn: string; buildingId: string; kind: RoomKind;
-  sign: { bg: string; fg: string }; awning?: [number, number, number][]; approximate?: true;
+  railing?: true; sign: { bg: string; fg: string; kn?: string }; awning?: [number, number, number][]; approximate?: true;
 };
 const b = (n: number) => `building_${n}`;
 const MAROON = { bg: "#7a1420", fg: "#ffe9a8" }, RED = { bg: "#b3202a", fg: "#ffffff" }, BLUE = { bg: "#1f4f8f", fg: "#ffffff" };
 const TEMPLE = { bg: "#8c2b16", fg: "#ffe08a" }, GREEN = { bg: "#1f6b3a", fg: "#ffffff" }, WHITE = { bg: "#f1efe6", fg: "#7a1420" };
 
 export const PLACES: Place[] = [
-  { id: "slv", name: "SLV", kn: "ಎಸ್.ಎಲ್.ವಿ", buildingId: b(348267712), kind: "hotel", sign: MAROON, awning: [[0.75, 0.72, 0.66], [0.62, 0.6, 0.55]] },
+  { id: "slv", name: "SLV", kn: "ಎಸ್.ಎಲ್.ವಿ", buildingId: b(348267712), kind: "hotel", sign: { ...MAROON, kn: "#f4c93a" }, awning: [[0.62, 0.13, 0.14], [0.95, 0.92, 0.86]], railing: true },
   { id: "satvik", name: "SATVIK KITCHEN", kn: "ಸಾತ್ವಿಕ್ ಕಿಚನ್", buildingId: b(348268065), kind: "hotel", sign: { bg: "#efe6d2", fg: "#c2541a" } },
   { id: "choice", name: "CHOICE BAKERY", kn: "ಚಾಯ್ಸ್ ಬೇಕರಿ", buildingId: b(348267077), kind: "bakery", sign: RED, awning: [[0.62, 0.16, 0.18], [0.62, 0.16, 0.18]] },
   { id: "iyengar", name: "IYENGAR BAKERY", kn: "ಅಯ್ಯಂಗಾರ್ ಬೇಕರಿ", buildingId: b(348267136), kind: "bakery", sign: { bg: "#f2c230", fg: "#8c1a1a" }, awning: [[0.8, 0.62, 0.15], [0.7, 0.2, 0.15]] },
-  { id: "brahmins", name: "BRAHMINS CAFE", kn: "ಬ್ರಾಹ್ಮಿನ್ಸ್ ಕೆಫೆ", buildingId: b(347139637), kind: "hotel", sign: { bg: "#4a1626", fg: "#ffffff" }, awning: [[0.75, 0.3, 0.12], [0.75, 0.3, 0.12]] },
+  { id: "brahmins", name: "BRAHMINS CAFE", kn: "ಬ್ರಾಹ್ಮಿನ್ಸ್ ಕೆಫೆ", buildingId: b(347139637), kind: "hotel", sign: { bg: "#3a1d14", fg: "#f7ecd0", kn: "#f4c93a" }, awning: [[0.75, 0.3, 0.12], [0.75, 0.3, 0.12]] },
   { id: "shoprite", name: "SHOP RITE", kn: "ಶಾಪ್ ರೈಟ್", buildingId: b(347139322), kind: "shop", sign: { bg: "#f0a81e", fg: "#1d3f8c" }, awning: [[0.85, 0.65, 0.2], [0.85, 0.82, 0.75]] },
   { id: "royal", name: "ROYAL MART", kn: "ರಾಯಲ್ ಮಾರ್ಟ್", buildingId: b(348267578), kind: "shop", sign: BLUE },
   { id: "ganapathi", name: "PRASANNA GANAPATHI TEMPLE", kn: "ಶ್ರೀ ಪ್ರಸನ್ನ ಗಣಪತಿ ದೇವಸ್ಥಾನ", buildingId: b(348101901), kind: "temple", sign: TEMPLE },

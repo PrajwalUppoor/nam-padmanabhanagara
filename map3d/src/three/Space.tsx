@@ -1,5 +1,6 @@
 import { palmCrownGeometry } from "./palmGeometry";
 import { AuthoredBuilding, PipelineReplacement } from "./AuthoredBuilding";
+import StreetCorners from "@/we4/StreetCorners";
 import StreetLifeLayer from "@/we4/StreetLifeLayer";
 import PostFX from "@/we4/PostFX";
 import { dressAsphalt } from "@/we4/asphalt";
@@ -2394,6 +2395,7 @@ function SpaceScene({
       <TileManager playerRef={playerRef} onActiveTilesChange={setActiveTiles} />
       <CityRoads roads={activeRoads} />
       <StreetKit city={city} />
+      <StreetCorners city={city} />
       <StreetLifeLayer city={city} roads={mapData.roads || NO_ROADS} playerRef={playerRef} />
       <PostFX />
       

@@ -111,7 +111,7 @@ function Cart({ kind }: { kind: "veg" | "scrap" }) {
 
 let kolam: THREE.CanvasTexture | null = null;
 /** White dots and looping lines with coloured petals, drawn once. */
-function rangoliTexture() {
+export function rangoliTexture() {
   if (kolam) return kolam; const c = document.createElement("canvas"); c.width = c.height = 512; const x = c.getContext("2d")!; x.translate(256, 256); x.lineCap = "round";
   for (let ring = 0; ring < 3; ring++) for (let i = 0; i < 8; i++) { x.save(); x.rotate((i / 8) * Math.PI * 2 + ring * 0.39); x.beginPath(); const r = 60 + ring * 62; x.moveTo(r - 45, 0); x.quadraticCurveTo(r, -34, r + 45, 0); x.quadraticCurveTo(r, 34, r - 45, 0); x.fillStyle = ["rgba(214,60,92,.8)", "rgba(240,178,40,.8)", "rgba(60,130,190,.75)"][ring]; x.fill(); x.lineWidth = 6; x.strokeStyle = "rgba(255,252,242,.95)"; x.stroke(); x.beginPath(); x.arc(r + 58, 0, 6, 0, 7); x.fillStyle = "#fffdf5"; x.fill(); x.restore(); }
   kolam = new THREE.CanvasTexture(c); kolam.colorSpace = THREE.SRGBColorSpace; kolam.anisotropy = 8; return kolam;

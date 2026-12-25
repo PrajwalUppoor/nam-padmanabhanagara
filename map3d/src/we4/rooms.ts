@@ -12,7 +12,7 @@ export type Room = {
   x0: number; w: number; d: number; t: number; o0: number; opening: number; height: number;
   door: P; spot: P; counter: P;
 };
-export type Sign = { id: string; name: string; kn: string; bg: string; fg: string; p: number[]; n: P; w: number; h: number };
+export type Sign = { id: string; name: string; kn: string; bg: string; fg: string; knColor?: string; p: number[]; n: P; w: number; h: number };
 
 const T = 0.25;
 const SIZE: Record<RoomKind, { w: number; d: number; open: number; h: number }> = {
@@ -105,7 +105,7 @@ export function furnish(m: Mesher, base: number, q: Room, signs: Sign[], wallTex
       for (let s = 0.05; s < run - 0.45; s += 0.55) { const h = 0.2 + rnd() * 0.16, c = pick(rnd, GOODS); if (alongDepth) box(x + 0.05, k * 0.45 + 0.14, d + s, w - 0.1, h, 0.48, c); else box(x + s, k * 0.45 + 0.14, d + 0.05, 0.48, h, dep - 0.1, c); }
     }
   };
-  const sign = (id: string, name: string, kn: string, c: { bg: string; fg: string }, face: Face, x: number, y: number, out: number, w: number, h: number, facing: P) => signs.push({ id, name, kn, ...c, p: face.p(x + w / 2, y + h / 2, out), n: facing, w, h });
+  const sign = (id: string, name: string, kn: string, c: Place["sign"], face: Face, x: number, y: number, out: number, w: number, h: number, facing: P) => signs.push({ id, name, kn, bg: c.bg, fg: c.fg, knColor: c.kn, p: face.p(x + w / 2, y + h / 2, out), n: facing, w, h });
 
   if (kind === "hotel" || kind === "bakery") {
     const cd = D - 2, cw = W - 1.3;
@@ -154,6 +154,10 @@ export function furnish(m: Mesher, base: number, q: Room, signs: Sign[], wallTex
   sign(place.id, place.name, place.kn, place.sign, front, sx + 0.04, q.height + 0.14, 0.16, sw - 0.08, 0.77, n);
   if (kind === "temple") for (let k = 0; k < 4; k++) front.box(sx + 0.3 + k * 0.45, q.height + 0.95 + k * 0.5, sw - 0.6 - k * 0.9, 0.46, 0, 0.6 - k * 0.1, plain, pick(rnd, [[0.85, 0.55, 0.2], [0.35, 0.55, 0.6], [0.8, 0.4, 0.35]]), 1);
   const reach = Math.min(1.3, q.gap - 3.5);
+  if (place.railing && q.gap > 4.2) for (const x of [q.o0 - 0.9, q.o0 + 0.75]) {
+    const out = Math.min(1.7, q.gap - 3.2), yellow = [1.25, 0.86, 0.1]; for (const y of [0.45, 0.92]) front.box(x, y, 1.6, 0.06, out, out + 0.06, plain, yellow, 1);
+    for (const px of [x, x + 1.54]) front.box(px, 0, 0.06, 0.98, out, out + 0.06, plain, yellow, 1);
+  }
   if (place.awning && reach > 0.4) {
     const stripes = Math.round(sw / 0.4), s = sw / stripes;
     for (let k = 0; k < stripes; k++) {

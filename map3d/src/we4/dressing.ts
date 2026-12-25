@@ -6,7 +6,7 @@ export type CardChunk = { key: string; position: number[]; normal: number[]; uv:
 /** wires: pairs of points. shadows: soft patches on the ground as x, z, half width, half length, yaw, leafy(1)/plain(0). */
 export type Dressing = { props: Chunk[]; foliage: CardChunk[]; wires: number[]; shadows: number[]; things: Thing[] };
 const SCOOTERS = [[0.75, 0.75, 0.78], [0.12, 0.12, 0.14], [0.5, 0.07, 0.07], [0.1, 0.2, 0.42], [0.7, 0.62, 0.42]];
-const COVERS = [[0.78, 0.8, 0.86], [0.62, 0.62, 0.6], [0.3, 0.42, 0.62], [0.72, 0.66, 0.55]];
+const COVERS = [[0.78, 0.8, 0.86], [0.62, 0.62, 0.6], [0.16, 0.24, 0.5], [0.13, 0.17, 0.34], [0.72, 0.66, 0.55]];
 const NEUTRAL = "wall_white";
 
 export function meshThings(city: City, things: Thing[], base = 0): Dressing {
@@ -99,6 +99,12 @@ export function meshThings(city: City, things: Thing[], base = 0): Dressing {
       }
       shadows.push(t.x, t.z, 0.35, 0.7, t.yaw, 0);
     }
+  }
+  for (const k of city.kerbs) {
+    m.at(k.x, k.z); const s = Math.sin(k.yaw), c = Math.cos(k.yaw), h = k.h, a = k.w / 2, l = 0.5, w = (x: number, y: number, z: number) => [k.x + c * x + s * z, base + y, k.z - s * x + c * z], t = k.tint;
+    m.quad([w(-a, h, l), w(a, h, l), w(a, h, -l), w(-a, h, -l)], [0, 0.9, 0.3, 0.1], NEUTRAL, 1, 1, t);
+    m.quad([w(a, 0, l), w(a, 0, -l), w(a, h, -l), w(a, h, l)], [0, 0.9, 0.3, 0.1], NEUTRAL, 0.65, 0.95, t); m.quad([w(-a, 0, -l), w(-a, 0, l), w(-a, h, l), w(-a, h, -l)], [0, 0.9, 0.3, 0.1], NEUTRAL, 0.65, 0.95, t);
+    if (k.end) for (const g of [1, -1]) m.quad([w(-a * g, 0, l * g), w(a * g, 0, l * g), w(a * g, h, l * g), w(-a * g, h, l * g)], [0, 0.9, 0.3, 0.1], NEUTRAL, 0.65, 0.95, t);
   }
   // Sagging wires between neighbouring poles.
   const poles = things.filter((t) => t.kind === "pole");
