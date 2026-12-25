@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { gait, strideFor } from "@/we4/gait";
 
 /**
  * GTA Padmanabhanagar Character & NPC Animation Engine
@@ -42,6 +43,8 @@ export interface LocomotionState {
   jumpStretch: number;
   landSquash: number;
   time: number;
+  /** Blend weights kept between frames so moves flow into each other. */
+  moving?: number; air?: number; act?: number; lastAct?: LocomotionMode; leftHand?: boolean; pace?: number;
 }
 
 export interface LimbPose {
@@ -117,22 +120,13 @@ export function createLocomotionState(): LocomotionState {
 export function evaluateLocomotion(state: LocomotionState, dt: number): LocomotionPose {
   state.time += dt;
 
-  // Stride frequency scales with velocity
-  const speed = Math.max(0, state.speed);
-  const isMoving = speed > 0.1 && state.isGrounded;
-  const isSprinting = state.isSprinting && isMoving;
-
-  if (isMoving) {
-    const strideFreq = isSprinting ? 11.5 : (6.5 + speed * 0.8);
-    state.phase = (state.phase + dt * strideFreq) % (Math.PI * 2);
-  } else {
-    // Smoothly settle phase to neutral when stopping
-    state.phase = (state.phase * Math.max(0, 1 - dt * 6)) % (Math.PI * 2);
-  }
-
-  const p = state.phase;
-  const t = state.time;
-  const speedFactor = Math.min(1.4, speed / (isSprinting ? 6.5 : 3.2));
+  const speed = Math.max(0, state.speed), t = state.time;
+  if (speed > 0.15) state.pace = speed;
+  const pace = state.pace ?? 1.2, ease = (from: number, to: number, rate: number) => THREE.MathUtils.damp(from, to, rate, dt);
+  state.moving = ease(state.moving ?? 0, state.isGrounded ? THREE.MathUtils.smoothstep(speed, 0.05, 0.9) : 0, 16);
+  state.air = ease(state.air ?? 0, state.isGrounded ? 0 : 1, state.isGrounded ? 16 : 11);
+  // The cycle advances by distance covered, never by the clock, so feet keep to the ground.
+  if (state.isGrounded) state.phase = (state.phase + (dt * speed * Math.PI * 2) / strideFor(pace)) % (Math.PI * 2);
 
   // Initialize pose
   const pose: LocomotionPose = {
@@ -147,7 +141,7 @@ export function evaluateLocomotion(state: LocomotionState, dt: number): Locomoti
   };
 
   // 1. Idle Breathing and Subtle Shifting
-  if (!isMoving && state.isGrounded) {
+  {
     const breath = Math.sin(t * 1.8);
     pose.torso.breathY = breath * 0.012;
     pose.torso.pitch = breath * 0.015;
@@ -159,103 +153,45 @@ export function evaluateLocomotion(state: LocomotionState, dt: number): Locomoti
     pose.rightArm.shoulderRoll = -0.14 - Math.sin(t * 1.5) * 0.015;
   }
 
-  // 2. Locomotion Kinematics (Walk / Sprint)
-  if (isMoving) {
-    // Pelvis double-bounce (2 dips per stride cycle)
-    const bounceAmp = isSprinting ? 0.055 : 0.035;
-    pose.hips.y = -Math.abs(Math.sin(p)) * bounceAmp * speedFactor;
-
-    // Lateral hip sway (shifts weight onto supporting leg)
-    const swayAmp = isSprinting ? 0.04 : 0.025;
-    pose.hips.sway = Math.sin(p) * swayAmp * speedFactor;
-    pose.hips.tilt = Math.cos(p) * (isSprinting ? 0.06 : 0.035) * speedFactor;
-
-    // Body forward lean & banking roll into turns
-    const forwardLean = (isSprinting ? 0.22 : 0.09) * Math.min(1.2, speedFactor);
-    pose.hips.leanPitch = forwardLean;
-    pose.hips.leanRoll = THREE.MathUtils.clamp(-state.turnRate * 0.15, -0.2, 0.2);
-
-    // Torso counter-twist keeps shoulders looking forward while pelvis rotates
-    const twistAmp = isSprinting ? 0.18 : 0.1;
-    pose.torso.yaw = -Math.sin(p) * twistAmp * speedFactor;
-    pose.torso.pitch = -forwardLean * 0.35; // Slight arch so chest stays proud
-    pose.head.pitch = -forwardLean * 0.65; // Head stays level with horizon
-
-    // Leg swings (Left and Right 180 degrees out of phase)
-    const strideAmp = (isSprinting ? 0.95 : 0.62) * speedFactor;
-    const leftSwing = Math.sin(p);
-    const rightSwing = Math.sin(p + Math.PI);
-
-    pose.leftLeg.hipPitch = leftSwing * strideAmp;
-    pose.rightLeg.hipPitch = rightSwing * strideAmp;
-
-    // Knee flexion: knee bends during recovery (swing forward) to clear foot off ground
-    // Bend only when swinging forward (negative hip pitch)
-    const leftKneeBend = Math.max(0, -leftSwing) * (isSprinting ? 1.3 : 0.78) * speedFactor;
-    const rightKneeBend = Math.max(0, -rightSwing) * (isSprinting ? 1.3 : 0.78) * speedFactor;
-    pose.leftLeg.kneePitch = leftKneeBend;
-    pose.rightLeg.kneePitch = rightKneeBend;
-
-    // Ankle flexion: toe-off to heel strike
-    pose.leftLeg.anklePitch = Math.sin(p + 0.3) * 0.25 * speedFactor;
-    pose.rightLeg.anklePitch = Math.sin(p + Math.PI + 0.3) * 0.25 * speedFactor;
-
-    // Arms swing in opposition to legs (Right arm with Left leg, Left arm with Right leg)
-    const armAmp = (isSprinting ? 1.15 : 0.65) * speedFactor;
-    pose.leftArm.shoulderPitch = rightSwing * armAmp;
-    pose.rightArm.shoulderPitch = leftSwing * armAmp;
-
-    // Elbows flex on forward swing (especially pronounced in GTA running)
-    const baseElbow = isSprinting ? 0.9 : 0.2;
-    pose.leftArm.elbowPitch = baseElbow + Math.max(0, rightSwing) * (isSprinting ? 0.6 : 0.35);
-    pose.rightArm.elbowPitch = baseElbow + Math.max(0, leftSwing) * (isSprinting ? 0.6 : 0.35);
-
-    // Arm outward flare to clear hips
-    pose.leftArm.shoulderRoll = 0.16 + (isSprinting ? 0.12 : 0.04);
-    pose.rightArm.shoulderRoll = -0.16 - (isSprinting ? 0.12 : 0.04);
+  // 2. Walk, jog and run
+  if (state.moving > 0.001) {
+    const g = gait(pace, state.phase / (Math.PI * 2)), k = state.moving, mix = (o: any, key: string, v: number) => { o[key] += (v - o[key]) * k; };
+    mix(pose.hips, "y", g.drop); mix(pose.hips, "sway", Math.sin(state.phase) * 0.018); pose.hips.leanRoll = THREE.MathUtils.clamp(-state.turnRate * 0.03, -0.16, 0.16) * k;
+    mix(pose.torso, "pitch", g.lean); mix(pose.torso, "yaw", g.swing * g.twist); mix(pose.torso, "roll", pose.hips.leanRoll); mix(pose.head, "pitch", -g.lean * 0.7); mix(pose.head, "yaw", -g.swing * g.twist * 0.8);
+    mix(pose.leftLeg, "hipPitch", g.left.hip); mix(pose.leftLeg, "kneePitch", g.left.knee); mix(pose.rightLeg, "hipPitch", g.right.hip); mix(pose.rightLeg, "kneePitch", g.right.knee); mix(pose.leftLeg, "anklePitch", g.left.ankle); mix(pose.rightLeg, "anklePitch", g.right.ankle);
+    // Each arm goes with the opposite leg; the elbow closes as the hand comes up.
+    mix(pose.leftArm, "shoulderPitch", g.swing * g.arm + g.arm * 0.12); mix(pose.rightArm, "shoulderPitch", -g.swing * g.arm + g.arm * 0.12);
+    mix(pose.leftArm, "elbowPitch", g.elbow - g.swing * g.arm * 0.35); mix(pose.rightArm, "elbowPitch", g.elbow + g.swing * g.arm * 0.35);
   }
 
-  // 3. Jump, In-Air Tuck, and Land Compression
-  if (!state.isGrounded) {
-    // Legs tuck up slightly while airborne
-    pose.leftLeg.hipPitch = 0.3;
-    pose.leftLeg.kneePitch = 0.55;
-    pose.rightLeg.hipPitch = -0.15;
-    pose.rightLeg.kneePitch = 0.4;
-    // Arms spread out for balance
-    pose.leftArm.shoulderRoll = 0.55;
-    pose.rightArm.shoulderRoll = -0.55;
-    pose.leftArm.shoulderPitch = -0.25;
-    pose.rightArm.shoulderPitch = -0.25;
-    pose.hips.y = 0.05 * state.jumpStretch;
-  } else if (state.landSquash > 0.01) {
-    // Impact compression on landing
-    const sq = state.landSquash;
-    pose.hips.y = -sq * 0.35;
-    pose.leftLeg.kneePitch = sq * 0.9;
-    pose.rightLeg.kneePitch = sq * 0.9;
-    pose.torso.pitch = sq * 0.3;
+  // 3. Jump, fall and landing
+  if (state.air > 0.001) {
+    const k = state.air, to = (o: any, v: Record<string, number>) => { for (const key in v) o[key] += (v[key] - o[key]) * k; };
+    to(pose.leftLeg, { hipPitch: -0.75, kneePitch: 1.15, anklePitch: 0.35 }); to(pose.rightLeg, { hipPitch: 0.12, kneePitch: 0.6, anklePitch: 0.5 });
+    to(pose.leftArm, { shoulderPitch: -0.7, shoulderRoll: 0.5, elbowPitch: 0.7 }); to(pose.rightArm, { shoulderPitch: 0.35, shoulderRoll: -0.5, elbowPitch: 0.7 }); to(pose.torso, { pitch: 0.14 });
+  }
+  if (state.landSquash > 0.01) {
+    // Knees fold just enough to keep the feet down while the hips drop.
+    const drop = Math.min(0.3, state.landSquash), fold = Math.acos(1 - drop / 0.81);
+    pose.hips.y -= drop; for (const leg of [pose.leftLeg, pose.rightLeg]) { leg.hipPitch -= fold; leg.kneePitch += fold * 2; leg.anklePitch -= fold; } pose.torso.pitch += drop * 1.2;
   }
 
   // 4. Punch & Combat Gestures
   if (state.punchTimer > 0) {
-    const pt = 1 - state.punchTimer; // 0 -> 1
-    // Punch strike curve: fast windup, snap forward, return
-    const strike = Math.sin(pt * Math.PI);
-    pose.rightArm.shoulderPitch = -1.5 * strike;
-    pose.rightArm.elbowPitch = 0.15 + (1 - strike) * 0.8;
-    pose.rightArm.shoulderYaw = strike * 0.4;
-    pose.torso.yaw += strike * 0.45;
-    pose.leftArm.shoulderPitch = -0.6; // Guarding face with left
-    pose.leftArm.elbowPitch = 1.4;
-    pose.leftArm.shoulderRoll = 0.3;
+    const pt = 1 - state.punchTimer, guard = Math.sin(Math.min(1, pt * 1.02) * Math.PI) ** 0.45;
+    // Short wind-up, a snap at 40%, then back to guard. Hands take turns.
+    const strike = THREE.MathUtils.smoothstep(pt, 0.18, 0.4) * (1 - THREE.MathUtils.smoothstep(pt, 0.5, 0.95)), side = state.leftHand ? -1 : 1;
+    const hit = state.leftHand ? pose.leftArm : pose.rightArm, cover = state.leftHand ? pose.rightArm : pose.leftArm;
+    const to = (o: any, v: Record<string, number>, k: number) => { for (const key in v) o[key] += (v[key] - o[key]) * k; };
+    to(hit, { shoulderPitch: -0.55 - strike, shoulderRoll: -side * 0.1, elbowPitch: 1.9 - strike * 1.75 }, guard); to(cover, { shoulderPitch: -0.75, shoulderRoll: side * 0.2, elbowPitch: 1.95 }, guard);
+    pose.torso.yaw += side * (strike * 0.5 - (1 - strike) * 0.15) * guard; pose.head.yaw -= side * strike * 0.4 * guard; pose.torso.pitch += 0.1 * guard;
   }
 
   // 5. Cultural NPC Activity Gestures
   switch (state.mode) {
     case "laugh":
       // Laughing club: rhythmic clapping/chest bounce + arms raised
-      pose.hips.y = Math.abs(Math.sin(t * 6)) * 0.08;
+      pose.hips.y = Math.abs(Math.sin(t * 6)) * 0.03;
       pose.torso.pitch = -0.1 + Math.sin(t * 6) * 0.08;
       pose.leftArm.shoulderPitch = -1.2 + Math.sin(t * 5) * 0.2;
       pose.rightArm.shoulderPitch = -1.2 + Math.cos(t * 5) * 0.2;

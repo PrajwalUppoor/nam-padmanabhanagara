@@ -72,8 +72,8 @@ export const useAdminStore = create<AdminState>((set, get) => ({
   
   physics: {
     gravity: 9.81,
-    playerWalkSpeed: 5.0,
-    playerSprintSpeed: 9.0,
+    playerWalkSpeed: 4.2,
+    playerSprintSpeed: 7.8,
     carTopSpeed: 120,
     carAcceleration: 25,
     carDriftFactor: 0.95,

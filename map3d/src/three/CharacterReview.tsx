@@ -6,7 +6,7 @@ import { createLocomotionState, evaluateLocomotion } from '@/game/animationEngin
 function Citizen({url,walking}:{url:string;walking:boolean}){
  const state=useRef(createLocomotionState());
  const pose=useRef(evaluateLocomotion(state.current,0));
- useFrame((_,delta)=>{state.current.speed=walking?2:0;state.current.mode=walking?'walk':'idle';pose.current=evaluateLocomotion(state.current,Math.min(delta,.05));});
+ useFrame((_,delta)=>{const r=(window as any).__REVIEW__;if(r){Object.assign(state.current,r);pose.current=evaluateLocomotion(state.current,r.hold?0:Math.min(delta,.05));return;}state.current.speed=walking?1.7:0;state.current.mode=walking?'walk':'idle';pose.current=evaluateLocomotion(state.current,Math.min(delta,.05));});
  return <TexturedHuman url={url} poseRef={pose}/>;
 }
 function Evidence(){useFrame(({scene})=>{

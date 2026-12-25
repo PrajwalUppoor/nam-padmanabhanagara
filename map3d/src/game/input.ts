@@ -8,6 +8,8 @@ export type GameInputState = {
   forward: number;
   strafe: number;
   sprint: boolean;
+  /** Held C: stroll instead of jog. */
+  walk: boolean;
   jump: boolean;
   interact: boolean;
   punch: boolean;
@@ -23,6 +25,7 @@ const live: GameInputState = {
   forward: 0,
   strafe: 0,
   sprint: false,
+  walk: false,
   jump: false,
   interact: false,
   punch: false,
@@ -74,6 +77,7 @@ function applyKey(code: string, key: string, down: boolean) {
   if (isA) live.strafe = down ? -1 : live.strafe === -1 ? 0 : live.strafe;
   if (isD) live.strafe = down ? 1 : live.strafe === 1 ? 0 : live.strafe;
   if (code === "ShiftLeft" || code === "ShiftRight" || k === "shift") live.sprint = down;
+  if (code === "KeyC" || k === "c") live.walk = down;
   if (code === "Space" || k === " ") {
     live.jump = down;
     live.handbrake = down;
@@ -123,7 +127,7 @@ function onClick() {
 
 function clearHeldInput() {
   live.forward=live.strafe=0;
-  live.sprint=live.jump=live.interact=live.punch=live.brake=live.handbrake=false;
+  live.sprint=live.walk=live.jump=live.interact=live.punch=live.brake=live.handbrake=false;
   live.mouseDeltaX=live.mouseDeltaY=live.scrollDelta=0;
   virtual.forward=virtual.strafe=0;
   virtual.sprint=virtual.jump=virtual.interact=virtual.punch=virtual.brake=false;

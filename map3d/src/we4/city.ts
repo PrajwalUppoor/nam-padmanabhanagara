@@ -10,7 +10,9 @@ import type { WallIndex } from "./walls";
 export const VERGE_Y = GROUND_Y - 0.065;
 export type DressedCity = City & Dressing;
 /** Hand-made models, except where the building is now a place you can walk into. */
-export const isAuthoredHere = (id: string) => hasAuthoredBuilding(id) && !placeForBuilding(id);
+/** Hand models whose saved position is wrong; the street kit builds these plots from the map instead. */
+const MISPLACED = new Set(["building_348101889"]); // Carmel School, was standing on the playground
+export const isAuthoredHere = (id: string) => hasAuthoredBuilding(id) && !placeForBuilding(id) && !MISPLACED.has(id);
 let cached: { buildings: any[]; city: DressedCity } | null = null;
 
 export function getCity(buildings: any[], roads: any[]): DressedCity {

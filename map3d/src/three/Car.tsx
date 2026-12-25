@@ -19,6 +19,7 @@ import {
   separateCircleFromAabb,
   separateCircles,
 } from "@/game/buildingCollision";
+import { WALK } from "@/we4/gait";
 import { TexturedHuman, CITIZEN_MODELS } from "./TexturedHuman";
 import { createLocomotionState, evaluateLocomotion, LocomotionPose } from "@/game/animationEngine";
 
@@ -241,8 +242,8 @@ const Car = React.forwardRef<THREE.Group, { buildings?: any[]; vegetation?: any[
           accelRate *= bonus.mult;
         }
       } else {
-        maxSpeed = (input.sprint ? adminPhysics.playerSprintSpeed * 2.2 : adminPhysics.playerWalkSpeed * 1.8) * perks.sprintMult;
-        accelRate = input.sprint ? 18 : 12;
+        maxSpeed = (input.sprint ? adminPhysics.playerSprintSpeed * perks.sprintMult : input.walk ? WALK : adminPhysics.playerWalkSpeed);
+        accelRate = 13;
       }
       if (superSpeed) {
         maxSpeed *= 2.5;
@@ -295,8 +296,9 @@ const Car = React.forwardRef<THREE.Group, { buildings?: any[]; vegetation?: any[
         const hasMove = _move.lengthSq() > 0.01;
         if (hasMove) {
           _move.normalize();
-          playerYaw.current = Math.atan2(-_move.x, -_move.z);
-          speedRef.current = Math.min(maxSpeed, speedRef.current + accelRate * dt);
+          const want = Math.atan2(-_move.x, -_move.z), off = Math.atan2(Math.sin(want - playerYaw.current), Math.cos(want - playerYaw.current));
+          playerYaw.current += off * (1 - Math.exp(-13 * dt));
+          speedRef.current = speedRef.current > maxSpeed ? Math.max(maxSpeed, speedRef.current - decelRate * dt) : Math.min(maxSpeed, speedRef.current + accelRate * dt);
           walkPhase.current += dt * (input.sprint ? 11 : 8.2) * Math.min(1.4, speedRef.current / 4);
         } else {
           speedRef.current = Math.max(0, speedRef.current - decelRate * dt);
@@ -336,9 +338,9 @@ const Car = React.forwardRef<THREE.Group, { buildings?: any[]; vegetation?: any[
         animState.jumpStretch = jumpStretch.current;
         animState.landSquash = landSquash.current;
         if (input.punch) {
-          animState.punchTimer = 1.0;
+          if (animState.punchTimer < 0.45) { animState.punchTimer = 1.0; animState.leftHand = !animState.leftHand; }
         } else if (animState.punchTimer > 0) {
-          animState.punchTimer = Math.max(0, animState.punchTimer - dt * 3.5);
+          animState.punchTimer = Math.max(0, animState.punchTimer - dt * 2.4);
         }
         animState.mode = !isGrounded.current
           ? "jump"
@@ -508,7 +510,7 @@ const Car = React.forwardRef<THREE.Group, { buildings?: any[]; vegetation?: any[
       if (import.meta.env.DEV) (window as any).__GTA_MOTION__ = {
         x: tr.x, z: tr.z, yaw: playerYaw.current, cameraYaw: camYaw.current,
         vx, vz, forwardX: -Math.sin(playerYaw.current), forwardZ: -Math.cos(playerYaw.current),
-        inputForward: input.forward, inputStrafe: input.strafe,
+        speed: speedRef.current, inputForward: input.forward, inputStrafe: input.strafe,
       };
     });
 
