@@ -1,0 +1,4 @@
+import fs from 'node:fs'; const m=JSON.parse(fs.readFileSync('public/data/world/manifest.json')),d=JSON.parse(fs.readFileSync('public'+m.url)); const seen=[];
+for(const [label,f] of [['main',r=>r.name==='Puttalingaiah Road'],['north',r=>r.road_type==='residential',12.9235,12.931],['south',r=>r.road_type==='residential',12.904,12.913],['tert',r=>r.road_type==='tertiary',12.89,12.95]].map(([l,f,s=0,n=99])=>[l,r=>f(r)&&(r._g=typeof r.geometry==='string'?JSON.parse(r.geometry):r.geometry).every(p=>p.lat>s&&p.lat<n)])){
+ let best=null;for(const r of d.roads.filter(f)){const g=r._g;for(let i=1;i<g.length;i++){const l=Math.hypot(g[i].lat-g[i-1].lat,g[i].lng-g[i-1].lng);if(g[i].lng>77.549&&g[i].lng<77.568&&(!best||l>best.l))best={l,a:g[i-1],b:g[i]};}}
+ const {a,b}=best;seen.push(`${label}:${(a.lat*.6+b.lat*.4).toFixed(6)},${(a.lng*.6+b.lng*.4).toFixed(6)},${Math.atan2(-(b.lng-a.lng),b.lat-a.lat).toFixed(2)}`);} console.log(seen.join(' '));
