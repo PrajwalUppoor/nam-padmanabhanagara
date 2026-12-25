@@ -451,7 +451,8 @@ export function WorldEnvController() {
     if (fog) {
       fog.near = env.fogNear;
       fog.far = env.fogFar;
-      fog.color.set(env.fogColor);
+      // The usual colour follows the time of day (DayNightCycle); only a chosen one is fixed.
+      if (env.fogColor.toLowerCase() !== "#cbb896") fog.color.set(env.fogColor);
     }
     if (!env.rainEnabled || !rainRef.current) return;
     const attr = rainRef.current.geometry.attributes.position as THREE.BufferAttribute;

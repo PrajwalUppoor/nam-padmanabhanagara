@@ -10,11 +10,11 @@ export const doingAt = (p: { x: number; z: number }): Doing | null => { for (con
 /** One line of story text at the bottom of the screen for a few seconds. */
 export const useCaption = create<{ text: string | null; at: number }>(() => ({ text: null, at: 0 }));
 export function caption(text: string, ms = 3800) { const at = performance.now(); useCaption.setState({ text, at }); setTimeout(() => { if (useCaption.getState().at === at) useCaption.setState({ text: null }); }, ms); }
-type Busy = "eat" | "drink" | "talk" | "pray" | "push" | "dandiya";
+type Busy = "sit" | "eat" | "drink" | "talk" | "pray" | "push" | "dandiya";
 /** Where the dance puts the hero, step by step; null when they walk for themselves. */
 export const heroPath: { at: { x: number; z: number; yaw: number } | null } = { at: null };
 /** A few seconds of looking closely at something, such as an idol or a shelf of dolls. */
-export const closeUp = { until: 0, from: [0, 0, 0], at: [0, 0, 0] };
+export const closeUp = { until: 0, from: [0, 0, 0], at: [0, 0, 0], /** Lens angle, 0 for the usual one. */ fov: 0, /** Keep the hero in the picture. */ show: false };
 /** Until when the camera looks up after a rocket. */
 export const skyward = { until: 0 };
 /** At Holi a click throws a balloon instead of a punch. */

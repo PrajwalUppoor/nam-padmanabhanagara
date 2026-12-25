@@ -8,10 +8,11 @@ import { EARTH_Y, VERGE_Y, type DressedCity } from "./city";
 import type { Lamp } from "./dressing";
 import { HOUSES_M, THINGS_M } from "./mesher";
 import { neighbours, parkedOutside, roadFinder, roadside, tileOf, TILE_M, type OuterTile } from "./outer";
+import { TOWERS } from "./skyline";
 import StreetLamps from "./StreetLamps";
 import { toWorld } from "./streetBuilder";
 
-const KEEP = 40;
+const KEEP = 40, PROMONT_IDS = new Set(TOWERS.map((t) => t.id)); // drawn by PromontView
 type Coat = "photo" | "leaves" | "shade" | "wire";
 type Ready = { key: string; lamps: Lamp[]; things: OuterTile["things"]; meshes: { g: THREE.BufferGeometry; x: number; z: number; coat: Coat; far: number }[] };
 const shape = (coat: Coat, far: number, parts: Record<string, [Float32Array, number]>, index?: Uint32Array) => {
@@ -33,7 +34,7 @@ export default function OuterStreets({ buildings, roads, trees, city, kit, playe
   const plan = useMemo(() => {
     const squares = new Map<string, any[]>();
     for (const b of buildings) {
-      if (city.ids.has(String(b.id)) || hasAuthoredBuilding(b.id) || onOpenPlot(b.geometry)) continue;
+      if (city.ids.has(String(b.id)) || hasAuthoredBuilding(b.id) || PROMONT_IDS.has(String(b.id)) || onOpenPlot(b.geometry)) continue;
       const g = parseGeometry(b.geometry).map(toWorld); if (g.length < 3) continue;
       const k = tileOf(g), l = squares.get(k), slim = { id: b.id, geometry: b.geometry, levels: b.levels, height_source: b.height_source };
       if (l) l.push(slim); else squares.set(k, [slim]);

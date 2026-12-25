@@ -227,7 +227,7 @@ const Car = React.forwardRef<THREE.Group, { buildings?: any[]; vegetation?: any[
       }
       wasInVehicle.current = isInVehicle;
 
-      if (heroPath.at) { rb.setTranslation({ x: heroPath.at.x, y: t.y, z: heroPath.at.z }, true); playerYaw.current = heroPath.at.yaw + Math.PI; camYaw.current += dt * 0.12; camPitch.current = THREE.MathUtils.damp(camPitch.current, 0.2, 2, dt); }
+      if (heroPath.at) { rb.setTranslation({ x: heroPath.at.x, y: t.y, z: heroPath.at.z }, true); playerYaw.current = heroPath.at.yaw + Math.PI; if (heroBusy.mode === "sit") camYaw.current = playerYaw.current; else camYaw.current += dt * 0.12; camPitch.current = THREE.MathUtils.damp(camPitch.current, 0.2, 2, dt); }
       if (input.punch && !isInVehicle && !throwing.on) {
         const now = performance.now();
         if (now - lastImpactAt.current > 400) {
@@ -526,7 +526,8 @@ const Car = React.forwardRef<THREE.Group, { buildings?: any[]; vegetation?: any[
       camera.lookAt(_lookAt);
       const close = performance.now() < closeUp.until;
       if (close) { camera.position.set(closeUp.from[0], closeUp.from[1], closeUp.from[2]); _lookAt.set(closeUp.at[0], closeUp.at[1], closeUp.at[2]); camera.lookAt(_lookAt); }
-      if (visualRef.current) visualRef.current.visible = !close;
+      const lens = camera as THREE.PerspectiveCamera, angle = close && closeUp.fov ? closeUp.fov : 68; if (Math.abs(lens.fov - angle) > 0.01) { lens.fov = angle; lens.updateProjectionMatrix(); }
+      if (visualRef.current) visualRef.current.visible = !close || closeUp.show;
       if (import.meta.env.DEV) (window as any).__GTA_MOTION__ = {
         x: tr.x, z: tr.z, yaw: playerYaw.current, cameraYaw: camYaw.current,
         vx, vz, forwardX: -Math.sin(playerYaw.current), forwardZ: -Math.cos(playerYaw.current),

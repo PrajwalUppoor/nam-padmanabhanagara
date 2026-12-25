@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { gait, strideFor } from "@/we4/gait";
+import { gait, strideFor } from "../we4/gait.ts";
 
 /**
  * GTA Padmanabhanagar Character & NPC Animation Engine
@@ -36,6 +36,7 @@ export type LocomotionMode =
   | "carry"
   | "shove"
   | "sorry"
+  | "sit"
   | "dandiya";
 
 export interface LocomotionState {
@@ -255,6 +256,11 @@ export function evaluateLocomotion(state: LocomotionState, dt: number): Locomoti
       pose.hips.y = -0.05 + 0.055 * Math.abs(Math.cos(b * Math.PI)); pose.hips.sway = Math.sin((b * Math.PI) / 2) * 0.05; pose.torso.yaw = Math.sin((b * Math.PI) / 2) * 0.38; pose.torso.roll = Math.sin((b * Math.PI) / 2) * 0.1; pose.torso.pitch = 0.05 + (1 - high) * 0.16; pose.head.yaw = -Math.sin((b * Math.PI) / 2) * 0.3; pose.head.pitch = -0.06;
       Object.assign(pose.leftLeg, { hipPitch: -0.22 - lift * 0.55, kneePitch: 0.42 + lift * 0.85, anklePitch: -0.2 - lift * 0.2 }); Object.assign(pose.rightLeg, { hipPitch: -0.22 - lift2 * 0.55, kneePitch: 0.42 + lift2 * 0.85, anklePitch: -0.2 - lift2 * 0.2 }); break;
     }
+    case "sit":
+      // On a bench: thighs level, feet down, hands resting on the knees, looking about a little.
+      for (const [leg, k] of [[pose.leftLeg, 1], [pose.rightLeg, -1]] as const) Object.assign(leg, { hipPitch: -1.5, kneePitch: 1.46 + k * 0.05, anklePitch: 0.04, hipRoll: 0.1 * k });
+      for (const [arm, k] of [[pose.leftArm, 1], [pose.rightArm, -1]] as const) Object.assign(arm, { shoulderPitch: -0.62, shoulderRoll: 0.1 * k, elbowPitch: 0.62 });
+      pose.hips.y = -0.44; pose.torso.pitch = 0.04 + Math.sin(t * 1.5) * 0.01; pose.head.yaw = Math.sin(t * 0.35) * 0.16; pose.head.pitch = -0.04; break;
     case "sorry":
       pose.head.pitch = 0.4; pose.torso.pitch += 0.12; break;
 

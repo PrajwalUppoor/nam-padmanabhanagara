@@ -11,11 +11,11 @@ A finished GTA-style open world of Padmanabhanagar with them and their friends: 
 - Places moved to their true map positions after a Street View pass.
 - About 60 frames a second on a GTX 1650.
 
-## In progress: Promont and the Banagiri Park sunset
-- Asked for on 25 December; only looked into, nothing written yet.
-- Park at 12.9229,77.5586; Promont at 12.9206,77.5368, about 2.4 km west. Fog and draw distance hide it, so the hill and towers must be drawn as a skyline, sized and placed truly.
-- The map has the four towers: Almora, Elana, Altezza, Altura (`building_766650739` to `766650742`), each listed at 12 floors, too low. Today `PromountKit` in `src/world/IconicLandmarksLayer.tsx` draws simple boxes.
-- Real look: pale slender towers of different heights on a long white deck over a scrub slope, grey five-floor flats below. Park: terraced, pink and yellow checked tiles, steel handrails, pale blue benches, view west over roofs.
+## Promont and the Banagiri Park sunset (done 25 December)
+- `src/we4/skyline.ts` (shape, distance rules) and `PromontView.tsx` (drawing, own haze): towers at their map positions, about 25 floors each (a guess; the map says 12). The land is flat in the game, so from afar the hill is raised and everything is drawn 2.3 times larger; true size by the time you walk up.
+- `src/we4/banagiri.ts` (layout) and `BanagiriPark.tsx`: tiles, rails, benches, lamps, hedges, trees, visitors. Enter at a bench plays a 30 second sunset; any move key ends it.
+- Street haze now follows the time of day unless `fogColor` in `craft.json` is changed from `#cbb896`.
+- Not done: the park is level, the real one is terraced; the long block west of it (`building_1217372153`) is a plain box.
 
 ## Next
 1. DG bunk, SLV, Shop Rite, Yogananda, DG Hospital, Prarthana, Hillside, Dharmagiri to match the notes.

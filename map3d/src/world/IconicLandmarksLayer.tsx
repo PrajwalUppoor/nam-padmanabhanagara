@@ -14,62 +14,6 @@ import { MarketStallCluster } from "./StreetStallsLayer";
  * Not a replacement for OSM tiles; adds readable unique places + Hollywood-style skyline.
  */
 
-function PromountKit({ lm }: { lm: PNagarLandmark }) {
-  const base = latLngToWorld(lm.lat, lngSafe(lm), GROUND_Y);
-  const elev = lm.elevationM ?? 40;
-  const towerH = 78;
-  const towerW = 14;
-  const towerD = 12;
-  const gap = 18;
-  const offsets = [-1.5, -0.5, 0.5, 1.5].map((i) => i * gap);
-
-  return (
-    <group position={[base.x, elev, base.z]}>
-      {/* Hill pedestal / podium */}
-      <mesh position={[0, -elev * 0.35, 0]} castShadow receiveShadow>
-        <boxGeometry args={[90, elev * 0.7, 55]} />
-        <meshStandardMaterial color="#8b7355" roughness={0.95} />
-      </mesh>
-      <mesh position={[0, 1.2, 0]} receiveShadow>
-        <boxGeometry args={[78, 2.4, 42]} />
-        <meshStandardMaterial color="#d6d3d1" roughness={0.7} metalness={0.05} />
-      </mesh>
-      {offsets.map((ox, i) => (
-        <group key={i} position={[ox, 2.4 + towerH / 2, (i % 2) * 2]}>
-          <mesh castShadow>
-            <boxGeometry args={[towerW, towerH, towerD]} />
-            <meshStandardMaterial color="#f5f5f4" roughness={0.45} metalness={0.08} />
-          </mesh>
-          {/* Balcony bands */}
-          {Array.from({ length: 18 }).map((_, f) => (
-            <mesh key={f} position={[0, -towerH / 2 + 4 + f * 4, towerD / 2 + 0.35]}>
-              <boxGeometry args={[towerW * 0.92, 0.35, 0.7]} />
-              <meshStandardMaterial color="#e7e5e4" roughness={0.5} />
-            </mesh>
-          ))}
-          {/* Soft window emissive strip for dusk */}
-          <mesh position={[0, 0, -towerD / 2 - 0.05]}>
-            <boxGeometry args={[towerW * 0.85, towerH * 0.9, 0.08]} />
-            <meshStandardMaterial
-              color="#93c5fd"
-              emissive="#fbbf24"
-              emissiveIntensity={0.15}
-              transparent
-              opacity={0.35}
-            />
-          </mesh>
-        </group>
-      ))}
-      {/* Crane hint */}
-      <mesh position={[gap * 0.5, towerH * 0.75, -8]}>
-        <cylinderGeometry args={[0.25, 0.35, towerH * 0.9, 6]} />
-        <meshStandardMaterial color="#f59e0b" metalness={0.4} roughness={0.4} />
-      </mesh>
-      <Label lm={lm} y={towerH + 8} />
-    </group>
-  );
-}
-
 function ParkKit({ lm }: { lm: PNagarLandmark }) {
   const p = latLngToWorld(lm.lat, lngSafe(lm), GROUND_Y);
   const trees = useMemo(() => {
@@ -299,8 +243,9 @@ export function IconicLandmarksLayer() {
       {PNAGAR_LANDMARKS.map((lm) => {
         switch (lm.kit) {
           case "promount_towers":
-            return <PromountKit key={lm.id} lm={lm} />;
+            return null; // drawn by PromontView, near and far
           case "park_green":
+            if (lm.id === "banagiri_park") return null; // drawn by BanagiriPark
             return <ParkKit key={lm.id} lm={lm} />;
           case "playground":
             return <PlaygroundKit key={lm.id} lm={lm} />;

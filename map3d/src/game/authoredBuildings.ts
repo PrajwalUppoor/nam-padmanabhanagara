@@ -24,4 +24,6 @@ export function authoredHeight(geometry: {lat:number;lng:number}[] | string, id?
   return width / CAFE_REFERENCE.sourceDimensions.width * CAFE_REFERENCE.sourceDimensions.height;
 }
 
-export function pipelineAsset(kind:string,mapId:string):PipelineBuilding|undefined { return (GENERATED_ASSETS as PipelineBuilding[]).find(a=>(a.kind||"building")===kind&&(a.mapId||a.buildingId)===mapId); }
+/** Placeholders whose place has since been built properly. */
+const REPLACED=new Set(["leisure_362894524"]);
+export function pipelineAsset(kind:string,mapId:string):PipelineBuilding|undefined { return REPLACED.has(mapId)?undefined:(GENERATED_ASSETS as PipelineBuilding[]).find(a=>(a.kind||"building")===kind&&(a.mapId||a.buildingId)===mapId); }

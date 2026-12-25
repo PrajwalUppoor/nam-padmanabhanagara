@@ -4,6 +4,8 @@ import { isDevegowdaKadirenahalliCorridor, roadCarriagewayWidth } from "@/game/r
 import LeafyTrees from "@/we4/LeafyTrees";
 import ParkedVehicles from "@/we4/ParkedVehicles";
 import SeasonLayer from "@/we4/SeasonLayer";
+import PromontView from "@/we4/PromontView";
+import BanagiriPark from "@/we4/BanagiriPark";
 import { roadside } from "@/we4/outer";
 import HomeLife from "@/we4/HomeLife";
 import StreetLamps from "@/we4/StreetLamps";
@@ -2039,6 +2041,8 @@ function SpaceScene({
       <AdminFog />
       <WorldCraftLayer />
       <IconicLandmarksLayer />
+      <PromontView />
+      <BanagiriPark playerRef={playerRef} />
       <StreetStallsLayer />
       <GaussianSplatLayer />
       <InteractionSystem playerRef={playerRef} />

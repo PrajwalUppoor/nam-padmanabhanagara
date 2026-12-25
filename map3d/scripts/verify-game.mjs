@@ -40,7 +40,7 @@ try {
     await check(`${label}: cached map, launcher, character asset`,async()=>{
       await page.goto(base+'/?dev=1',{waitUntil:'domcontentloaded',timeout:90000});
       await page.getByRole('button',{name:'Start story',exact:true}).waitFor();
-      const source=await page.evaluate(()=>window.__GTA_MAP__);assert.equal(source.source,'snapshot');
+      await page.waitForFunction(()=>window.__GTA_MAP__,null,{timeout:60000});const source=await page.evaluate(()=>window.__GTA_MAP__);assert.equal(source.source,'snapshot');
       const asset=await context.request.get(base+'/human.glb');assert.equal((await asset.body()).subarray(0,4).toString(),'glTF');return source;
     });
     await check(`${label}: start, mission, rendered world and traffic`,async()=>{

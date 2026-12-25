@@ -16,7 +16,8 @@ export default function SkyDome() {
       void main(){ vec3 v = normalize(d); float up = max(v.y, 0.); vec3 c = mix(haze, top, smoothstep(.02, .62, up));
         vec2 p = v.xz / (up + .18) * 1.6; float cloud = smoothstep(.46, .9, n(p)*.55 + n(p*2.3)*.3 + n(p*5.1)*.15) * smoothstep(.04, .3, up);
         c = mix(c, mix(haze, vec3(1.), .25), cloud * .55);
-        float s = max(dot(v, normalize(sun)), 0.); c += glow * (pow(s, 7.) * .16 + pow(s, 220.) * .9);
+        float s = max(dot(v, normalize(sun)), 0.); float low = 1. - smoothstep(.0, .34, sun.y / length(sun));
+        c += glow * (pow(s, 7.) * .16 + pow(s, 220.) * mix(.9, .45, low)) + mix(glow, vec3(1., .8, .5), .35) * smoothstep(.99935, .99955, s) * low * 2.2 * smoothstep(-.03, .01, v.y);
         gl_FragColor = vec4(c, 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
