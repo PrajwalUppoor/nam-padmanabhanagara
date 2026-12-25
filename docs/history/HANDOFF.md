@@ -28,6 +28,8 @@ A finished GTA-style open world of Padmanabhanagar with them and their friends: 
 ## Known faults
 Park grass shows an edge between two greens; ground patch at the north map edge; shirt-coloured patch at the waist of some kurtas; a yellow post in the park; friends' idle lean at Deepavali.
 
+Not explained: on 25 December `verify-game` failed once, stopping after 6 passes (most likely the step that walks after leaving the auto; the message was not kept). It then passed 4 times running, and that step alone 9 times. If it fails again, keep the output.
+
 ## Waiting for Prajwal
 - Which Siddhi Vinayaka temple (Banagiri or Outer Ring Road) and which Ramanjaneya temple (Gudda or a smaller one).
 - Rights to the models, voices and music in `E:\standalone_benglooru`. Until yes, ideas only.
