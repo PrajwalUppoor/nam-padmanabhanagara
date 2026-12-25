@@ -15,7 +15,7 @@ npm install
 npm run dev
 ```
 
-Open the address it prints, normally http://localhost:5173. No account, key or database is needed: the map is included. The download is large because the vehicle models are included. A computer with its own graphics card is best.
+Open the address it prints, normally http://localhost:5173. No account, key or database is needed: the map is included. For live weather, put your own OpenWeather key in `map3d/.env.local` as `VITE_OPENWEATHER_KEY=...`; that file is never uploaded. The download is large because the vehicle models are included. A computer with its own graphics card is best.
 
 ## Controls
 

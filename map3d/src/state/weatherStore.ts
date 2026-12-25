@@ -28,7 +28,8 @@ interface WeatherStore {
   fetchLiveWeather: () => Promise<void>;
 }
 
-const OPENWEATHER_API_KEY = "da8db8a5677f842a4d2273eb4a5435c3";
+/** Optional. Kept in map3d/.env.local, never in git; without it the weather stays calm and cloudy. */
+const OPENWEATHER_API_KEY: string = import.meta.env.VITE_OPENWEATHER_KEY ?? "";
 const PADMANABHANAGAR_COORDS = { lat: 12.918, lon: 77.558 };
 
 export const useWeatherStore = create<WeatherStore>((set, get) => ({
