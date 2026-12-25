@@ -217,8 +217,8 @@
     {
       "id": "ix_heal_yogananda_hospital",
       "kind": "interaction",
-      "lat": 12.9192,
-      "lng": 77.5582,
+      "lat": 12.92028,
+      "lng": 77.55984,
       "radius": 5,
       "prompt": "[F] Heal at Yogananda Hospital",
       "action": "heal"

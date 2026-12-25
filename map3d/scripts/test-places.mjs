@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { buildStreets, dressRoads } from '../src/we4/streetBuilder.ts';
+import { PLACES, counterOffer } from '../src/we4/places.ts';
+const read = p => JSON.parse(fs.readFileSync(new URL(p, import.meta.url)));
+const tex = read('../src/we4/textures.json'), map = read('../public' + read('../public/data/world/manifest.json').url);
+const city = buildStreets(map.buildings, map.roads, tex), R = 0.4;
+const named = new Map(city.rooms.filter(r => r.place).map(r => [r.place.id, r]));
+const missing = PLACES.filter(p => !named.has(p.id)).map(p => p.id); assert.deepEqual(missing, [], 'every named place can be entered');
+const things = dressRoads(map.roads, city);
+const line = (a, b, f) => { const L = Math.hypot(b.x - a.x, b.z - a.z); for (let d = 0; d <= L; d += .1) f(a.x + (b.x - a.x) * d / L, a.z + (b.z - a.z) * d / L); };
+for (const r of city.rooms) {
+  const name = r.place?.id ?? r.id, q = city.roads.nearest(r.door.x, r.door.z);
+  assert(q.d < 20 || name === 'lakshmikantha_temple', `${name}: no road near the door`); // that temple stands inside the park
+  // Walk: just off the road, straight to the door, then to the middle of the room.
+  const out = { x: r.door.x + r.n.x * Math.max(.6, r.gap - 3), z: r.door.z + r.n.z * Math.max(.6, r.gap - 3) };
+  for (const [a, b] of [[out, r.door], [r.door, r.spot]]) line(a, b, (x, z) => {
+    assert(!city.walls.resolve(x, z, R), `${name}: blocked at the way in`);
+    for (const t of things) assert(Math.hypot(t.x - x, t.z - z) > .55, `${name}: ${t.kind} in the doorway`);
+  });
+  assert(r.w * r.d >= 7, `${name}: room too small ${r.w.toFixed(1)}x${r.d.toFixed(1)}`);
+  // The rest of the front wall still stops you.
+  const p = { x: r.door.x + r.r.x * (r.opening / 2 + .15) - r.n.x * .1, z: r.door.z + r.r.z * (r.opening / 2 + .15) - r.n.z * .1 };
+  assert(city.walls.resolve(p.x, p.z, .1), `${name}: wall beside the door is not solid`);
+}
+for (const p of PLACES) { assert(city.signs.some(s => s.id === p.id), `${p.id} has a sign`); assert(p.kn && p.name); }
+const homes = city.rooms.filter(r => !r.place); assert(homes.length >= 80, `open homes ${homes.length}`);
+assert(city.openGates > 60, `open gates ${city.openGates}`);
+assert.match(counterOffer('slv', 8).reply, /in time/); assert.match(counterOffer('slv', 12).reply, /over/);
+console.log(`PASS places: ${named.size} named places and ${homes.length} homes can be walked into, ${city.openGates} open gates`);

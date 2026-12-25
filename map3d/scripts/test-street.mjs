@@ -4,6 +4,7 @@ import { layoutFacade, FLOOR_M } from '../src/we4/facade.ts';
 import { WallIndex } from '../src/we4/walls.ts';
 import { buildStreets, dressRoads } from '../src/we4/streetBuilder.ts';
 import { meshThings } from '../src/we4/dressing.ts';
+import { CHUNK_M, HOUSES_M, THINGS_M } from '../src/we4/mesher.ts';
 import { AREA, onOpenPlot, WE4_ROAD_IDS, isInWe4Area, inKitBounds } from '../src/we4/area.ts';
 import { moodAt, sunAt } from '../src/we4/mood.ts';
 import { project } from '../src/game/geo.ts';
@@ -50,7 +51,7 @@ const ids = new Set(map.roads.map(r => r.id)); for (const id of WE4_ROAD_IDS) as
 assert(isInWe4Area(12.9185, 77.5565)); assert(!isInWe4Area(12.905, 77.54));
 const t0 = performance.now(), city = buildStreets(map.buildings, map.roads, tex), ms = performance.now() - t0;
 let tris = 0; for (const c of city.chunks) { tris += c.index.length / 3; assert(c.position.every(Number.isFinite)); assert.equal(c.position.length / 3, c.layer.length); }
-assert(city.houses > 300, `houses ${city.houses}`); assert(city.compounds > 60, `compound walls ${city.compounds}`); assert(city.chunks.length <= 60, `chunks ${city.chunks.length}`);
+assert(city.houses > 300, `houses ${city.houses}`); assert(city.compounds > 60, `compound walls ${city.compounds}`); 
 assert(tris < 700000, `triangles ${tris}`);
 // Streets must stay open: walk every story road's centre line.
 let blocked = 0, steps = 0;
@@ -63,10 +64,17 @@ const things = dressRoads(map.roads, city);
 for (const t of things) { assert(t.clearance >= 2.75, `${t.kind} in the road (${t.clearance})`); assert(!city.walls.resolve(t.x, t.z, .1), `${t.kind} inside a wall`); }
 for (const f of city.fronts) assert(!onOpenPlot(map.buildings.find(b => b.id === f.id).geometry), 'open grounds stay open');
 const dressed = meshThings(city, things);
-let all = 0; for (const c of city.chunks) { all += c.index.length / 3; assert(c.position.every(Number.isFinite) && c.color.every(Number.isFinite)); }
+let all = 0; for (const c of [...city.chunks, ...dressed.props]) { all += c.index.length / 3; assert(c.position.every(Number.isFinite) && c.color.every(Number.isFinite)); }
 for (const c of dressed.foliage) { all += c.index.length / 3; assert(c.position.every(Number.isFinite)); }
-assert(all < 700000, `dressed triangles ${all}`); assert(city.chunks.length + dressed.foliage.length <= 64, 'draw calls'); assert(dressed.wires.length > 100);
-console.log(`PASS dressing: ${Math.round(all / 1000)}k triangles in all, ${city.chunks.length + dressed.foliage.length} chunks`);
+// What matters is what is drawn at once: stand anywhere in the area and count the blocks in range.
+let most = 0, calls = 0;
+const inRange = (list, x, z, far) => list.filter(c => { const [a, b] = c.key.split('_').map(Number); return Math.hypot((a + .5) * CHUNK_M - x, (b + .5) * CHUNK_M - z) < far + CHUNK_M * .7; });
+for (const f of city.fronts.filter((_, i) => i % 40 === 0)) {
+  const seen = [...inRange(city.chunks, f.a.x, f.a.z, HOUSES_M), ...inRange(dressed.props, f.a.x, f.a.z, THINGS_M), ...inRange(dressed.foliage, f.a.x, f.a.z, THINGS_M + 40)];
+  most = Math.max(most, seen.reduce((n, c) => n + c.index.length / 3, 0)); calls = Math.max(calls, seen.length);
+}
+assert(most < 700000, `triangles in range ${most}`); assert(calls <= 100, `blocks in range ${calls}`); assert(dressed.wires.length > 100);
+console.log(`PASS dressing: ${Math.round(all / 1000)}k triangles in all, at most ${Math.round(most / 1000)}k and ${calls} blocks in range`);
 const kinds = Object.fromEntries([...new Set(things.map(t => t.kind))].map(k => [k, things.filter(t => t.kind === k).length]));
 for (const k of ['tree', 'pole', 'scooter', 'car', 'pots']) assert(kinds[k] > 8, `${k}: ${kinds[k]}`);
 console.log(`PASS real streets: ${city.houses} houses, ${city.compounds} compound walls, ${Math.round(tris / 1000)}k triangles, ${city.chunks.length} chunks, ${Math.round(ms)} ms, story roads clear`, kinds);

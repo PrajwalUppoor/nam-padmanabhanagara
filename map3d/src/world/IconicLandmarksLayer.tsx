@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import { WorldLabel as Html } from "@/components/WorldLabel";
 import * as THREE from "three";
 import { isInWe4Area } from "@/we4/area";
+import { PLACES } from "@/we4/places";
 import { PNAGAR_LANDMARKS, type PNagarLandmark } from "@/game/pnagarLandmarks";
 import { latLngToWorld } from "./geoWorld";
 import { GROUND_Y } from "@/game/vehicles";
@@ -304,6 +305,7 @@ export function IconicLandmarksLayer() {
           case "playground":
             return <PlaygroundKit key={lm.id} lm={lm} />;
           case "hospital_block":
+            if (PLACES.some((q) => q.id === lm.id.replace("_hospital", ""))) return null; // a real building you can enter
             return <HospitalKit key={lm.id} lm={lm} />;
           case "petrol_bunk":
             return <PetrolKit key={lm.id} lm={lm} />;

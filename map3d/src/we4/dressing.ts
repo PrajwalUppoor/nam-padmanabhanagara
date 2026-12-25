@@ -1,15 +1,16 @@
 import { seeded } from "./random.ts";
+import { Mesher, type Chunk } from "./mesher.ts";
 import type { City, Thing } from "./streetBuilder.ts";
 
 export type CardChunk = { key: string; position: number[]; normal: number[]; uv: number[]; color: number[]; index: number[] };
 /** wires: pairs of points. shadows: soft patches on the ground as x, z, half width, half length, yaw, leafy(1)/plain(0). */
-export type Dressing = { foliage: CardChunk[]; wires: number[]; shadows: number[]; things: Thing[] };
+export type Dressing = { props: Chunk[]; foliage: CardChunk[]; wires: number[]; shadows: number[]; things: Thing[] };
 const SCOOTERS = [[0.75, 0.75, 0.78], [0.12, 0.12, 0.14], [0.5, 0.07, 0.07], [0.1, 0.2, 0.42], [0.7, 0.62, 0.42]];
 const COVERS = [[0.78, 0.8, 0.86], [0.62, 0.62, 0.6], [0.3, 0.42, 0.62], [0.72, 0.66, 0.55]];
 const NEUTRAL = "wall_white";
 
 export function meshThings(city: City, things: Thing[], base = 0): Dressing {
-  const m = city.mesher, cards = new Map<string, CardChunk>(), wires: number[] = [], shadows: number[] = [];
+  const m = new Mesher(city.tex), cards = new Map<string, CardChunk>(), wires: number[] = [], shadows: number[] = [];
   for (const t of things) {
     m.at(t.x, t.z);
     const r = seeded(`t${t.seed}`), s = Math.sin(t.yaw), c = Math.cos(t.yaw);
@@ -108,5 +109,5 @@ export function meshThings(city: City, things: Thing[], base = 0): Dressing {
       wires.push(p.x + (q.x - p.x) * f + ox, base + y - Math.sin(f * Math.PI) * d * 0.03, p.z + (q.z - p.z) * f + oz);
     }
   });
-  return { foliage: [...cards.values()], wires, shadows, things };
+  return { props: [...m.chunks.values()], foliage: [...cards.values()], wires, shadows, things };
 }

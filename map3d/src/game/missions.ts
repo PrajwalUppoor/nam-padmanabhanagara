@@ -117,7 +117,7 @@ export const STARTER_MISSIONS: Mission[] = [
     objectives: [
       {
         id: "loki_1",
-        text: "Find Loki's shady smoke spot tucked in the alley behind Deve Gowda flyover",
+        text: "Find Loki's shady smoke spot tucked in the road parallel to Agrasen Hospital",
         kind: "reach",
         targetLat: loki.lat,
         targetLng: loki.lng,

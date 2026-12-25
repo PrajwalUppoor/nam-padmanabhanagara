@@ -71,3 +71,9 @@ Rajyotsava; "nam area".
 10. **Dandiya Night**, **Vaikunta Ekadashi queue**, **Jatre** - calendar events.
 11. **To-Let** - find a home in Kanaka Layout.
 12. **Holla!** - shout while cycling past the tuition centre.
+13. **Not On My Street** (user's request, 25 Dec) - people dump garbage in empty
+    sites and on the roadside; the hero hates it and teaches them a lesson.
+    Catch someone in the act, chase them, make them carry it back and put it in
+    the collection auto. Repeat offenders get woken by the auto's song at 6 AM.
+    Lessons are embarrassing, not violent. The cleaned spot gets a rangoli and
+    stays clean.

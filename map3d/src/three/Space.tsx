@@ -1,7 +1,7 @@
 import { palmCrownGeometry } from "./palmGeometry";
 import { AuthoredBuilding, PipelineReplacement } from "./AuthoredBuilding";
 import StreetKit from "@/we4/StreetKit";
-import { getCity } from "@/we4/city";
+import { getCity, isAuthoredHere } from "@/we4/city";
 import { isInWe4Area, onOpenPlot } from "@/we4/area";
 import { hasAuthoredBuilding, pipelineAsset } from "@/game/authoredBuildings";
 import React, { useEffect, useState, useMemo, useRef } from "react";
@@ -2259,7 +2259,7 @@ function SpaceScene({
         // Skip buildings spawned inside empty playgrounds/parks
         if (onOpenPlot(geom)) return;
         // The street kit draws the friends' streets.
-        if (city.ids.has(String(bld.id)) && !hasAuthoredBuilding(bld.id)) return;
+        if (city.ids.has(String(bld.id)) && !isAuthoredHere(String(bld.id))) return;
 
         const cx = xSum / geom.length;
         const cz = -ySum / geom.length;

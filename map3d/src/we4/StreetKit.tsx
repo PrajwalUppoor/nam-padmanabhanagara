@@ -1,8 +1,11 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import info from "./textures.json";
 import { AREA } from "./area";
 import { VERGE_Y, type DressedCity } from "./city";
+import { CHUNK_M, HOUSES_M, THINGS_M } from "./mesher";
+import PlaceSigns from "./PlaceSigns";
 import { seeded } from "./random";
 import { toWorld } from "./streetBuilder";
 
@@ -85,6 +88,8 @@ function shadowTexture() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
+const block = (c: Parameters<typeof toGeometry>[0] & { key: string }) => { const [x, z] = c.key.split("_").map(Number); return { key: c.key, x: (x + 0.5) * CHUNK_M, z: (z + 0.5) * CHUNK_M, g: toGeometry(c) }; };
+
 export default function StreetKit({ city }: { city: DressedCity }) {
   const kit = useMemo(() => {
     const photos = { value: makePhotoArray() as THREE.Texture }, photo = photoMaterial(photos), leaves = new THREE.MeshLambertMaterial({ vertexColors: true, color: "#47603a", side: THREE.DoubleSide, alphaTest: 0.5 });
@@ -93,7 +98,7 @@ export default function StreetKit({ city }: { city: DressedCity }) {
       float nearby = length(vViewPosition); if (nearby < 7. && fract(sin(dot(gl_FragCoord.xy, vec2(12.99, 78.23))) * 43758.5) > (nearby - 4.) / 3.) discard;`); };
     const shade = new THREE.MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false }), wire = new THREE.LineBasicMaterial({ color: "#1d1b1e" });
     const wires = new THREE.BufferGeometry(); wires.setAttribute("position", new THREE.Float32BufferAttribute(city.wires, 3));
-    return { photos, photo, leaves, shade, wire, wires, verge: vergeGeometry(), shadows: shadowGeometry(city.shadows), solid: city.chunks.map((c) => ({ key: c.key, g: toGeometry(c) })), foliage: city.foliage.map((c) => ({ key: c.key, g: toGeometry(c) })) };
+    return { photos, photo, leaves, shade, wire, wires, verge: vergeGeometry(), shadows: shadowGeometry(city.shadows), solid: city.chunks.map(block), props: city.props.map(block), foliage: city.foliage.map(block) };
   }, [city]);
 
   useEffect(() => {
@@ -106,12 +111,19 @@ export default function StreetKit({ city }: { city: DressedCity }) {
     return () => { live = false; };
   }, [kit]);
 
+  // Only blocks near the camera are drawn; the haze hides the rest.
+  const near = useRef<{ mesh: THREE.Mesh; x: number; z: number; far: number }[]>([]);
+  const track = (c: { x: number; z: number }, far: number) => (mesh: THREE.Mesh | null) => { if (!mesh) return; const e = { mesh, x: c.x, z: c.z, far }; near.current.push(e); return () => { near.current = near.current.filter((q) => q !== e); }; };
+  useFrame(({ camera }) => { for (const e of near.current) e.mesh.visible = Math.hypot(e.x - camera.position.x, e.z - camera.position.z) < e.far + CHUNK_M * 0.7; });
+
   return (
     <group name="we4-streets">
       <mesh geometry={kit.verge} material={kit.photo} />
       <mesh geometry={kit.shadows} material={kit.shade} renderOrder={1} />
-      {kit.solid.map((c) => <mesh key={c.key} geometry={c.g} material={kit.photo} />)}
-      {kit.foliage.map((c) => <mesh key={c.key} geometry={c.g} material={kit.leaves} />)}
+      {kit.solid.map((c) => <mesh ref={track(c, HOUSES_M)} key={c.key} geometry={c.g} material={kit.photo} />)}
+      {kit.props.map((c) => <mesh ref={track(c, THINGS_M)} key={c.key} geometry={c.g} material={kit.photo} />)}
+      {kit.foliage.map((c) => <mesh ref={track(c, THINGS_M + 40)} key={c.key} geometry={c.g} material={kit.leaves} />)}
+      <PlaceSigns signs={city.signs} />
       <lineSegments geometry={kit.wires} material={kit.wire} />
     </group>
   );

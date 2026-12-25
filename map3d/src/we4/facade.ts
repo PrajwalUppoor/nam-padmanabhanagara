@@ -13,13 +13,13 @@ const WINDOWS: readonly (readonly [string, number, number])[] = [
 ];
 const BALCONIES = ["balc_scroll", "balc_purple", "balc_grill", "balc_baluster", "balc_plain"] as const;
 
-export function layoutFacade({ id, widthM: W, levels }: { id: string; widthM: number; levels: number }): FacadePiece[] {
+export function layoutFacade({ id, widthM: W, levels, open }: { id: string; widthM: number; levels: number; /** The street floor is a doorway you can walk through. */ open?: boolean }): FacadePiece[] {
   const r = seeded(id), H = levels * FLOOR_M, out: FacadePiece[] = [];
   out.push({ kind: "wall", x: 0, y: 0, w: W, h: H, tex: pick(r, WALLS) });
   const win = pick(r, WINDOWS), balcony = pick(r, BALCONIES), caged = r() < 0.25;
 
   let firstFloor = 1;
-  if (levels >= 3 && W >= 8.5 && W <= 14 && r() < 0.16) {
+  if (!open && levels >= 3 && W >= 8.5 && W <= 14 && r() < 0.16) {
     const w = Math.min(10.5, W - 0.3), h = (8.2 * w) / 10.5;
     out.push({ kind: "stairs", x: (W - w) / 2, y: 0, w, h, tex: "front_stairs" });
     firstFloor = Math.ceil(h / FLOOR_M);
@@ -31,7 +31,7 @@ export function layoutFacade({ id, widthM: W, levels }: { id: string; widthM: nu
     const s = Math.min(1, (cw - 0.3) / ww, maxH / hh);
     if (s > 0.35) out.push({ kind: "window", x: c * cw + (cw - ww * s) / 2, y, w: ww * s, h: hh * s, tex });
   };
-  if (firstFloor === 1) {
+  if (firstFloor === 1 && !open) {
     const doorCol = Math.floor(r() * cols), porch = cw >= 2.4 && r() < 0.5;
     const dw = Math.min(porch ? 1.8 : 1.1, W - 0.3), dh = porch ? 2.3 : 2.1;
     for (let c = 0; c < cols; c++) {

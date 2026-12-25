@@ -1,6 +1,6 @@
 /** Collision against real wall lines, at any angle. Ground plane is x/z, in metres. */
 export type P = { x: number; z: number };
-type Wall = { pts: P[]; closed: boolean; half: number; top: number };
+export type Wall = { pts: P[]; closed: boolean; half: number; top: number };
 const CELL = 16;
 
 export function nearestOnSegment(x: number, z: number, a: P, b: P): { x: number; z: number; d: number; t: number } {
@@ -21,10 +21,10 @@ export function insidePolygon(x: number, z: number, pts: P[]): boolean {
 export class WallIndex {
   private cells = new Map<string, Wall[]>();
 
-  addPolygon(pts: P[], top = Infinity) { this.add({ pts, closed: true, half: 0, top }); }
+  addPolygon(pts: P[], top = Infinity) { return this.add({ pts, closed: true, half: 0, top }); }
   addSegment(a: P, b: P, half: number, top = Infinity) { this.add({ pts: [a, b], closed: false, half, top }); }
 
-  private add(w: Wall) {
+  private add(w: Wall): Wall {
     const xs = w.pts.map((p) => p.x), zs = w.pts.map((p) => p.z);
     // Padded so a single cell lookup finds everything within reach.
     const pad = 2 + w.half;
@@ -33,6 +33,7 @@ export class WallIndex {
         const k = `${cx}_${cz}`, list = this.cells.get(k);
         if (list) list.push(w); else this.cells.set(k, [w]);
       }
+    return w;
   }
 
   /** True if a house or long wall (not a pole, tree or parked bike) is here. Used to keep the camera outside. */
