@@ -1,5 +1,6 @@
 import { ShapeUtils, Vector2 } from "three";
 import { project } from "../game/geo.ts";
+import { roadCarriagewayWidth } from "../game/roadWidth.ts";
 import { AREA, inKitBounds, isInWe4Area, onOpenPlot, PARKS, parseGeometry, WE4_ROAD_IDS, type LatLng } from "./area.ts";
 import { FLOOR_M, layoutFacade } from "./facade.ts";
 import { pick, seeded } from "./random.ts";
@@ -21,12 +22,12 @@ const FOOT_ROADS = ["footway", "path", "steps", "cycleway", "pedestrian"];
 export const toWorld = (p: LatLng): P => { const q = project(p.lat, p.lng); return { x: q.x, z: -q.y }; };
 
 class RoadIndex {
-  private cells = new Map<string, { a: P; b: P }[]>();
-  add(a: P, b: P) {
+  private cells = new Map<string, { a: P; b: P; half: number }[]>();
+  add(a: P, b: P, half = 2.75) {
     const pad = 20, C = 20;
     for (let cx = Math.floor((Math.min(a.x, b.x) - pad) / C); cx <= Math.floor((Math.max(a.x, b.x) + pad) / C); cx++)
       for (let cz = Math.floor((Math.min(a.z, b.z) - pad) / C); cz <= Math.floor((Math.max(a.z, b.z) + pad) / C); cz++) {
-        const k = `${cx}_${cz}`, l = this.cells.get(k); if (l) l.push({ a, b }); else this.cells.set(k, [{ a, b }]);
+        const k = `${cx}_${cz}`, l = this.cells.get(k); if (l) l.push({ a, b, half }); else this.cells.set(k, [{ a, b, half }]);
       }
   }
   /** Map footprints sometimes overlap the tarmac: cut them back to `keep` metres from each centre line. */
@@ -62,10 +63,16 @@ class RoadIndex {
     return pts;
   }
   /** Nearest road centre line within 20 m. */
+  /** Metres from the edge of the tarmac; negative means standing on it. */
+  edge(x: number, z: number) {
+    let best = Infinity;
+    for (const s of this.cells.get(`${Math.floor(x / 20)}_${Math.floor(z / 20)}`) ?? []) best = Math.min(best, nearestOnSegment(x, z, s.a, s.b).d - s.half);
+    return best;
+  }
   nearest(x: number, z: number) {
-    let best = { x: 0, z: 0, d: Infinity };
+    let best = { x: 0, z: 0, d: Infinity, half: 2.75 };
     for (const s of this.cells.get(`${Math.floor(x / 20)}_${Math.floor(z / 20)}`) ?? []) {
-      const q = nearestOnSegment(x, z, s.a, s.b); if (q.d < best.d) best = q;
+      const q = nearestOnSegment(x, z, s.a, s.b); if (q.d < best.d) best = { ...q, half: s.half };
     }
     return best;
   }
@@ -96,7 +103,7 @@ export function buildStreets(buildings: any[], roads: any[], tex: TextureInfo, o
   for (const road of roads) {
     if (FOOT_ROADS.includes(road.road_type)) continue;
     const g = parseGeometry(road.geometry); if (!g.some((p) => isInWe4Area(p.lat, p.lng))) continue;
-    const pts = g.map(toWorld); for (let i = 1; i < pts.length; i++) index.add(pts[i - 1], pts[i]);
+    const pts = g.map(toWorld); for (let i = 1; i < pts.length; i++) index.add(pts[i - 1], pts[i], roadCarriagewayWidth(road) / 2);
   }
   const homes: { b: any; pts: P[]; levels: number; solid: Wall }[] = [];
   for (const b of buildings) {
@@ -259,7 +266,7 @@ function paintKerbs(roads: any[], city: City, ways: { a: P; b: P; half: number }
     // Junctions stay open: no stones where another road runs through.
     const box = { x0: Math.min(...pts.map((p) => p.x)) - 9, x1: Math.max(...pts.map((p) => p.x)) + 9, z0: Math.min(...pts.map((p) => p.z)) - 9, z1: Math.max(...pts.map((p) => p.z)) + 9 }, near: [P, P][] = [];
     for (const o of lines) if (o.id !== id) for (let i = 1; i < o.pts.length; i++) { const a = o.pts[i - 1], b = o.pts[i]; if (Math.max(a.x, b.x) > box.x0 && Math.min(a.x, b.x) < box.x1 && Math.max(a.z, b.z) > box.z0 && Math.min(a.z, b.z) < box.z1) near.push([a, b]); }
-    const half = (Number(r.width) || 5) / 2 + 0.1, open = median ? 6.5 : half + 2.2; let n = 0;
+    const half = roadCarriagewayWidth(r) / 2 + 0.1, open = median ? 6.5 : half + 2.2; let n = 0;
     for (let i = 1; i < pts.length; i++) {
       const a = pts[i - 1], b = pts[i], L = Math.hypot(b.x - a.x, b.z - a.z), tx = (b.x - a.x) / L, tz = (b.z - a.z) / L;
       for (let d = 0.5; d < L; d += 1, n++) for (const s of median ? [0] : [-1, 1]) {
@@ -285,9 +292,9 @@ export function dressRoads(roads: any[], city: City): Thing[] {
       if (city.walls.resolve(px, pz, rad)) return false;
       // Keep every way in clear.
       if (ways.some((w) => nearestOnSegment(px, pz, w.a, w.b).d < rad + w.half)) return false;
-      clearance = Math.min(clearance, city.roads.nearest(px, pz).d - rad);
+      clearance = Math.min(clearance, city.roads.edge(px, pz) - rad);
     }
-    if (clearance < 2.75) return false;
+    if (clearance < 0) return false;
     if (out.some((t) => Math.hypot(t.x - x, t.z - z) < half + HALF_LENGTH[t.kind] + rad + RADIUS[t.kind] + 0.3)) return false;
     out.push({ kind, x, z, yaw, size, seed, clearance }); return true;
   };
@@ -303,7 +310,7 @@ export function dressRoads(roads: any[], city: City): Thing[] {
         const side = r() < 0.5 ? -1 : 1, seed = Math.floor(r() * 1e6), roll = r();
         const kind: ThingKind = along % 13 === 0 ? "pole" : along % 4 === 1 && roll < leafy ? "tree" : roll < 0.15 ? "scooter" : roll < 0.24 ? "car" : roll < 0.5 ? "pots" : "tree";
         if (kind === "tree" && along % 4 !== 1) continue;
-        const start = 2.8 + RADIUS[kind];
+        const start = roadCarriagewayWidth(road) / 2 + 0.05 + RADIUS[kind];
         for (const s of [side, -side]) {
           let done = false;
           for (const off of [start + r() * 0.5, start]) {

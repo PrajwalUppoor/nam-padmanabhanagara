@@ -11,8 +11,9 @@ const SPOTS = [
   { kind: "coconut", lat: 12.9183, lng: 77.55555 }, { kind: "coconut", lat: 12.9166, lng: 77.5596 },
   { kind: "tea", lat: 12.91925, lng: 77.55805 }, { kind: "scrap", lat: 12.9157, lng: 77.5620 },
 ] as const;
-export function verge(city: DressedCity, at: { lat: number; lng: number }, off: number) {
-  const p = toWorld(at), q = city.roads.nearest(p.x, p.z) as { x: number; z: number; d: number }; if (!Number.isFinite(q.d)) return null;
+export function verge(city: DressedCity, at: { lat: number; lng: number }, beyond: number) {
+  const p = toWorld(at), q = city.roads.nearest(p.x, p.z)  as { x: number; z: number; d: number; half: number }; if (!Number.isFinite(q.d)) return null;
+  const off = q.half + beyond;
   const L = Math.hypot(p.x - q.x, p.z - q.z) || 1, nx = L < 0.05 ? 1 : (p.x - q.x) / L, nz = L < 0.05 ? 0 : (p.z - q.z) / L;
   for (const side of [1, -1]) for (const slide of [0, 2, -2, 4, -4, 7, -7]) {
     const x = q.x + nx * off * side - nz * slide, z = q.z + nz * off * side + nx * slide;
@@ -22,7 +23,7 @@ export function verge(city: DressedCity, at: { lat: number; lng: number }, off: 
 }
 
 export default function StreetCorners({ city }: { city: DressedCity }) {
-  const spots = useMemo(() => SPOTS.flatMap((s) => { const at = verge(city, s, 4); if (at) city.walls.addSegment({ x: at.x, z: at.z }, { x: at.x, z: at.z }, 0.55, GROUND_Y + 1); return at ? [{ ...s, ...at }] : []; }), [city]);
+  const spots = useMemo(() => SPOTS.flatMap((s) => { const at = verge(city, s, 1.3); if (at) city.walls.addSegment({ x: at.x, z: at.z }, { x: at.x, z: at.z }, 0.55, GROUND_Y + 1); return at ? [{ ...s, ...at }] : []; }), [city]);
   const kolams = useMemo(() => {
     const homes = city.rooms.filter((r) => r.kind === "home" && seeded(`${r.id}:kolam`)() < 0.55), m = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: rangoliTexture(), transparent: true, depthWrite: false, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -3 }), homes.length), o = new THREE.Object3D();
     homes.forEach((r, i) => { const k = seeded(`${r.id}:kolam2`), out = Math.max(0.9, Math.min(r.gap - 3.3, 6)); o.position.set(r.door.x + r.n.x * out, GROUND_Y + 0.012, r.door.z + r.n.z * out); o.rotation.y = k() * 6; o.scale.setScalar(0.8 + k() * 0.7); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, new THREE.Color().setHSL(k(), 0.35 * k(), 0.86)); });

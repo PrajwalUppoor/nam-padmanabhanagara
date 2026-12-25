@@ -113,9 +113,13 @@ export class StreetLife {
       const spot = a.spot!, home = this.nearestS(a.lane, spot), v = a.stage === "bring" ? a.pace : 2.3;
       if (Math.abs(a.s - home) > 0.6) { a.s += Math.sign(home - a.s) * v * dt; go(along(a.lane, a.s, 1.2), v * 1.35); a.speed = v; a.mode = a.held ? "carry" : "walk"; if (a.stage === "bring") a.age = Math.min(a.age, 60); return; }
       if (go(spot, v) > 0.75 && (a.next -= dt) > -9) return;
-      a.speed = 0; a.next = 1.6;
-      if (a.stage === "bring") { a.held = false; this.actors.push({ ...a, id: `bag${this.n++}`, role: "bag", x: spot.x, z: spot.z, say: null, mode: "idle", gone: false, stage: "", held: false }); this.speak(a, this.pick(DUMP)); a.stage = "dumped"; a.mode = "idle"; }
-      else { const bag = this.bagAt(spot); if (bag) bag.stage = "done"; a.held = true; a.mode = "carry"; a.stage = "leave"; a.pace = 1.4; a.gone = true; a.age = 0; this.cleaned++; this.rangoli.push({ ...spot }); this.speak(a, "Sorry guru. Kasa gaadi ge ne haaktini.", 4.5); }
+      a.speed = 0;
+      // Caught: stand there and say sorry first, so the lesson is seen.
+      if (a.stage === "return") { a.stage = "sorry"; a.mode = "sorry"; a.next = 1.6; return; }
+      a.next = 1.6;
+      a.held = false; this.actors.push({ ...a, id: `bag${this.n++}`, role: "bag", x: spot.x, z: spot.z, say: null, mode: "idle", gone: false, stage: "", held: false }); this.speak(a, this.pick(DUMP)); a.stage = "dumped"; a.mode = "idle";
+    } else if (a.stage === "sorry") {
+      a.speed = 0; if ((a.next -= dt) <= 0) { const spot = a.spot!, bag = this.bagAt(spot); if (bag) bag.stage = "done"; a.held = true; a.mode = "carry"; a.stage = "leave"; a.pace = 1.4; a.gone = true; a.age = 0; this.cleaned++; this.rangoli.push({ ...spot }); this.speak(a, "Sorry guru. Kasa gaadi ge ne haaktini.", 4.5); }
     } else if (a.stage === "dumped") { a.speed = 0; if ((a.next -= dt) <= 0) { a.stage = "leave"; a.gone = true; a.age = 0; a.mode = "walk"; a.pace = 1.45; } }
     else if (a.stage === "leave" && !a.held && d < 14) { a.stage = "flee"; a.gone = false; a.mode = "run"; a.pace = 5.2; this.speak(a, this.pick(CAUGHT)); const f = along(a.lane, a.s + 3), b = along(a.lane, a.s - 3); a.dir = dist(f, me) > dist(b, me) ? 1 : -1; }
     else if (a.stage === "flee" && d > 45) { a.stage = "leave"; a.gone = true; a.age = 0; a.mode = "walk"; a.pace = 1.45; }

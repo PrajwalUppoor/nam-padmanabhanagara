@@ -18,7 +18,7 @@ await withGame(async ({ page, errors }) => {
   await visit('fighter', 1.5, 1.6); await sleep(500); assert.match(await near() ?? '', /Stop the fight/); await F(); await sleep(500); await shot('stopped'); assert(await page.evaluate(() => !window.__WE4_LIFE__.actors.some(a => a.mode === 'film')), 'phones down');
   if (!await page.evaluate(() => window.__WE4_LIFE__.actors.some(a => a.role === 'litterer'))) await start('litter'); await visit('litterer', 5, .7); await sleep(500); await shot('carrying');
   await page.waitForFunction(() => window.__WE4_LIFE__.actors.some(a => a.role === 'bag'), null, { timeout: 20000 }); await sleep(400); await shot('dumped');
-  let ok = false; for (let i = 0; i < 12 && !ok; i++) { await visit('litterer', 1); await sleep(160); if (/pick it up/.test(await near() ?? '')) { await F(); ok = await page.evaluate(() => window.__WE4_LIFE__.actors.some(a => a.stage === 'return')); } }
+  let ok = false; for (let i = 0; i < 12 && !ok; i++) { await visit('litterer', 1); await sleep(160); if (/pick it up/.test(await near() ?? '')) { await F(); ok = await page.evaluate(() => window.__WE4_LIFE__.actors.some(a => ['return', 'sorry'].includes(a.stage))); } }
   assert(ok, 'caught'); await shot('caught'); await page.waitForFunction(() => window.__WE4_LIFE__.cleaned > 0, null, { timeout: 25000 });
   await page.evaluate(async () => { const { unproject } = await import('/src/game/geo.ts'), p = window.__WE4_LIFE__.rangoli[0], c = unproject(p.x + 1.5, -(p.z + 2.5)); window.__GTA_TOUR__(c.lat, c.lng, .5); }); await sleep(900); await shot('rangoli');
   assert.deepEqual(errors, []); console.log('PASS street scenes: deals, filmed fight stopped, garbage picked up');

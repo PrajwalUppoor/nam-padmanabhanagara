@@ -7,6 +7,7 @@ import { meshThings } from '../src/we4/dressing.ts';
 import { CHUNK_M, HOUSES_M, THINGS_M } from '../src/we4/mesher.ts';
 import { AREA, onOpenPlot, WE4_ROAD_IDS, isInWe4Area, inKitBounds } from '../src/we4/area.ts';
 import { moodAt, sunAt } from '../src/we4/mood.ts';
+import { roadCarriagewayWidth } from '../src/game/roadWidth.ts';
 import { project } from '../src/game/geo.ts';
 const tex = JSON.parse(fs.readFileSync(new URL('../src/we4/textures.json', import.meta.url)));
 const names = new Set(tex.layers.map(l => l.name));
@@ -61,7 +62,12 @@ assert.equal(blocked, 0, `${blocked}/${steps} m of story road blocked`);
 // No house may reach over any lane in the area, not just the story roads.
 for (const f of city.fronts) assert(f.gap > 3.2, `${f.id} front ${f.gap} m from the centre line`);
 const things = dressRoads(map.roads, city);
-for (const t of things) { assert(t.clearance >= 2.75, `${t.kind} in the road (${t.clearance})`); assert(!city.walls.resolve(t.x, t.z, .1), `${t.kind} inside a wall`); }
+// Measured here from the raw map and the width each road is really drawn at, not from the builder's own numbers.
+const tarmac = []; for (const r of map.roads) { if (['footway', 'path', 'steps', 'cycleway', 'pedestrian'].includes(r.road_type)) continue; const g = (typeof r.geometry === 'string' ? JSON.parse(r.geometry) : r.geometry).map(p => { const q = project(p.lat, p.lng); return { x: q.x, z: -q.y }; }), half = roadCarriagewayWidth(r) / 2; for (let i = 1; i < g.length; i++) tarmac.push([g[i - 1], g[i], half]); }
+const offTarmac = (x, z) => { let m = Infinity; for (const [a, b, half] of tarmac) { const dx = b.x - a.x, dz = b.z - a.z, k = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1))); m = Math.min(m, Math.hypot(a.x + dx * k - x, a.z + dz * k - z) - half); } return m; };
+const onRoad = things.filter(t => offTarmac(t.x, t.z) < 0); assert.equal(onRoad.length, 0, `${onRoad.length} things stand on the tarmac, first ${JSON.stringify(onRoad[0])}`);
+if (process.env.HOUSES) { const h = city.chunks.length && map.buildings.filter(b => city.ids.has(b.id)), bad = {}; for (const f of city.fronts) { const w = f.gap; bad[w < 5 ? '<5' : w < 11 ? '5-11' : '11+'] = (bad[w < 5 ? '<5' : w < 11 ? '5-11' : '11+'] ?? 0) + 1; } console.log('fronts by gap', bad, h.length); }
+for (const t of things) { assert(!city.walls.resolve(t.x, t.z, .1), `${t.kind} inside a wall`); }
 for (const f of city.fronts) assert(!onOpenPlot(map.buildings.find(b => b.id === f.id).geometry), 'open grounds stay open');
 const dressed = meshThings(city, things);
 let all = 0; for (const c of [...city.chunks, ...dressed.props]) { all += c.index.length / 3; assert(c.position.every(Number.isFinite) && c.color.every(Number.isFinite)); }
