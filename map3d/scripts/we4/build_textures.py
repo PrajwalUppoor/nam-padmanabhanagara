@@ -32,13 +32,22 @@ def seamless(a, band=.22):
         o[-k:] = o[-k:] * (1 - r) + np.roll(o, 0, 0)[:k][::-1] * r
         out = np.moveaxis(o, 0, ax)
     return out
+# The clean part of each wall (left, top, right, bottom); the rest shows roof edges, pipes and cracks that would repeat every few metres.
+CLEAN = {'wall_ochre': (.12, .52, .66, .90), 'wall_pink': (.02, .53, .60, .79), 'wall_yellow': (.62, .06, .97, .94), 'wall_slate': (.08, .05, .92, .60), 'wall_cream': (.36, .06, .94, .94), 'wall_white': (.06, .04, .96, .96), 'wall_stain': (.30, .06, .92, .94)}
+def patch(a, box):
+    """Plaster with the colour and grain of the clean patch, its marks scattered afresh: it tiles with no seam and nothing to recognise."""
+    x0, y0, x1, y1 = (int(v * N) for v in box); q = a[y0:y1, x0:x1]; mean = q.mean((0, 1)); q = q - mean
+    h, w = q.shape[:2]; win = np.outer(np.hanning(h), np.hanning(w))[..., None]; big = np.zeros((N, N, 3)); big[:h, :w] = q * win
+    f = np.fft.fft2(big, axes=(0, 1)); r = np.fft.fft2(np.random.default_rng(int(x0 + 7 * y1)).normal(size=(N, N))); f[0, 0] = 0
+    out = np.real(np.fft.ifft2(f * (r / np.maximum(np.abs(r), 1e-9))[..., None], axes=(0, 1))); out -= out.mean((0, 1))
+    return mean + np.clip(out / max(out.std(), 1e-6), -2.2, 2.2) * min(q.std(), .045)
 layers = []; n = len(spec['crops']); sheet = np.zeros((-(-n // COLS) * N, COLS * N, 3))
 for i, c in enumerate(spec['crops']):
     a = rectify(picture(c['src']), c['quad']); k = c['kind']
     if k in ('wall', 'ground'):
         a = flatten(a, .9)
         a = expose(a, {'road': .34, 'slabs': .46, 'dirt': .40, 'bark': .30, 'wall_slate': .33, 'wall_stone': .42}.get(c['name'], .68), .9)
-        a = seamless(a)
+        a = patch(a, CLEAN[c['name']]) if c['name'] in CLEAN else seamless(a)
     else: a = expose(flatten(a, .35), .50, .55)
     a = np.clip(a, 0, 1); y, x = divmod(i, COLS); sheet[y*N:(y+1)*N, x*N:(x+1)*N] = a
     r, g, b = (a.mean((0, 1)) * 255).round().astype(int)

@@ -4,6 +4,8 @@ import { isDevegowdaKadirenahalliCorridor, roadCarriagewayWidth } from "@/game/r
 import LeafyTrees from "@/we4/LeafyTrees";
 import ParkedVehicles from "@/we4/ParkedVehicles";
 import SeasonLayer from "@/we4/SeasonLayer";
+import { roadside } from "@/we4/outer";
+import HomeLife from "@/we4/HomeLife";
 import StreetLamps from "@/we4/StreetLamps";
 import StreetCorners from "@/we4/StreetCorners";
 import StreetLifeLayer from "@/we4/StreetLifeLayer";
@@ -856,12 +858,12 @@ function RoadMesh({ road, roadMaterial, curbMaterial, sidewalkMaterial, edgeMate
     <group userData={{ exportToGLB: true }}>
       {geomData.underlayGeom && (
         <mesh geometry={geomData.underlayGeom} receiveShadow>
-          <meshStandardMaterial color="#2c2c2e" roughness={1} side={THREE.DoubleSide} />
+          <meshStandardMaterial color="#51473d" roughness={1} side={THREE.DoubleSide} />
         </mesh>
       )}
       <mesh geometry={geomData.roadGeom} material={geomData.isPath ? undefined : roadMaterial} receiveShadow>
         {geomData.isPath && (
-          <meshStandardMaterial color="#6e7278" roughness={0.95} side={THREE.DoubleSide} />
+          <meshStandardMaterial map={getSidewalkTexture()} color="#a39a8c" roughness={0.95} side={THREE.DoubleSide} />
         )}
       </mesh>
       {geomData.curbLeftGeom && <mesh geometry={geomData.curbLeftGeom} material={curbMaterial} receiveShadow />}
@@ -1159,7 +1161,7 @@ function InstancedTrees({ trees }: { trees: any[] }) {
 let earth: THREE.CanvasTexture | null = null;
 /** Dusty brown earth with pebbles, for plots and verges beyond the finished streets. */
 function earthTexture() {
-  if (earth) return earth; const c = document.createElement("canvas"); c.width = c.height = 512; const x = c.getContext("2d")!; x.fillStyle = "#9a826a"; x.fillRect(0, 0, 512, 512); let q = 7; const r = () => (q = (q * 16807) % 2147483647) / 2147483647;
+  if (earth) return earth; const c = document.createElement("canvas"); c.width = c.height = 512; const x = c.getContext("2d")!; x.fillStyle = "#7d6a57"; x.fillRect(0, 0, 512, 512); let q = 7; const r = () => (q = (q * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < 2600; i++) { const big = i < 140, s = big ? 30 + r() * 60 : 1 + r() * 3.2, l = 34 + r() * 24, a = big ? 0.1 : 0.55, X = r() * 512, Y = r() * 512; x.fillStyle = `hsla(${24 + r() * 14},${16 + r() * 14}%,${l}%,${a})`; for (const ox of [-512, 0, 512]) for (const oy of [-512, 0, 512]) { if (X + ox + s < 0 || X + ox - s > 512 || Y + oy + s < 0 || Y + oy - s > 512) continue; x.beginPath(); x.ellipse(X + ox, Y + oy, s, s * 0.8, 0, 0, 7); x.fill(); } }
   earth = new THREE.CanvasTexture(c); earth.colorSpace = THREE.SRGBColorSpace; earth.wrapS = earth.wrapT = THREE.RepeatWrapping; earth.anisotropy = 8; const sw = project(GEO_BOUNDS.south, GEO_BOUNDS.west), ne = project(GEO_BOUNDS.north, GEO_BOUNDS.east); earth.repeat.set((ne.x - sw.x) / 6, (ne.y - sw.y) / 6); return earth;
 }
@@ -1178,7 +1180,7 @@ function Terrain({ elevation }: { elevation: any[] }) {
       {/* Base fill so gaps never punch through to sky */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, ROAD_Y - 0.28, 0]} receiveShadow={false}>
         <planeGeometry args={[3200, 3200]} />
-        <meshStandardMaterial color="#6d6153" roughness={1} />
+        <meshStandardMaterial color="#574c40" roughness={1} />
       </mesh>
     <mesh 
       geometry={geometry} 
@@ -1187,7 +1189,7 @@ function Terrain({ elevation }: { elevation: any[] }) {
       receiveShadow={false}
       userData={{ exportToGLB: true }}
     >
-      <meshStandardMaterial map={earthTexture()} roughness={0.97} />
+      <meshStandardMaterial map={earthTexture()} color="#b3a18f" roughness={0.97} />
     </mesh>
     </>
   );
@@ -1789,7 +1791,8 @@ function TileGroupView({
         <AuthoredBuilding key={bld.id} id={bld.id} geometry={bld.geometry} fallback={<MergedBuildings buildings={[bld]}/>}/>
       )}
       {/* Buildings LOD Rendering */}
-      {lodState === "high" ? (
+      {/* While playing, the street kit draws every house; these simple ones are only for picking buildings in the editor. */}
+      {mode !== "creator" ? null : lodState === "high" ? (
         // High LOD: Render individual detailed interactive buildings
         nearGeneric.map((bld: any) => (
           <Building
@@ -1816,7 +1819,7 @@ function TileGroupView({
         )
       )}
 
-      {lodState === "high" && buildingLods.far.length>0 && <MergedBuildings buildings={farGeneric}/>}
+      {mode === "creator" && lodState === "high" && buildingLods.far.length>0 && <MergedBuildings buildings={farGeneric}/>}
 
       {/* Vegetation and Signboards are only visible at High LOD */}
       {lodState === "high" && (
@@ -1944,7 +1947,10 @@ function SpaceScene({
 
     // 3. Group vegetation
     if (mapData.vegetation) {
-      mapData.vegetation.forEach((tree: any) => {
+      const aside = roadside(mapData.roads || []);
+      mapData.vegetation.forEach((mapped: any) => {
+        const spot = project(mapped.lat, mapped.lng), at = aside({ x: spot.x, z: -spot.y }); if (!at) return;
+        const tree = at.x === spot.x && at.z === -spot.y ? mapped : { ...mapped, ...unproject(at.x, -at.z) };
         if (isInWe4Area(Number(tree.lat), Number(tree.lng)) && !pipelineAsset('vegetation', tree.id)) return;
         const proj = project(tree.lat, tree.lng);
         const gx = Math.floor(proj.x / TILE_SIZE);
@@ -2040,10 +2046,11 @@ function SpaceScene({
       <Terrain elevation={mapData.elevation} />
       <TileManager playerRef={playerRef} onActiveTilesChange={setActiveTiles} />
       <CityRoads roads={activeRoads} />
-      <StreetKit city={city} />
+      <StreetKit city={city} buildings={mode === "creator" ? NO_ROADS : mapData.buildings || NO_ROADS} roads={mapData.roads || NO_ROADS} playerRef={playerRef} />
       <StreetCorners city={city} />
       <StreetLamps city={city} />
       <React.Suspense fallback={null}><ParkedVehicles city={city} /></React.Suspense>
+      <HomeLife city={city} playerRef={playerRef} />
       <SeasonLayer city={city} roads={mapData.roads || NO_ROADS} playerRef={playerRef} />
       <StreetLifeLayer city={city} roads={mapData.roads || NO_ROADS} playerRef={playerRef} />
       <PostFX />

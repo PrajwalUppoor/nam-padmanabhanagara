@@ -232,7 +232,9 @@ const Car = React.forwardRef<THREE.Group, { buildings?: any[]; vegetation?: any[
         const now = performance.now();
         if (now - lastImpactAt.current > 400) {
           lastImpactAt.current = now;
-          setWantedStars(Math.min(5, wantedStars + 1));
+          // Only a punch that lands on somebody brings the police.
+          const fx = -Math.sin(playerYaw.current), fz = -Math.cos(playerYaw.current);
+          if (queryObstacles(t.x, t.z, 2).some((o) => o.kind === "npc" && Math.hypot(o.x - t.x, o.z - t.z) < 1.7 && (o.x - t.x) * fx + (o.z - t.z) * fz > 0)) setWantedStars(Math.min(5, wantedStars + 1));
         }
       }
 

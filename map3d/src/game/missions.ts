@@ -273,7 +273,7 @@ export const STARTER_MISSIONS: Mission[] = [
     objectives: [
       {
         id: "heat_1",
-        text: "Get 1 wanted star (punch or crash near Deve Gowda flyover)",
+        text: "Get 1 wanted star (hit someone or crash near Deve Gowda flyover)",
         kind: "wanted_min",
         requireWanted: 1,
         completed: false,

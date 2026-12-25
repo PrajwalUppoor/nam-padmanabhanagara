@@ -129,3 +129,12 @@ The doll steps follow the photo the owner shared; only the decoration was used, 
 The number 21 is from general knowledge, not confirmed by a source. The ratha stands by the mapped Ganapathi temple; the exact Siddhi Vinayaka and Ramanjaneya spots are still to be confirmed. No cash is paid for a festival.
 
 Models not stored in git: run `scripts/we4/ganesha.py` and `scripts/we4/parked.py` in Blender.
+
+## Streets further out, and people (built)
+
+- Outside the finished area the same house kit is built square by square around the player, in a worker. These houses cannot be entered.
+- Trees the map puts on tarmac are moved to the roadside.
+- Passers-by share one repaired body and are dressed differently. Groups keep an arm's length apart.
+- A police star needs a punch that lands on somebody.
+- Body models are not in git. To rebuild: run `scripts/we4/fix-legs.mjs`, copy its three citizen files to `.cache/models-legs/`, then run `scripts/we4/fix_arms.py`.
+- Wall pictures: `scripts/we4/build_textures.py SOURCE_DIR`.

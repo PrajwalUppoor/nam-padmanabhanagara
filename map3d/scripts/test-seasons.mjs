@@ -23,3 +23,10 @@ console.log('PASS seasons, homes, strings, dance', pink.length, 'blossom trees')
   for (const c of CRACKERS) { const b = { ...n }; f.light(c.id, 0, 0, 0); for (let t = 0; t < c.fuse + c.lasts + 1; t += 1 / 60) f.update(1 / 60); assert.equal(f.lit.length, 0, `${c.id} ends`); assert(n.glow - b.glow > 30 && n.glow - b.glow < 9000, `${c.id} sparks ${n.glow - b.glow}`); if (c.id === 'sara') assert(n.bang - b.bang > 100, 'a long string'); }
   console.log('PASS crackers', n);
 }
+
+// Somebody is home, inside the room, out of the way of whoever walks in.
+{ const { household, welcome } = await import('../src/we4/household.ts'); let many = 0; const homes = city.rooms.filter(r => r.kind === 'home');
+  for (const r of homes) { const l = household(r, 11, true); assert.equal(l.length, 2, 'two people greet guests'); assert.deepEqual(l, household(r, 11, true)); many += household(r, 11, false).length;
+    for (const m of l) { const u = (m.x - r.a.x) * r.r.x + (m.z - r.a.z) * r.r.z, d = -((m.x - r.a.x) * r.n.x + (m.z - r.a.z) * r.n.z); assert(u > r.x0 + .25 && u < r.x0 + r.w - .25 && d > r.t + .3 && d < r.t + r.d - 1.3, `${r.id}: ${m.who} not inside`);
+      assert(Math.abs(u - r.o0 - r.opening / 2) > .75 || r.w < 2.8, `${r.id}: ${m.who} blocks the way in`); assert(!city.walls.resolve(m.x, m.z, .2), `${r.id}: ${m.who} stands in the furniture`); } assert.equal(household(r, 2, false).length, 0, 'asleep at two'); }
+  assert(many > homes.length); assert(welcome('ganesha', 4) && welcome('ordinary', 9)); console.log(`PASS households: ${homes.length} homes`); }

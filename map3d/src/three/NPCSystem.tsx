@@ -25,10 +25,10 @@ import {
   IndianCitizenProfile,
 } from "@/game/npcLife";
 import { upsertObstacle, clearObstaclesByPrefix } from "@/game/obstacleRegistry";
-import { getAnimState } from "@/world/anim";
-import { TexturedHuman, CITIZEN_MODELS } from "./TexturedHuman";
+import { Citizen, type Looks } from "@/we4/Citizen";
+import { knot, scatter, spread } from "@/we4/crowd";
+import { kitWalls } from "@/we4/city";
 import { getGameHour } from './DayNightCycle';
-import { createLocomotionState, evaluateLocomotion } from "@/game/animationEngine";
 
 function project(lat: number, lng: number) {
   const p=projectGeo(lat,lng);
@@ -98,7 +98,6 @@ function buildCrowdFromAnchors(anchors: NpcSpawnAnchor[], hour: number, density 
   });
 
   const list: LiveNpc[] = [];
-  let idx = 0;
   for (const a of sorted) {
     if (!isScheduleActive(a.schedule, hour)) continue;
     const dens = Math.max(0.25, Math.min(2, (density || 5) / 5));
@@ -112,29 +111,30 @@ function buildCrowdFromAnchors(anchors: NpcSpawnAnchor[], hour: number, density 
 
     for (let i = 0; i < count; i++) {
       const h = hashStr(`${a.id}_${i}`);
-      let ox = 0, oz = 0;
+      let ox = 0, oz = 0, facing: number | null = null;
       if (circle) {
         const ang = (i / count) * Math.PI * 2;
         ox = Math.cos(ang) * radius * 0.7;
         oz = Math.sin(ang) * radius * 0.7;
       } else if (line) {
-        ox = (i - (count - 1) / 2) * 0.7;
+        ox = (i - (count - 1) / 2) * 0.85;
         oz = (h % 3) * 0.15;
+      } else if (!props.roam) {
+        const k = knot(i, hashStr(a.id), radius); ox = k.x; oz = k.z; facing = k.yaw;
       } else {
-        ox = ((h % 100) / 100 - 0.5) * radius * 2;
-        oz = (((h >> 8) % 100) / 100 - 0.5) * radius * 2;
+        const own = scatter(h); ox = ((own % 100) / 100 - 0.5) * radius * 2; oz = (((own >> 8) % 100) / 100 - 0.5) * radius * 2;
       }
       const home = center.clone().add(new THREE.Vector3(ox, 0, oz));
       const kid = !!props.kids && i % 3 === 0;
-      const citizenProfile = getIndianCitizenProfile(a.id + i);
+      const citizenProfile = getIndianCitizenProfile(`${scatter(h)}`);
       list.push({
-        id: `n_${idx++}`,
+        id: `n_${a.id}_${i}`,
         anchorId: a.id,
         activity: a.activity,
         home,
         pos: home.clone(),
         target: home.clone(),
-        yaw: circle ? Math.atan2(-ox, -oz) + Math.PI : (h % 628) / 100,
+        yaw: circle ? Math.atan2(-ox, -oz) + Math.PI : facing ?? (h % 628) / 100,
         phase: (h % 1000) / 100,
         mode,
         speed: kid ? 1.2 + (h % 10) / 20 : 1.4 + (h % 20) / 20,
@@ -152,258 +152,29 @@ function buildCrowdFromAnchors(anchors: NpcSpawnAnchor[], hour: number, density 
   return list;
 }
 
-/** Textured adult male variants; female and child models remain separate. */
-function DetailedPerson({npc}: {npc:LiveNpc}) {
-  const group=useRef<THREE.Group>(null);
-  const state=useRef(createLocomotionState());
-  const pose=useRef(evaluateLocomotion(state.current,0));
-  useFrame((_,delta)=>{
-    if(!group.current)return;
-    state.current.speed=npc.mode==='walk'?npc.speed:0;
-    state.current.mode=npc.mode;
-    pose.current=evaluateLocomotion(state.current,Math.min(delta,.05));
-    group.current.position.copy(npc.pos);
-    group.current.position.y+=pose.current.rootY;
-    group.current.rotation.y=npc.yaw;
-    group.current.scale.setScalar(npc.scale);
-  });
-  return <group ref={group}><TexturedHuman height={1.75} poseRef={pose} url={CITIZEN_MODELS[0]}/></group>;
+const SCHOOL = ["#dfe6ee", "#8fb3d9", "#e8ddc0"], JEANS = ["#2b3140", "#4a4238", "#5c6066", "#23303c", "#6b5a45"], SHIRTS = ["#8f3b2e", "#3d5a80", "#c9b458", "#5b7553", "#7a4e7e", "#b8b2a4", "#27666b", "#a65e2e", "#d9d4c7"];
+/** Cloth, blouse or trousers, border. */
+const SAREES = [["#8c2f39", "#c9a24b", "#d9a21b"], ["#2f5d50", "#b5563c", "#c99a2e"], ["#3b4a7a", "#c46a7c", "#cfa93a"], ["#c47f2c", "#6b2d3c", "#8c2f39"], ["#6d3f6b", "#d1a545", "#d9a21b"], ["#b9566b", "#38586b", "#e0c06a"], ["#4d6b8a", "#8a3a3a", "#d8c9a0"], ["#7d7a3a", "#7a2f2f", "#b98a2a"]];
+const KURTAS = [["#a8485a", "#e4dac6"], ["#3f6f73", "#2b3140"], ["#c9893d", "#5a2f35"], ["#5b5688", "#ddd5c4"], ["#7f9460", "#3a3f36"], ["#b7683f", "#2f3d4a"], ["#d2b7a5", "#6d3f4c"], ["#38506f", "#d8cfba"]];
+/** What somebody wears, from the citizen profile the crowd already carries. */
+function looksOf(npc: LiveNpc): Looks {
+  const { profile: q } = npc, h = scatter(hashStr(npc.id)) >>> 1;
+  if (npc.kid) return { shirt: SCHOOL[h % 3], pants: "#2c3a5c", child: true, height: 1.2 + (h % 20) / 100 };
+  const s = SAREES[(h >> 2) % SAREES.length], k = KURTAS[(h >> 2) % KURTAS.length];
+  if (q.gender === "female") return q.attire === "female_saree"
+    ? { woman: true, shirt: s[1], pants: s[0], border: s[2], robe: "saree", height: 1.55 + (h % 11) / 100 }
+    : { woman: true, shirt: k[0], pants: q.attire === "female_salwar" ? k[1] : "#2b3140", robe: "kurta", height: 1.55 + (h % 13) / 100 };
+  const height = 1.64 + (h % 17) / 100, clean = h % 5 < 2;
+  if (q.attire === "male_dhoti_shirt") return { shirt: "#e9e4d6", pants: "#efebe0", border: "#a3432a", robe: "dhoti", clean, height };
+  if (q.attire === "male_kurta") return { shirt: q.primaryColor, pants: "#e6dfcf", robe: "kurta", clean, height };
+  return { shirt: SHIRTS[h % SHIRTS.length], pants: JEANS[(h >> 3) % JEANS.length], clean, height };
 }
-
-/** Single animated person — body + limbs with activity poses */
-function AnimatedPerson({
-  npc,
-  showLabel,
-  label,
-}: {
-  npc: LiveNpc;
-  showLabel?: boolean;
-  label?: string;
-}) {
-  const group = useRef<THREE.Group>(null);
-  const leftArm = useRef<THREE.Group>(null);
-  const rightArm = useRef<THREE.Group>(null);
-  const leftLeg = useRef<THREE.Group>(null);
-  const rightLeg = useRef<THREE.Group>(null);
-  const body = useRef<THREE.Group>(null);
-  const animStateRef = useRef(createLocomotionState());
-
-  useFrame((state, delta) => {
-    if (!group.current) return;
-    const anim = getAnimState();
-    const t = (state.clock.elapsedTime + npc.phase) * (anim.npcSpeed || 1);
-    group.current.position.copy(npc.pos);
-    group.current.rotation.y = npc.yaw;
-    group.current.scale.setScalar(npc.scale);
-
-    const la = leftArm.current;
-    const ra = rightArm.current;
-    const ll = leftLeg.current;
-    const rl = rightLeg.current;
-    const bd = body.current;
-    if (!la || !ra || !ll || !rl || !bd) return;
-
-    const dt = THREE.MathUtils.clamp(delta, 0.001, 0.05);
-    const animState = animStateRef.current;
-    animState.speed = npc.mode === "walk" ? Math.max(1.8, npc.speed * (anim.npcSpeed || 1)) : 0;
-    animState.isGrounded = true;
-    animState.isSprinting = false;
-    animState.mode = npc.mode as any;
-
-    const pose = evaluateLocomotion(animState, dt * (anim.npcSpeed || 1));
-
-    // Apply natural kinematics from the animation engine
-    la.rotation.set(pose.leftArm.shoulderPitch, pose.leftArm.shoulderYaw, pose.leftArm.shoulderRoll);
-    ra.rotation.set(pose.rightArm.shoulderPitch, pose.rightArm.shoulderYaw, pose.rightArm.shoulderRoll);
-    ll.rotation.set(pose.leftLeg.hipPitch, 0, pose.leftLeg.hipRoll);
-    rl.rotation.set(pose.rightLeg.hipPitch, 0, pose.rightLeg.hipRoll);
-
-    bd.position.y = pose.hips.y + pose.torso.breathY;
-    bd.position.x = pose.hips.sway;
-    bd.rotation.x = pose.hips.leanPitch;
-    bd.rotation.y = pose.torso.yaw;
-    bd.rotation.z = pose.hips.tilt;
-  });
-
-  const { profile } = npc;
-  const isFemale = profile?.gender === "female";
-  const isSaree = profile?.attire === "female_saree";
-  const isDhoti = profile?.attire === "male_dhoti_shirt";
-  const isKurta = profile?.attire === "male_kurta";
-
-  return (
-    <group ref={group}>
-      <group ref={body}>
-        {/* Torso / Upper Attire */}
-        <mesh position={[0, 1.05, 0]} castShadow={false}>
-          <capsuleGeometry args={[isFemale ? 0.16 : 0.18, 0.44, 4, 8]} />
-          <meshStandardMaterial color={profile.primaryColor} roughness={0.7} />
-        </mesh>
-
-        {/* Saree Pallu / Kurta Flap / Scarf */}
-        {isSaree && (
-          <>
-            {/* Saree Pallu draped diagonally over shoulder across back */}
-            <mesh position={[0.04, 1.10, -0.06]} rotation={[0.2, 0.25, -0.4]}>
-              <boxGeometry args={[0.22, 0.42, 0.05]} />
-              <meshStandardMaterial color={profile.secondaryColor} roughness={0.65} />
-            </mesh>
-            {/* Saree Zari / Golden Border Accent */}
-            <mesh position={[0.04, 0.88, -0.08]} rotation={[0.2, 0.25, -0.4]}>
-              <boxGeometry args={[0.23, 0.04, 0.06]} />
-              <meshStandardMaterial color={profile.borderGold} metalness={0.6} roughness={0.3} />
-            </mesh>
-          </>
-        )}
-
-        {isKurta && (
-          /* Kurta extended lower hem hanging past waist */
-          <mesh position={[0, 0.82, 0]}>
-            <cylinderGeometry args={[0.19, 0.23, 0.25, 8]} />
-            <meshStandardMaterial color={profile.primaryColor} roughness={0.75} />
-          </mesh>
-        )}
-
-        {/* Head with authentic Indian skin tone */}
-        <mesh position={[0, 1.55, 0]}>
-          <sphereGeometry args={[isFemale ? 0.14 : 0.15, 12, 12]} />
-          <meshStandardMaterial color={profile.skinTone} roughness={0.6} />
-        </mesh>
-
-        {/* Traditional Hair style (Braid / Bun for female, cropped for male) */}
-        {isFemale ? (
-          <group position={[0, 1.56, 0]}>
-            {/* Hair volume */}
-            <mesh position={[0, 0.04, -0.04]}>
-              <sphereGeometry args={[0.145, 10, 10]} />
-              <meshStandardMaterial color={profile.hairColor} roughness={0.9} />
-            </mesh>
-            {/* Traditional Kondé (Hair Bun) */}
-            <mesh position={[0, 0.0, -0.14]}>
-              <sphereGeometry args={[0.07, 8, 8]} />
-              <meshStandardMaterial color={profile.hairColor} roughness={0.9} />
-            </mesh>
-            {/* Jasmine flower garland (Gajra / Mallige) */}
-            <mesh position={[0, 0.0, -0.12]}>
-              <torusGeometry args={[0.075, 0.015, 6, 12]} />
-              <meshStandardMaterial color="#ffffff" roughness={0.9} />
-            </mesh>
-            {/* Vermillion Bindi */}
-            <mesh position={[0, 0.04, 0.145]}>
-              <circleGeometry args={[0.015, 8]} />
-              <meshStandardMaterial color="#dc2626" roughness={0.4} />
-            </mesh>
-          </group>
-        ) : (
-          <group position={[0, 1.56, 0]}>
-            {/* Male cropped hair */}
-            <mesh position={[0, 0.05, -0.02]}>
-              <sphereGeometry args={[0.155, 10, 10, 0, Math.PI * 2, 0, Math.PI * 0.52]} />
-              <meshStandardMaterial color={profile.hairColor} roughness={0.9} />
-            </mesh>
-            {/* Tilak / Vibhuti on forehead */}
-            {profile.hasBindi && (
-              <mesh position={[0, 0.05, 0.152]}>
-                <boxGeometry args={[0.012, 0.035, 0.01]} />
-                <meshStandardMaterial color="#dc2626" roughness={0.4} />
-              </mesh>
-            )}
-          </group>
-        )}
-
-        {/* Left arm */}
-        <group ref={leftArm} position={[isFemale ? 0.20 : 0.22, 1.25, 0]}>
-          {/* Shoulder sleeve with attire color */}
-          <mesh position={[0, -0.06, 0]}>
-            <sphereGeometry args={[0.07, 6, 6]} />
-            <meshStandardMaterial color={profile.primaryColor} roughness={0.7} />
-          </mesh>
-          {/* Forearm with Indian skin tone */}
-          <mesh position={[0, -0.22, 0]}>
-            <capsuleGeometry args={[0.05, 0.28, 3, 6]} />
-            <meshStandardMaterial color={profile.skinTone} roughness={0.65} />
-          </mesh>
-          {/* Female Glass Bangles (Kankana) */}
-          {isFemale && (
-            <mesh position={[0, -0.32, 0]}>
-              <cylinderGeometry args={[0.055, 0.055, 0.04, 8]} />
-              <meshStandardMaterial color={profile.borderGold} metalness={0.7} roughness={0.3} />
-            </mesh>
-          )}
-        </group>
-
-        {/* Right arm */}
-        <group ref={rightArm} position={[isFemale ? -0.20 : -0.22, 1.25, 0]}>
-          {/* Shoulder sleeve with attire color */}
-          <mesh position={[0, -0.06, 0]}>
-            <sphereGeometry args={[0.07, 6, 6]} />
-            <meshStandardMaterial color={profile.primaryColor} roughness={0.7} />
-          </mesh>
-          {/* Forearm with Indian skin tone */}
-          <mesh position={[0, -0.22, 0]}>
-            <capsuleGeometry args={[0.05, 0.28, 3, 6]} />
-            <meshStandardMaterial color={profile.skinTone} roughness={0.65} />
-          </mesh>
-          {/* Female Glass Bangles (Kankana) */}
-          {isFemale && (
-            <mesh position={[0, -0.32, 0]}>
-              <cylinderGeometry args={[0.055, 0.055, 0.04, 8]} />
-              <meshStandardMaterial color={profile.borderGold} metalness={0.7} roughness={0.3} />
-            </mesh>
-          )}
-        </group>
-
-        {/* Left leg / Dhoti / Saree lower pleats */}
-        <group ref={leftLeg} position={[0.08, 0.7, 0]}>
-          <mesh position={[0, -0.28, 0]}>
-            <capsuleGeometry args={[isFemale || isDhoti ? 0.085 : 0.07, 0.38, 3, 6]} />
-            <meshStandardMaterial
-              color={isFemale ? profile.secondaryColor : (isDhoti ? "#fafaf9" : "#1e293b")}
-              roughness={0.8}
-            />
-          </mesh>
-          {/* Traditional footwear / Kolhapuri / Chappals */}
-          <mesh position={[0, -0.47, 0.04]}>
-            <boxGeometry args={[0.09, 0.04, 0.18]} />
-            <meshStandardMaterial color="#78350f" roughness={0.9} />
-          </mesh>
-        </group>
-
-        {/* Right leg / Dhoti / Saree lower pleats */}
-        <group ref={rightLeg} position={[-0.08, 0.7, 0]}>
-          <mesh position={[0, -0.28, 0]}>
-            <capsuleGeometry args={[isFemale || isDhoti ? 0.085 : 0.07, 0.38, 3, 6]} />
-            <meshStandardMaterial
-              color={isFemale ? profile.secondaryColor : (isDhoti ? "#fafaf9" : "#1e293b")}
-              roughness={0.8}
-            />
-          </mesh>
-          {/* Traditional footwear / Kolhapuri / Chappals */}
-          <mesh position={[0, -0.47, 0.04]}>
-            <boxGeometry args={[0.09, 0.04, 0.18]} />
-            <meshStandardMaterial color="#78350f" roughness={0.9} />
-          </mesh>
-        </group>
-      </group>
-      {showLabel && label && (
-        <Html center position={[0, 2.1, 0]} style={{ pointerEvents: "none" }} distanceFactor={18}>
-          <div
-            style={{
-              background: "rgba(0,0,0,0.65)",
-              color: "#fde68a",
-              fontSize: 11,
-              padding: "2px 8px",
-              borderRadius: 4,
-              whiteSpace: "nowrap",
-              fontFamily: "system-ui,sans-serif",
-            }}
-          >
-            {label}
-          </div>
-        </Html>
-      )}
-    </group>
-  );
+/** One of the crowd. */
+function AnimatedPerson({ npc, showLabel, label }: { npc: LiveNpc; showLabel?: boolean; label?: string }) {
+  const looks = useMemo(() => looksOf(npc), [npc]);
+  return <Suspense fallback={null}><Citizen looks={looks} now={() => ({ x: npc.pos.x, y: npc.pos.y, z: npc.pos.z, yaw: npc.yaw, speed: npc.mode === "walk" ? npc.speed : 0, mode: npc.mode })}>
+    {showLabel && label && <Html center position={[0, 2.1, 0]} style={{ pointerEvents: "none" }} distanceFactor={9} zIndexRange={[5, 0]}><div className="said-aloud">{label}</div></Html>}
+  </Citizen></Suspense>;
 }
 
 function fallbackAnchorsFromMap(places: any[], landUse: any[], roads: any[]): NpcSpawnAnchor[] {
@@ -564,7 +335,7 @@ export default function NPCSystem({
   const [crowdCenter,setCrowdCenter]=useState(()=>useCarStore.getState().playerCoords);
   const crowdRef = useRef<LiveNpc[]>([]);
   const [visibleIds, setVisibleIds] = useState<string[]>([]);
-  const cullTimer = useRef(0);
+  const cullTimer = useRef(0), wantedIds = useRef<string[]>([]);
   const playerPos = useMemo(() => {
     return project(playerCoords.lat, playerCoords.lng);
   }, [playerCoords]);
@@ -576,8 +347,10 @@ export default function NPCSystem({
 
   useEffect(() => {
     clearObstaclesByPrefix('npc_');
-    crowdRef.current = buildCrowdFromAnchors(anchors, hour, pedestrianDensity,crowdCenter);
-    setVisibleIds(crowdRef.current.map((n) => n.id));
+    // Whoever is already here stays as they are; only newcomers have to be made.
+    const here = new Map(crowdRef.current.map((n) => [n.id, n]));
+    crowdRef.current = buildCrowdFromAnchors(anchors, hour, pedestrianDensity,crowdCenter).map((n) => here.get(n.id) ?? n);
+    const now = new Set(crowdRef.current.map((n) => n.id)); setVisibleIds((prev) => prev.filter((id) => now.has(id)));
     return ()=>clearObstaclesByPrefix('npc_');
   }, [anchors, hour, pedestrianDensity,crowdCenter]);
 
@@ -586,7 +359,9 @@ export default function NPCSystem({
     const crowd = crowdRef.current;
     const pp = playerPos;
 
+    spread(crowd, dt); const walls = kitWalls();
     for (const npc of crowd) {
+      const out = walls?.resolve(npc.pos.x, npc.pos.z, 0.32); if (out) { npc.pos.x = out.x; npc.pos.z = out.z; }
       npc.timer -= dt;
       const dist = npc.pos.distanceTo(pp);
 
@@ -635,7 +410,7 @@ export default function NPCSystem({
         }
       } else {
         const toHome = npc.home.clone().sub(npc.pos);
-        if (toHome.lengthSq() > 0.4) {
+        if (toHome.lengthSq() > 1.6) {
           toHome.normalize();
           npc.pos.addScaledVector(toHome, 0.4 * dt);
         }
@@ -660,13 +435,12 @@ export default function NPCSystem({
       const nextHour=Math.floor(getGameHour());
       if(nextHour!==hour)setHour(nextHour);
       if(pp.distanceTo(project(crowdCenter.lat,crowdCenter.lng))>65) setCrowdCenter({...useCarStore.getState().playerCoords});
-      (window as any).__GTA_NPCS__={total:crowd.length,walking:crowd.filter(n=>n.mode==='walk').length,visible:crowd.filter(n=>n.pos.distanceTo(pp)<95).length};
-      const next = crowd.filter((n) => n.pos.distanceTo(pp) < 95).map((n) => n.id);
-      setVisibleIds((prev) => {
-        if (prev.length === next.length && prev.every((id, i) => id === next[i])) return prev;
-        return next;
-      });
+      (window as any).__GTA_NPCS__={people:import.meta.env.DEV?crowd.map(n=>({x:n.pos.x,z:n.pos.z,yaw:n.yaw,kid:!!n.kid,attire:n.profile.attire,mode:n.mode})):undefined,total:crowd.length,walking:crowd.filter(n=>n.mode==='walk').length,visible:crowd.filter(n=>n.pos.distanceTo(pp)<95).length};
+      wantedIds.current = crowd.filter((n) => n.pos.distanceTo(pp) < 95).sort((a, b) => a.pos.distanceTo(pp) - b.pos.distanceTo(pp)).map((n) => n.id);
+      setVisibleIds((prev) => { const keep = new Set(wantedIds.current), next = prev.filter((id) => keep.has(id)); return next.length === prev.length ? prev : next; });
     }
+    // One new person a frame at most, nearest first, so a crowd never arrives as a stutter.
+    if (wantedIds.current.length > visibleIds.length) { const id = wantedIds.current.find((q) => !visibleIds.includes(q)); if (id) setVisibleIds((prev) => (prev.includes(id) ? prev : [...prev, id])); }
   });
 
   const byId = useMemo(() => {
@@ -680,10 +454,9 @@ export default function NPCSystem({
 
   return (
     <group>
-      {visibleIds.map((id,index) => {
+      {visibleIds.map((id) => {
         const npc = byId.get(id) || crowdRef.current.find((n) => n.id === id);
         if (!npc) return null;
-        if(index<12 && !npc.kid && npc.profile.gender==='male' && npc.pos.distanceTo(playerPos)<30) return <Suspense key={npc.id} fallback={<AnimatedPerson npc={npc}/>}><DetailedPerson npc={npc}/></Suspense>;
         const isClub = npc.activity === "laughing_club";
         let showLabel = false;
         let label = "";

@@ -2,6 +2,7 @@ import { project as projectGeo } from "@/game/geo";
 import React, { useRef, useEffect, useState, Suspense, useMemo } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import * as THREE from "three";
 import { useCarStore } from "@/state/carStore";
 import { useAdminStore } from "@/state/adminStore";
@@ -85,15 +86,19 @@ export const trafficDebug = {
   nearest: 0,
 };
 
-function ProxyMesh({ entry }: { entry: FleetEntry }) {
-  const [w, h, l] = entry.proxySize;
-  return (
-    <mesh position={[0, h / 2 + 0.04, 0]} castShadow={false}>
-      <boxGeometry args={[w, h, l]} />
-      <meshStandardMaterial color={entry.proxyColor} roughness={0.8} metalness={0.2} />
-    </mesh>
-  );
+const standIns = new Map<string, THREE.BufferGeometry>(), paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.15 });
+/** Far away, or while the real model loads: body, dark glass and wheels in one light shape. */
+function standIn({ id, proxySize: [w, h, l], proxyColor }: FleetEntry) {
+  const known = standIns.get(id); if (known) return known; const parts: THREE.BufferGeometry[] = [], r = Math.min(0.32, h * 0.24);
+  const add = (g: THREE.BufferGeometry, color: string, x: number, y: number, z: number) => { const c = new THREE.Color(color), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let k = 0; k < n; k++) c.toArray(a, k * 3); g.setAttribute("color", new THREE.BufferAttribute(a, 3)); parts.push(g.translate(x, y, z)); };
+  add(new THREE.BoxGeometry(w, h * 0.36, l), proxyColor, 0, r + h * 0.18, 0);
+  const cabin = new THREE.BoxGeometry(w * 0.92, h * 0.4, l * 0.62), q = cabin.attributes.position;
+  for (let k = 0; k < q.count; k++) if (q.getY(k) > 0) { q.setX(k, q.getX(k) * 0.86); q.setZ(k, q.getZ(k) * 0.74); }
+  cabin.computeVertexNormals(); add(cabin, "#1d242b", 0, r + h * 0.55, -l * 0.04); add(new THREE.BoxGeometry(w * 0.78, 0.05, l * 0.45), proxyColor, 0, r + h * 0.76, -l * 0.04);
+  for (const x of [-1, 1]) for (const z of [-1, 1]) add(new THREE.CylinderGeometry(r, r, 0.18, 10).rotateZ(Math.PI / 2), "#15161a", x * (w / 2 - 0.08), r, z * l * 0.31);
+  const g = mergeGeometries(parts)!; standIns.set(id, g); return g;
 }
+function ProxyMesh({ entry }: { entry: FleetEntry }) { return <mesh geometry={standIn(entry)} material={paint} dispose={null} />; }
 
 function GlbMesh({ entry }: { entry: FleetEntry }) {
   const { scene } = useGLTF(entry.model), { gl, camera, scene: world } = useThree();
@@ -124,7 +129,7 @@ function GlbMesh({ entry }: { entry: FleetEntry }) {
 function TrafficVisual({ entry, loadGlb }: { entry: FleetEntry; loadGlb: boolean }) {
   if (!loadGlb) return <ProxyMesh entry={entry} />;
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<ProxyMesh entry={entry} />}>
       <GlbMesh entry={entry} />
     </Suspense>
   );
@@ -149,7 +154,7 @@ function TrafficActor({
     const v = npcsRef.current[index];
     if (!v) return;
     const p = playerPosRef.current;
-    if (Math.hypot(v.x - p.x, v.z - p.z) < 55) setLoadGlb(true);
+    if (Math.hypot(v.x - p.x, v.z - p.z) < 130) setLoadGlb(true);
   });
   return (
     <group ref={groupRef}>

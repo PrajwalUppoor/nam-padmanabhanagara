@@ -62,9 +62,13 @@ assert.equal(blocked, 0, `${blocked}/${steps} m of story road blocked`);
 // No house may reach over any lane in the area, not just the story roads.
 for (const f of city.fronts) assert(f.gap > 3.2, `${f.id} front ${f.gap} m from the centre line`);
 const things = dressRoads(map.roads, city);
+// (checked again below against the drawn tarmac)
 // Measured here from the raw map and the width each road is really drawn at, not from the builder's own numbers.
 const tarmac = []; for (const r of map.roads) { if (['footway', 'path', 'steps', 'cycleway', 'pedestrian'].includes(r.road_type)) continue; const g = (typeof r.geometry === 'string' ? JSON.parse(r.geometry) : r.geometry).map(p => { const q = project(p.lat, p.lng); return { x: q.x, z: -q.y }; }), half = roadCarriagewayWidth(r) / 2; for (let i = 1; i < g.length; i++) tarmac.push([g[i - 1], g[i], half]); }
 const offTarmac = (x, z) => { let m = Infinity; for (const [a, b, half] of tarmac) { const dx = b.x - a.x, dz = b.z - a.z, k = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1))); m = Math.min(m, Math.hypot(a.x + dx * k - x, a.z + dz * k - z) - half); } return m; };
+// Every house, whichever way it faces, stands clear of the tarmac as it is drawn.
+{ const inRoad = new Set(); for (const c of city.outlines) for (let i = 0; i < c.pts.length; i++) { const a = c.pts[i], b = c.pts[(i + 1) % c.pts.length], n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z))); for (let k = 0; k < n; k++) if (offTarmac(a.x + (b.x - a.x) * k / n, a.z + (b.z - a.z) * k / n) < 0.3) inRoad.add(c.id); }
+  assert.equal(inRoad.size, 0, `${inRoad.size} houses stand in the road, first ${[...inRoad][0]}`); }
 const onRoad = things.filter(t => offTarmac(t.x, t.z) < 0); assert.equal(onRoad.length, 0, `${onRoad.length} things stand on the tarmac, first ${JSON.stringify(onRoad[0])}`);
 if (process.env.HOUSES) { const h = city.chunks.length && map.buildings.filter(b => city.ids.has(b.id)), bad = {}; for (const f of city.fronts) { const w = f.gap; bad[w < 5 ? '<5' : w < 11 ? '5-11' : '11+'] = (bad[w < 5 ? '<5' : w < 11 ? '5-11' : '11+'] ?? 0) + 1; } console.log('fronts by gap', bad, h.length); }
 for (const t of things) { assert(!city.walls.resolve(t.x, t.z, .1), `${t.kind} inside a wall`); }

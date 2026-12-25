@@ -218,13 +218,10 @@ export function evaluateLocomotion(state: LocomotionState, dt: number): Locomoti
       break;
 
     case "pray":
-      // Anjali mudra / Namaste: hands together near chest
-      pose.leftArm.shoulderPitch = -1.1;
-      pose.rightArm.shoulderPitch = -1.1;
-      pose.leftArm.shoulderRoll = 0.25;
-      pose.rightArm.shoulderRoll = -0.25;
-      pose.leftArm.elbowPitch = 1.35;
-      pose.rightArm.elbowPitch = 1.35;
+      // Namaste: palms together in front of the chest
+      pose.leftArm.shoulderPitch = pose.rightArm.shoulderPitch = -0.3;
+      pose.leftArm.elbowPitch = pose.rightArm.elbowPitch = 1.85;
+      pose.leftArm.shoulderYaw = 0.3; pose.rightArm.shoulderYaw = -0.3;
       pose.head.pitch = 0.22;
       break;
 
@@ -264,10 +261,9 @@ export function evaluateLocomotion(state: LocomotionState, dt: number): Locomoti
     case "eat":
     case "drink":
       // Bringing snack or chai cup to mouth
-      pose.rightArm.shoulderPitch = -1.45;
-      pose.rightArm.elbowPitch = 1.5;
-      pose.rightArm.shoulderRoll = -0.15;
-      pose.head.pitch = -0.1 + Math.sin(t * 2) * 0.04;
+      { const sip = Math.max(0, Math.min(1, Math.sin(t * 0.9) * 2.2)); // down to the chest, then up to the mouth
+      pose.rightArm.shoulderPitch = -0.35 - sip * 0.3; pose.rightArm.elbowPitch = 1.6 + sip * 0.45; pose.rightArm.shoulderYaw = -0.25 - sip * 0.2;
+      pose.head.pitch = 0.05 - sip * 0.12; }
       break;
   }
 

@@ -11,7 +11,7 @@ const things = dressRoads(map.roads, city);
 const line = (a, b, f) => { const L = Math.hypot(b.x - a.x, b.z - a.z); for (let d = 0; d <= L; d += .1) f(a.x + (b.x - a.x) * d / L, a.z + (b.z - a.z) * d / L); };
 for (const r of city.rooms) {
   const name = r.place?.id ?? r.id, q = city.roads.nearest(r.door.x, r.door.z);
-  assert(q.d < 20 || name === 'lakshmikantha_temple', `${name}: no road near the door`); // that temple stands inside the park
+  assert(q.d - q.half < 17.3 || name === 'lakshmikantha_temple', `${name}: no road near the door`); // that temple stands inside the park
   // Walk: just off the road, straight to the door, then to the middle of the room.
   const out = { x: r.door.x + r.n.x * Math.max(.6, r.gap - 3), z: r.door.z + r.n.z * Math.max(.6, r.gap - 3) };
   for (const [a, b] of [[out, r.door], [r.door, r.spot]]) line(a, b, (x, z) => {

@@ -10,7 +10,7 @@ import { carve, findRoom, furnish, isOpenHome, type Room, type Sign } from "./ro
 import { insidePolygon, nearestOnSegment, WallIndex, type P, type Wall } from "./walls.ts";
 
 export type Front = { a: P; r: P; n: P; w: number; gap: number; compound: number; id: string };
-export type City = { houses: number; compounds: number; chunks: Chunk[]; walls: WallIndex; roads: RoadIndex; fronts: Front[]; ids: Set<string>; tex: TextureInfo; rooms: Room[]; signs: Sign[]; openGates: number; kerbs: Kerb[] };
+export type City = { houses: number; compounds: number; chunks: Chunk[]; walls: WallIndex; roads: RoadIndex; fronts: Front[]; ids: Set<string>; tex: TextureInfo; rooms: Room[]; /** Ground outline of every house, after trimming. */ outlines: { id: string; pts: P[] }[]; signs: Sign[]; openGates: number; kerbs: Kerb[] };
 /** One metre of painted kerb or road divider. */
 export type Kerb = { x: number; z: number; yaw: number; w: number; h: number; tint: number[]; end: boolean; /** Which side the footpath is on, in the kerb's own space. */ path?: 1 | -1 };
 export type { TextureInfo, Chunk };
@@ -18,23 +18,23 @@ export type ThingKind = "tree" | "pole" | "scooter" | "car" | "pots";
 /** clearance = metres from the nearest road's centre line to the object's near side. */
 export type Thing = { kind: ThingKind; x: number; z: number; yaw: number; size: number; seed: number; clearance: number; /** Pink trumpet (1) or golden trumpet (2) tree: flowers in the blossom season. */ bloom?: 1 | 2 };
 
-const FOOT_ROADS = ["footway", "path", "steps", "cycleway", "pedestrian"];
+export const FOOT_ROADS = ["footway", "path", "steps", "cycleway", "pedestrian"];
 export const toWorld = (p: LatLng): P => { const q = project(p.lat, p.lng); return { x: q.x, z: -q.y }; };
 
-class RoadIndex {
+export class RoadIndex {
   private cells = new Map<string, { a: P; b: P; half: number }[]>();
   add(a: P, b: P, half = 2.75) {
-    const pad = 20, C = 20;
+    const pad = 20 + half, C = 20;
     for (let cx = Math.floor((Math.min(a.x, b.x) - pad) / C); cx <= Math.floor((Math.max(a.x, b.x) + pad) / C); cx++)
       for (let cz = Math.floor((Math.min(a.z, b.z) - pad) / C); cz <= Math.floor((Math.max(a.z, b.z) + pad) / C); cz++) {
         const k = `${cx}_${cz}`, l = this.cells.get(k); if (l) l.push({ a, b, half }); else this.cells.set(k, [{ a, b, half }]);
       }
   }
-  /** Map footprints sometimes overlap the tarmac: cut them back to `keep` metres from each centre line. */
-  trim(pts: P[], keep: number): P[] {
-    for (let pass = 0; pass < 8 && pts.length >= 3; pass++) {
-      let worst = keep - 0.02, seg: { a: P; b: P } | null = null;
-      const seen = new Set<{ a: P; b: P }>();
+  /** Map footprints sometimes overlap the tarmac: cut them back from each road, `lane` metres from its centre or a footpath's width from its edge. */
+  trim(pts: P[], lane: number): P[] {
+    for (let pass = 0; pass < 20 && pts.length >= 3; pass++) {
+      let worst = -0.02, seg: { a: P; b: P; half: number } | null = null;
+      const seen = new Set<{ a: P; b: P; half: number }>();
       for (const p of pts) for (const s of this.cells.get(`${Math.floor(p.x / 20)}_${Math.floor(p.z / 20)}`) ?? []) seen.add(s);
       for (const s of seen) {
         const L = Math.hypot(s.b.x - s.a.x, s.b.z - s.a.z), n = Math.max(1, Math.ceil(L));
@@ -47,10 +47,11 @@ class RoadIndex {
           d = Math.min(d, nearestOnSegment(pts[i].x, pts[i].z, s.a, s.b).d);
           for (const e of [s.a, s.b]) d = Math.min(d, nearestOnSegment(e.x, e.z, pts[i], pts[(i + 1) % pts.length]).d);
         }
+        d -= Math.max(lane, s.half + 0.9);
         if (d < worst) { worst = d; seg = s; }
       }
       if (!seg) break;
-      const L = Math.hypot(seg.b.x - seg.a.x, seg.b.z - seg.a.z), nx = -(seg.b.z - seg.a.z) / L, nz = (seg.b.x - seg.a.x) / L, o = seg.a;
+      const keep = Math.max(lane, seg.half + 0.9), L = Math.hypot(seg.b.x - seg.a.x, seg.b.z - seg.a.z), nx = -(seg.b.z - seg.a.z) / L, nz = (seg.b.x - seg.a.x) / L, o = seg.a;
       const side = pts.reduce((t, p) => t + (p.x - o.x) * nx + (p.z - o.z) * nz, 0) >= 0 ? 1 : -1;
       const f = (p: P) => ((p.x - o.x) * nx + (p.z - o.z) * nz) * side - keep, next: P[] = [];
       pts.forEach((p, i) => {
@@ -62,17 +63,17 @@ class RoadIndex {
     }
     return pts;
   }
-  /** Nearest road centre line within 20 m. */
   /** Metres from the edge of the tarmac; negative means standing on it. */
   edge(x: number, z: number) {
     let best = Infinity;
     for (const s of this.cells.get(`${Math.floor(x / 20)}_${Math.floor(z / 20)}`) ?? []) best = Math.min(best, nearestOnSegment(x, z, s.a, s.b).d - s.half);
     return best;
   }
+  /** The road whose tarmac is closest. `gap` is the distance as if every road were an ordinary 5.5 m lane, so a wide road leaves the same room at the door. */
   nearest(x: number, z: number) {
-    let best = { x: 0, z: 0, d: Infinity, half: 2.75 };
+    let best = { x: 0, z: 0, d: Infinity, half: 2.75, gap: Infinity };
     for (const s of this.cells.get(`${Math.floor(x / 20)}_${Math.floor(z / 20)}`) ?? []) {
-      const q = nearestOnSegment(x, z, s.a, s.b); if (q.d < best.d) best = { ...q, half: s.half };
+      const q = nearestOnSegment(x, z, s.a, s.b); const gap = q.d - Math.max(0, s.half - 2.75); if (gap < best.gap) best = { ...q, half: s.half, gap };
     }
     return best;
   }
@@ -98,21 +99,21 @@ function edges(pts: P[]) {
 
 const inMargin = (raw: unknown) => { const g = parseGeometry(raw)[0], e = 0.0004; return !!g && g.lat > AREA.south - e && g.lat < AREA.north + e && g.lng > AREA.west - e && g.lng < AREA.east + e; };
 
-export function buildStreets(buildings: any[], roads: any[], tex: TextureInfo, options: { base?: number; isAuthored?: (id: string) => boolean } = {}): City {
+export function buildStreets(buildings: any[], roads: any[], tex: TextureInfo, options: { base?: number; isAuthored?: (id: string) => boolean; /** Build exactly the buildings given, wherever they are: the streets past the finished area, without rooms to enter. */ anywhere?: boolean } = {}): City {
   const base = options.base ?? 0, m = new Mesher(tex), walls = new WallIndex(), index = new RoadIndex(), ids = new Set<string>();
   for (const road of roads) {
     if (FOOT_ROADS.includes(road.road_type)) continue;
-    const g = parseGeometry(road.geometry); if (!g.some((p) => isInWe4Area(p.lat, p.lng))) continue;
-    const pts = g.map(toWorld); for (let i = 1; i < pts.length; i++) index.add(pts[i - 1], pts[i], roadCarriagewayWidth(road) / 2);
+    // Roads just past the edge count too: the last houses must not stand in them.
+    const pts = parseGeometry(road.geometry).map(toWorld); for (let i = 1; i < pts.length; i++) if (options.anywhere || (Math.max(pts[i - 1].x, pts[i].x) > lo.x - 60 && Math.min(pts[i - 1].x, pts[i].x) < hi.x + 60 && Math.max(pts[i - 1].z, pts[i].z) > hi.z - 60 && Math.min(pts[i - 1].z, pts[i].z) < lo.z + 60)) index.add(pts[i - 1], pts[i], roadCarriagewayWidth(road) / 2);
   }
   const homes: { b: any; pts: P[]; levels: number; solid: Wall }[] = [];
   for (const b of buildings) {
-    if (!inMargin(b.geometry)) continue;
+    if (!options.anywhere && !inMargin(b.geometry)) continue;
     let pts = footprint(b.geometry); if (pts.length < 3) continue;
-    const r = seeded(`${b.id}:h`), given = Math.max(1, Math.min(7, Math.round(Number(b.levels) || 2)));
+    const r = seeded(`${b.id}:h`), given = Math.max(1, Math.min(options.anywhere ? 24 : 7, Math.round(Number(b.levels) || 2)));
     // The map lists nearly every house as an estimated 3 floors; vary those so the skyline is not a flat line.
     const levels = b.height_source === "estimate" && given === 3 ? pick(r, [2, 2, 2, 3, 3, 3, 4]) : given;
-    const inKit = inKitBounds(b.geometry);
+    const inKit = options.anywhere || inKitBounds(b.geometry);
     if (!inKit) continue;
     ids.add(String(b.id));
     if (onOpenPlot(b.geometry)) continue;
@@ -126,18 +127,18 @@ export function buildStreets(buildings: any[], roads: any[], tex: TextureInfo, o
   const ways: { a: P; b: P; id: string }[] = [];
   const carved: { solid: Wall; pts: P[] }[] = [];
   for (const { b, pts, levels, solid } of homes) {
-    const id = String(b.id), place = PLACES.find((p) => p.buildingId === id), r = seeded(`${id}:body`), es = edges(pts), H = levels * FLOOR_M;
+    const id = String(b.id), place = options.anywhere ? undefined : PLACES.find((p) => p.buildingId === id), r = seeded(`${id}:body`), es = edges(pts), H = levels * FLOOR_M;
     m.at(pts[0].x, pts[0].z);
     const shade = 0.88 + r() * 0.16, tint = [shade * (0.97 + r() * 0.06), shade, shade * (0.94 + r() * 0.08)];
 
     let front: (typeof es)[number] | null = null, gap = Infinity;
     for (const e of es) {
       if (e.w < 2) continue;
-      const q = index.nearest(e.mx, e.mz); if (q.d > 17 || q.d >= gap) continue;
+      const q = index.nearest(e.mx, e.mz); if (q.gap > 17 || q.gap >= gap) continue;
       const dx = (q.x - e.mx) / (q.d || 1), dz = (q.z - e.mz) / (q.d || 1); if (dx * e.n.x + dz * e.n.z < 0.6) continue;
       let open = true;
       for (let s = 0.5; s < q.d && open; s += 0.8) if (walls.resolve(e.mx + dx * s, e.mz + dz * s, 0.05)) open = false;
-      if (open) { front = e; gap = q.d; }
+      if (open) { front = e; gap = q.gap; }
     }
 
     // A place standing in a park has no road at its door: open it on its widest free side.
@@ -146,7 +147,7 @@ export function buildStreets(buildings: any[], roads: any[], tex: TextureInfo, o
       front = e; gap = 5; break;
     }
     // Houses you can walk into: the room is cut out of the solid block behind a real doorway.
-    let room = front && (place || isOpenHome(id)) ? findRoom(pts, front, gap, id, place) : null;
+    let room = front && !options.anywhere && (place || isOpenHome(id)) ? findRoom(pts, front, gap, id, place) : null;
     if (room) {
       // Neighbours' outlines sometimes overlap on the map: only open up if you could really get in.
       const cut = carve(pts, front!, room), step = { x: room.door.x + room.n.x * Math.max(0.6, gap - 3), z: room.door.z + room.n.z * Math.max(0.6, gap - 3) };
@@ -219,7 +220,7 @@ export function buildStreets(buildings: any[], roads: any[], tex: TextureInfo, o
     let yard = 3.2;
     for (let s = 0; s <= 1.001; s += 0.125) {
       const x = front.a.x + front.r.x * front.w * s, z = front.a.z + front.r.z * front.w * s;
-      for (let d = 0; d <= 3.3; d += 0.3) if (index.nearest(x + front.n.x * d, z + front.n.z * d).d < 4.5) { yard = Math.min(yard, d - 0.3); break; }
+      for (let d = 0; d <= 3.3; d += 0.3) if (index.nearest(x + front.n.x * d, z + front.n.z * d).gap < 4.5) { yard = Math.min(yard, d - 0.3); break; }
     }
     if (yard < 0.8 || front.w < 3 || place || (entry && (yard < 1.1 || front.w * 0.55 < 1.3))) continue;
     const at = (x: number, d: number): P => ({ x: front!.a.x + front!.r.x * x + front!.n.x * d, z: front!.a.z + front!.r.z * x + front!.n.z * d });
@@ -255,7 +256,7 @@ export function buildStreets(buildings: any[], roads: any[], tex: TextureInfo, o
   }
   // Only now, so that while fronts were being chosen every house still counted as solid.
   for (const c of carved) c.solid.pts = c.pts;
-  return { houses: homes.length, compounds, chunks: [...m.chunks.values()], walls, roads: index, fronts, ids, tex, rooms, signs, openGates, kerbs: [] };
+  return { outlines: homes.map((h) => ({ id: String(h.b.id), pts: h.pts })), houses: homes.length, compounds, chunks: [...m.chunks.values()], walls, roads: index, fronts, ids, tex, rooms, signs, openGates, kerbs: [] };
 }
 
 const RADIUS: Record<ThingKind, number> = { tree: 0.25, pole: 0.16, scooter: 0.38, car: 0.85, pots: 0.22 };
@@ -346,4 +347,3 @@ export function dressRoads(roads: any[], city: City): Thing[] {
 }
 const lo = toWorld({ lat: AREA.south, lng: AREA.west }), hi = toWorld({ lat: AREA.north, lng: AREA.east });
 function isInside(x: number, z: number) { return x > lo.x && x < hi.x && z < lo.z && z > hi.z; }
-export type { RoadIndex };

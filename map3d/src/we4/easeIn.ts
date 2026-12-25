@@ -8,6 +8,15 @@ const done = new WeakMap<THREE.Object3D, Promise<THREE.Group>>();
 let queue: Promise<unknown> = Promise.resolve();
 const frame = () => new Promise<number>((r) => requestAnimationFrame(r));
 
+let offscreen: THREE.WebGLRenderTarget | null = null;
+/** Gets the graphics card ready for something before it is first shown. The world is drawn into an off-screen picture (see PostFX),
+ *  and three.js makes different programs for that than for the screen, so the same kind of target must be set here. */
+export function warm(what: THREE.Object3D, gl: THREE.WebGLRenderer, camera: THREE.Camera, scene: THREE.Scene) {
+  offscreen ??= new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType });
+  const was = gl.getRenderTarget(); gl.setRenderTarget(offscreen);
+  try { return gl.compileAsync(what, camera, scene); } finally { gl.setRenderTarget(was); }
+}
+
 export function easeIn(source: THREE.Object3D, gl: THREE.WebGLRenderer, camera: THREE.Camera, scene: THREE.Scene): Promise<THREE.Group> {
   let job = done.get(source);
   // One model at a time, so two cars turning up together do not double the work.
@@ -29,7 +38,7 @@ async function prepare(source: THREE.Object3D, gl: THREE.WebGLRenderer, camera: 
     }
     const mesh = new THREE.Mesh(await merge(meshes, inverse), material); out.add(mesh); await frame();
   }
-  await gl.compileAsync(out, camera, scene);
+  await warm(out, gl, camera, scene);
   return out;
 }
 

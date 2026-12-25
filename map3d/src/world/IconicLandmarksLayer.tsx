@@ -85,8 +85,8 @@ function ParkKit({ lm }: { lm: PNagarLandmark }) {
     <group position={[p.x, 0, p.z]}>
       <ParkGrassGround radius={22} flowerCount={40} />
       <mesh position={[0, GROUND_Y + 0.04, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[8, 10, 24]} />
-        <meshStandardMaterial color="#a8a29e" roughness={0.9} />
+        <ringGeometry args={[8.2, 9.8, 48]} />
+        <meshStandardMaterial color="#6e5842" roughness={0.9} />
       </mesh>
       {!isInWe4Area(lm.lat, lm.lng) && trees.map(([x, z], i) => (
         <Tree key={i} x={x} z={z} h={5 + (i % 4)} />

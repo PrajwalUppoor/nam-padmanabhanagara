@@ -5,6 +5,7 @@ import { project as projectGeo } from "./geo";
 import * as THREE from "three";
 
 export type BuildingBox = {
+  id: string;
   minX: number;
   maxX: number;
   minZ: number;
@@ -16,6 +17,10 @@ export type BuildingBox = {
 };
 
 const CELL = 40;
+/** Houses that already stop you along their real walls, so their rough box is no longer used. */
+const solid = new Set<string>();
+/** Returns false if this house was marked before. */
+export const markSolid = (id: string) => (solid.has(id) ? false : (solid.add(id), true));
 
 function project(lat: number, lng: number) {
   const p = projectGeo(lat, lng);
@@ -57,6 +62,7 @@ export function buildBuildingHash(buildings: any[]): Map<string, BuildingBox[]> 
     const pad = 0.25;
     const height = Math.min(Math.max(b.height || 8, 3), 40);
     const box: BuildingBox = {
+      id: String(b.id),
       minX: minX - pad,
       maxX: maxX + pad,
       minZ: minZ - pad,
@@ -97,7 +103,7 @@ export function queryBuildingBoxes(
       const cells = grid.get(`${gx + dx}_${gz + dz}`);
       if (!cells) continue;
       for (const b of cells) {
-        if (seen.has(b)) continue;
+        if (seen.has(b) || solid.has(b.id)) continue;
         seen.add(b);
         out.push(b);
       }
