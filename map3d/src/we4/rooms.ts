@@ -152,11 +152,16 @@ export function furnish(m: Mesher, base: number, q: Room, signs: Sign[], wallTex
   }
 
   if (!place) return;
-  const front = new Face(m, q.a, r, n, base), sw = Math.min(W + 0.4, Math.max(q.opening + 0.8, 4)), sx = q.o0 + q.opening / 2 - sw / 2;
+  const front = new Face(m, q.a, r, n, base), sw = place.long ? W + 0.3 : Math.min(W + 0.4, Math.max(q.opening + 0.8, 4)), sx = place.long ? q.x0 - 0.15 : q.o0 + q.opening / 2 - sw / 2;
   front.box(sx, q.height + 0.1, sw, 0.85, 0, 0.14, plain, DARK, 1);
   sign(place.id, place.name, place.kn, place.sign, front, sx + 0.04, q.height + 0.14, 0.16, sw - 0.08, 0.77, n);
   if (kind === "temple") for (let k = 0; k < 4; k++) front.box(sx + 0.3 + k * 0.45, q.height + 0.95 + k * 0.5, sw - 0.6 - k * 0.9, 0.46, 0, 0.6 - k * 0.1, plain, pick(rnd, [[0.85, 0.55, 0.2], [0.35, 0.55, 0.6], [0.8, 0.4, 0.35]]), 1);
-  const reach = Math.min(1.3, q.gap - 3.5);
+  // Steel tables to stand at with your plate, and a yellow rail between them and the road.
+  if (place.long && q.gap > 3.4) for (const [x0, x1] of [[q.x0 + 0.3, q.o0 - 0.5], [q.o0 + q.opening + 0.5, q.x0 + W - 0.3]]) if (x1 - x0 > 1.2) {
+    const yellow = [1.25, 0.86, 0.1]; for (let x = x0 + 0.45; x < x1 - 0.2; x += 1.15) { front.box(x - 0.04, 0, 0.08, 1.05, 0.96, 1.04, plain, STEEL, 1); front.box(x - 0.32, 1.05, 0.64, 0.04, 0.68, 1.32, plain, STEEL, 1); front.box(x - 0.2, 0, 0.4, 0.04, 0.8, 1.2, plain, STEEL, 1); front.box(x - 0.14, 1.09, 0.22, 0.02, 0.86, 1.1, plain, WHITE, 1); solid([at(x - 0.26, -0.74), at(x + 0.26, -0.74), at(x + 0.26, -1.26), at(x - 0.26, -1.26)], 1.05); }
+    for (const y of [0.45, 0.92]) front.box(x0, y, x1 - x0, 0.06, 2, 2.06, plain, yellow, 1); for (let x = x0; x <= x1 + 0.01; x += (x1 - x0) / 2) front.box(x - 0.03, 0, 0.06, 0.98, 2, 2.06, plain, yellow, 1); solid([at(x0, -1.98), at(x1, -1.98), at(x1, -2.08), at(x0, -2.08)], 0.98);
+  }
+  const reach = place.long ? 1.5 : Math.min(1.3, q.gap - 3.5);
   if (place.railing && q.gap > 4.2) for (const x of [q.o0 - 0.9, q.o0 + 0.75]) {
     const out = Math.min(1.7, q.gap - 3.2), yellow = [1.25, 0.86, 0.1]; for (const y of [0.45, 0.92]) front.box(x, y, 1.6, 0.06, out, out + 0.06, plain, yellow, 1);
     for (const px of [x, x + 1.54]) front.box(px, 0, 0.06, 0.98, out, out + 0.06, plain, yellow, 1);

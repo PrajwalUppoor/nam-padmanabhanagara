@@ -5,6 +5,7 @@ import LeafyTrees from "@/we4/LeafyTrees";
 import ParkedVehicles from "@/we4/ParkedVehicles";
 import SeasonLayer from "@/we4/SeasonLayer";
 import PromontView from "@/we4/PromontView";
+import PetrolBunk from "@/we4/PetrolBunk";
 import BanagiriPark from "@/we4/BanagiriPark";
 import { roadside } from "@/we4/outer";
 import HomeLife from "@/we4/HomeLife";
@@ -1883,7 +1884,7 @@ function SpaceScene({
 
   const city = useMemo(() => getCity(mapData.buildings || [], mapData.roads || []), [mapData]);
   // Kit houses collide along their true walls (see kitWalls), not as square boxes.
-  const boxBuildings = useMemo(() => (mapData.buildings || []).filter((b: any) => !city.ids.has(String(b.id))), [mapData, city]);
+  const boxBuildings = useMemo(() => (mapData.buildings || []).filter((b: any) => !city.ids.has(String(b.id)) && !onOpenPlot(b.geometry)), [mapData, city]);
 
   // Group all database features into spatial grid tiles once mapData loads
   const tileMap = useMemo(() => {
@@ -2043,6 +2044,7 @@ function SpaceScene({
       <IconicLandmarksLayer />
       <PromontView />
       <BanagiriPark playerRef={playerRef} />
+      <PetrolBunk playerRef={playerRef} />
       <StreetStallsLayer />
       <GaussianSplatLayer />
       <InteractionSystem playerRef={playerRef} />

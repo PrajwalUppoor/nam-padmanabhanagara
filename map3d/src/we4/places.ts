@@ -6,14 +6,14 @@
 export type RoomKind = "hotel" | "bakery" | "shop" | "temple" | "hall" | "school" | "clinic" | "office" | "home";
 export type Place = {
   id: string; name: string; kn: string; buildingId: string; kind: RoomKind;
-  railing?: true; sign: { bg: string; fg: string; kn?: string }; awning?: [number, number, number][]; approximate?: true;
+  railing?: true; /** A board across the whole front, with standing tables and a rail outside. */ long?: true; sign: { bg: string; fg: string; kn?: string }; awning?: [number, number, number][]; approximate?: true;
 };
 const b = (n: number) => `building_${n}`;
 const MAROON = { bg: "#7a1420", fg: "#ffe9a8" }, RED = { bg: "#b3202a", fg: "#ffffff" }, BLUE = { bg: "#1f4f8f", fg: "#ffffff" };
 const TEMPLE = { bg: "#8c2b16", fg: "#ffe08a" }, WHITE = { bg: "#f1efe6", fg: "#7a1420" };
 
 export const PLACES: Place[] = [
-  { id: "slv", name: "SLV", kn: "ಎಸ್.ಎಲ್.ವಿ", buildingId: b(348267712), kind: "hotel", sign: { ...MAROON, kn: "#f4c93a" }, awning: [[0.62, 0.13, 0.14], [0.95, 0.92, 0.86]], railing: true },
+  { id: "slv", name: "SLV", kn: "ಎಸ್.ಎಲ್.ವಿ", buildingId: b(348267712), kind: "hotel", sign: { bg: "#4e0a14", fg: "#ffffff", kn: "#f4c93a" }, awning: [[0.62, 0.13, 0.14], [0.95, 0.92, 0.86]], long: true },
   { id: "satvik", name: "SATVIK KITCHEN", kn: "ಸಾತ್ವಿಕ್ ಕಿಚನ್", buildingId: b(348268065), kind: "hotel", sign: { bg: "#efe6d2", fg: "#c2541a" } },
   { id: "choice", name: "CHOICE BAKERY", kn: "ಚಾಯ್ಸ್ ಬೇಕರಿ", buildingId: b(348267077), kind: "bakery", sign: RED, awning: [[0.62, 0.16, 0.18], [0.62, 0.16, 0.18]] },
   { id: "iyengar", name: "IYENGAR BAKERY", kn: "ಅಯ್ಯಂಗಾರ್ ಬೇಕರಿ", buildingId: b(348267136), kind: "bakery", sign: { bg: "#f2c230", fg: "#8c1a1a" }, awning: [[0.8, 0.62, 0.15], [0.7, 0.2, 0.15]] },

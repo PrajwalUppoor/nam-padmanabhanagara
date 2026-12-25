@@ -1,6 +1,7 @@
 import { ShapeUtils, Vector2 } from "three";
 import { project } from "../game/geo.ts";
 import { roadCarriagewayWidth } from "../game/roadWidth.ts";
+import { onForecourt } from "./bunk.ts";
 import { AREA, inKitBounds, isInWe4Area, onOpenPlot, PARKS, parseGeometry, WE4_ROAD_IDS, type LatLng } from "./area.ts";
 import { FLOOR_M, layoutFacade } from "./facade.ts";
 import { pick, seeded } from "./random.ts";
@@ -298,6 +299,7 @@ export function dressRoads(roads: any[], city: City, only?: Inside): Thing[] {
   const crowded = (x: number, z: number, reach: number) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const t of near.get(`${cell(x) + i}_${cell(z) + j}`) ?? []) if (Math.hypot(t.x - x, t.z - z) < reach + HALF_LENGTH[t.kind] + RADIUS[t.kind]) return true; return false; };
   const wayCells = new Map<string, typeof ways>(); for (const w of ways) { const pad = w.half + 1; for (let i = cell(Math.min(w.a.x, w.b.x) - pad); i <= cell(Math.max(w.a.x, w.b.x) + pad); i++) for (let j = cell(Math.min(w.a.z, w.b.z) - pad); j <= cell(Math.max(w.a.z, w.b.z) + pad); j++) { const k = `${i}_${j}`, l = wayCells.get(k); if (l) l.push(w); else wayCells.set(k, [w]); } }
   const put = (kind: ThingKind, x: number, z: number, yaw: number, size: number, seed: number, bloom?: 1 | 2) => {
+    if (onForecourt(x, z)) return false;
     const half = HALF_LENGTH[kind], rad = RADIUS[kind]; let clearance = Infinity;
     // Checked at both ends as well as the middle, so nothing pokes into the road or a wall.
     for (const s of half ? [-1, 0, 1] : [0]) {
@@ -337,7 +339,7 @@ export function dressRoads(roads: any[], city: City, only?: Inside): Thing[] {
       }
     }
   }
-  city.kerbs = paintKerbs(roads, city, ways, isInside);
+  city.kerbs = paintKerbs(roads, city, ways, isInside).filter((k) => !onForecourt(k.x, k.z, 1));
   if (!only) for (const park of PARKS) {
     const c = toWorld(park), r = seeded(`park:${park.lat}`), planted: P[] = [];
     for (let k = 0; k < 400 && planted.length < park.trees; k++) {

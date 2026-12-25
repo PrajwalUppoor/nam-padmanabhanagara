@@ -4,6 +4,7 @@ import textures from "./textures.json";
 import { buildStreets, dressRoads, type City } from "./streetBuilder";
 import { meshThings, type Dressing } from "./dressing";
 import { placeForBuilding } from "./places";
+import { FILLING } from "./bunk";
 import type { WallIndex } from "./walls";
 
 /** Height of the verge: just under the asphalt, so roads always draw on top. */
@@ -20,7 +21,7 @@ let cached: { buildings: any[]; city: DressedCity } | null = null;
 export function getCity(buildings: any[], roads: any[]): DressedCity {
   if (cached?.buildings === buildings) return cached.city;
   const city = buildStreets(buildings, roads, textures, { base: VERGE_Y, isAuthored: isAuthoredHere });
-  const dressed = Object.assign(city, meshThings(city, dressRoads(roads, city), VERGE_Y));
+  const dressed = Object.assign(city, meshThings(city, [...dressRoads(roads, city), ...FILLING.map((f) => ({ ...f, size: 1, clearance: 0 }))], VERGE_Y));
   cached = { buildings, city: dressed };
   return dressed;
 }

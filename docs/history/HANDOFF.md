@@ -18,7 +18,7 @@ A finished GTA-style open world of Padmanabhanagar with them and their friends: 
 - Not done: the park is level, the real one is terraced; the long block west of it (`building_1217372153`) is a plain box.
 
 ## Next
-1. DG bunk, SLV, Shop Rite, Yogananda, DG Hospital, Prarthana, Hillside, Dharmagiri to match the notes.
+1. Shop Rite, Yogananda, DG Hospital, Prarthana, Hillside, Dharmagiri to match the notes.
 2. A body of their own for women; faces are still alike.
 3. Lanes not yet seen in Street View; rough pins `isro_layout`, `uttarahalli_main`, `big_bazaar`, `banashankari_temple_rd`.
 4. Story mission "Not On My Street"; local missions; childhood games; badminton court; Circuit Road loop; phone redesign.
@@ -26,7 +26,7 @@ A finished GTA-style open world of Padmanabhanagar with them and their friends: 
 6. Website on Render: put off by Prajwal. The build is about 650 MB because of the vehicle models; they need light copies first.
 
 ## Known faults
-Park grass shows an edge between two greens; ground patch at the north map edge; shirt-coloured patch at the waist of some kurtas; a yellow post in the park; friends' idle lean at Deepavali.
+The Deve Gowda flyover is only a short slab in the air; Ring Road itself is flat. Park grass shows an edge between two greens; ground patch at the north map edge; shirt-coloured patch at the waist of some kurtas; a yellow post in the park; friends' idle lean at Deepavali.
 
 Not explained: on 25 December `verify-game` failed once, stopping after 6 passes (most likely the step that walks after leaving the auto; the message was not kept). It then passed 4 times running, and that step alone 9 times. If it fails again, keep the output.
 

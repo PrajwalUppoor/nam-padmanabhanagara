@@ -149,13 +149,13 @@ About 30 street points over the whole area, plus the map entry of each named pla
 
 **Streets:** yellow and green stripes on ramps in Bendre Nagar as well as yellow and black kerbs; grey meter boxes and loops of cable on poles; green pedestrian railings along Thimmaiah Road; shops under a long blue awning on Uttarahalli Main Road; African tulip trees with red flowers by SLV; tractors with trailers by the lake; lots with sand heaps and concrete blocks; school buses behind a black iron fence near Banagiri Park.
 **Places still to be built to match:**
-- Promont: seen from the east as three or four pale towers on a long deck above a scrub slope, a row of grey five-floor flats below.
-- DG bunk: orange and blue canopy beside the raised road, planters along the median, a tall phone mast behind.
-- Banagiri Park: terraced, pink and yellow checked tiles, steel handrails, white-blue benches, view west over roofs.
+- Promont (built 25 Dec): seen from the east as three or four pale towers on a long deck above a scrub slope, a row of grey five-floor flats below.
+- DG bunk (built 26 Dec, `PetrolBunk.tsx`): orange and blue canopy beside the raised road, planters along the median, a tall phone mast behind.
+- Banagiri Park (built 25 Dec, level): terraced, pink and yellow checked tiles, steel handrails, white-blue benches, view west over roofs.
 - Dharmagiri: red, white and grey octagon paving, painted Shiva rock, bright painted figures, tall trees.
 - Yogananda: narrow white front with an orange strip, dark wood fascia, steps; DG Hospital: cream block with a porch on brown pillars.
 - Prarthana: maroon and blue glass front with steps and a sun drawing; Hillside: grey porch, red gates.
-- Shop Rite: glass front, yellow board, cream awnings. SLV: long maroon board, striped awning, big trees.
+- Shop Rite: glass front, yellow board, cream awnings. SLV (built 26 Dec): long maroon board, striped awning, big trees.
 - Kumaran's ground: rough block wall with bushes in front and tall nets.
 
 Outer streets now also get kerbs, footpaths, poles, wires, lamps, trees, pots and parked vehicles (`buildOuterTile`).

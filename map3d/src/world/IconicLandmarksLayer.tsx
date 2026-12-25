@@ -92,33 +92,6 @@ function HospitalKit({ lm }: { lm: PNagarLandmark }) {
   );
 }
 
-function PetrolKit({ lm }: { lm: PNagarLandmark }) {
-  const p = latLngToWorld(lm.lat, lngSafe(lm), GROUND_Y);
-  return (
-    <group position={[p.x, 0, p.z]}>
-      <mesh position={[0, GROUND_Y + 0.05, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[16, 12]} />
-        <meshStandardMaterial color="#292524" roughness={0.85} />
-      </mesh>
-      <mesh position={[0, GROUND_Y + 3.2, 0]}>
-        <boxGeometry args={[12, 0.3, 8]} />
-        <meshStandardMaterial color="#f8fafc" />
-      </mesh>
-      {[-3, 3].map((x) => (
-        <mesh key={x} position={[x, GROUND_Y + 1.6, 0]}>
-          <cylinderGeometry args={[0.2, 0.25, 3.2, 8]} />
-          <meshStandardMaterial color="#a8a29e" metalness={0.3} />
-        </mesh>
-      ))}
-      <mesh position={[0, GROUND_Y + 4.2, -3]}>
-        <boxGeometry args={[6, 1.6, 0.3]} />
-        <meshStandardMaterial color="#f59e0b" emissive="#b45309" emissiveIntensity={0.35} />
-      </mesh>
-      <Label lm={lm} y={7} />
-    </group>
-  );
-}
-
 function FlyoverKit({ lm }: { lm: PNagarLandmark }) {
   const p = latLngToWorld(lm.lat, lngSafe(lm), GROUND_Y);
   const h = lm.elevationM ?? 8;
@@ -253,7 +226,7 @@ export function IconicLandmarksLayer() {
             if (lm.id === "devegowda_hospital" || PLACES.some((q) => q.id === lm.id.replace("_hospital", ""))) return null; // a real building you can enter
             return <HospitalKit key={lm.id} lm={lm} />;
           case "petrol_bunk":
-            return <PetrolKit key={lm.id} lm={lm} />;
+            return null; // drawn by PetrolBunk
           case "flyover_span":
             return <FlyoverKit key={lm.id} lm={lm} />;
           case "traditional_cluster":

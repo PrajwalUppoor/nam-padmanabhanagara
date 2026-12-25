@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildStreets, dressRoads, toWorld } from '../src/we4/streetBuilder.ts';
+import { BUNK, FILLING, PLANTERS, bunkAt, onForecourt } from '../src/we4/bunk.ts';
 import { PLACES, counterOffer } from '../src/we4/places.ts';
 const read = p => JSON.parse(fs.readFileSync(new URL(p, import.meta.url)));
 const tex = read('../src/we4/textures.json'), map = read('../public' + read('../public/data/world/manifest.json').url);
@@ -27,6 +28,11 @@ for (const p of PLACES) { assert(city.signs.some(s => s.id === p.id), `${p.id} h
 // Each stands where the map pin is (looked up by hand, 25 Dec 2026), not on a lookalike down the road.
 const PINS = { satvik: [12.91805, 77.55718], iyengar: [12.91795, 77.55653], choultry: [12.91568, 77.55679], jvvp: [12.91541, 77.55653], prarthana: [12.91449, 77.55885], hillside: [12.91626, 77.55898], royal: [12.9185, 77.55539], shoprite: [12.91968, 77.55983], yogananda: [12.91797, 77.55953], dg_hospital: [12.9207, 77.55983] };
 for (const [id, [lat, lng]] of Object.entries(PINS)) { const r = named.get(id); assert(r, `${id} is missing`); const p = toWorld({ lat, lng }), d = Math.hypot(r.door.x - p.x, r.door.z - p.z); assert(d < 32, `${id}: ${Math.round(d)} m from its pin`); }
+// The petrol bunk is open: no block where its canopy is, nothing parked at random, room to walk and drive in from Ring Road.
+assert(!city.outlines.some(o => o.id === 'building_1302188292'), 'the bunk canopy is still a house');
+for (const t of things) assert(!onForecourt(t.x, t.z), `${t.kind} on the bunk`);
+line(bunkAt(0, 10), bunkAt(0, -5), (x, z) => assert(!city.walls.resolve(x, z, 1.35), 'the bunk is blocked')); for (const f of FILLING) assert(onForecourt(f.x, f.z) && !city.walls.resolve(f.x, f.z, .4)); for (const p of PLANTERS) assert(Math.hypot(p.x - BUNK.x, p.z - BUNK.z) > 14);
+{ const s = city.signs.find(s => s.id === 'slv'), r = named.get('slv'); assert(s.w > r.w * .9, 'SLV has its long board'); }
 const homes = city.rooms.filter(r => !r.place); assert(homes.length >= 80, `open homes ${homes.length}`);
 assert(city.openGates > 60, `open gates ${city.openGates}`);
 assert.match(counterOffer('slv', 8).reply, /in time/); assert.match(counterOffer('slv', 12).reply, /over/);

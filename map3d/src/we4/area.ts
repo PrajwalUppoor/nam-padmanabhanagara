@@ -21,6 +21,7 @@ export const OPEN_PLOTS = [
   { lat: 12.91868, lng: 77.5592, radiusM: 26 }, // Carmel ground (officially Puttalingaiah Play Ground)
   { lat: 12.91495, lng: 77.5570, radiusM: 18 }, // RK Layout Park
   { lat: 12.9154, lng: 77.5615, radiusM: 32 }, // Kadirenahalli Park open zone
+  { lat: 12.92217, lng: 77.55997, radiusM: 6 }, // DG petrol bunk: the map has its canopy as a building; drawn by PetrolBunk
 ];
 /** Parks that get their own scattered trees. */
 export const PARKS = [{ lat: 12.91808, lng: 77.5577, radiusM: 38, trees: 30 }, { lat: 12.91495, lng: 77.557, radiusM: 17, trees: 12 }];
