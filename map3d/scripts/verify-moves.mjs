@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { withGame, startPlaying, sleep } from './lib-game.mjs';
 await withGame(async ({ page, errors }) => {
-  await startPlaying(page, 5000, 'FREE ROAM');
+  await startPlaying(page, 5000, 'Explore freely');
   const go = async (keys, name) => {
     await page.evaluate(() => window.__GTA_TOUR__(12.91868, 77.5592, 0)); await sleep(700);
     for (const k of keys) await page.keyboard.down(k); await sleep(900);

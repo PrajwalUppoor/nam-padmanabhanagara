@@ -1,7 +1,8 @@
 import { create } from "zustand";
 
 /** Something F can do right here, beyond the hand-placed interaction spots. */
-export type Doing = { id: string; prompt: string; run: () => void };
+export type Doing = { id: string; prompt: string; run: () => void; more?: { prompt: string; run: () => void } };
+export const OPEN_PHONE = "we4:phone";
 const finders = new Set<(p: { x: number; z: number }) => Doing | null>();
 export const offerDoings = (find: (p: { x: number; z: number }) => Doing | null) => { finders.add(find); return () => { finders.delete(find); }; };
 export const doingAt = (p: { x: number; z: number }): Doing | null => { for (const f of finders) { const d = f(p); if (d) return d; } return null; };

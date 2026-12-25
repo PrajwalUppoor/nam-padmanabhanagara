@@ -1,7 +1,7 @@
 // Plays the street scenes in the real game with real key presses. Usage: verify-street-life.mjs [picture folder]
 import assert from 'node:assert/strict'; import { withGame, startPlaying, sleep } from './lib-game.mjs';
 await withGame(async ({ page, errors }) => {
-  await startPlaying(page, 4000, 'FREE ROAM');
+  await startPlaying(page, 4000, 'Explore freely');
   assert(await page.evaluate(() => window.__WE4_LIFE__.actors.length > 0), 'free roam starts where the street life is'); await page.screenshot({ path: `${process.argv[2] ?? 'playwright-report'}/start.png` });
   const shot = n => process.argv[2] && page.screenshot({ path: `${process.argv[2]}/${n}.png` });
   // Stand `back` metres from someone, looking at them.

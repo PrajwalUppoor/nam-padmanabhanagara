@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { create } from "zustand";
+import { useSettingsStore } from "@/state/settingsStore";
 
 export type VisualPreset = "performance" | "balanced" | "cinematic";
 
@@ -60,6 +61,9 @@ export function VisualQualityController() {
     }
   }, [gl, preset, exposure, shadows]);
 
+  const picture = useSettingsStore((s) => s.picture);
+  useEffect(() => { useVisualQualityStore.getState().setPreset(picture ?? "cinematic"); }, [picture]);
+
   useEffect(() => {
     let cancelled = false;
     const pull = async () => {
@@ -67,6 +71,8 @@ export function VisualQualityController() {
         const res = await fetch("/world/visual.json", { cache: "no-store" });
         if (!res.ok || cancelled) return;
         const json = await res.json();
+        // Once the player has picked a picture quality, that wins.
+        if (useSettingsStore.getState().picture) return;
         useVisualQualityStore.getState().applyJson(json);
       } catch {
         /* optional file */

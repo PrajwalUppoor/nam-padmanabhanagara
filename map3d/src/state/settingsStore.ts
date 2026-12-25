@@ -1,8 +1,13 @@
 import { create } from "zustand";
 
 export type FpsLimit = 0 | 30 | 60;
+type Picture = "performance" | "balanced" | "cinematic";
+/** What a player can change. `picture` is null until they choose one. */
+export type Preferences = { picture: Picture | null; mouseSpeed: number; invertLook: boolean; radioVolume: number; bigText: boolean; showHints: boolean; showMap: boolean };
+export const RECOMMENDED: Preferences = { picture: null, mouseSpeed: 50, invertLook: false, radioVolume: 40, bigText: false, showHints: true, showMap: true };
 
-type SettingsStore = {
+type SettingsStore = Preferences & {
+  change: (p: Partial<Preferences>) => void;
   /** 0 = unlocked (VC Web default); 30 fixes physics; 60 for cooler devices */
   fpsLimit: FpsLimit;
   setFpsLimit: (fps: FpsLimit) => void;
@@ -17,7 +22,7 @@ type SettingsStore = {
 
 const LS_KEY = "gta_pnagar_settings_v1";
 
-function loadSettings(): Partial<Pick<SettingsStore, "fpsLimit" | "immersiveHud" | "showTouchControls">> {
+function loadSettings(): Partial<Preferences & Pick<SettingsStore, "fpsLimit" | "immersiveHud" | "showTouchControls">> {
   try {
     const raw = localStorage.getItem(LS_KEY);
     if (!raw) return {};
@@ -44,6 +49,9 @@ function detectTouchDefault() {
 }
 
 export const useSettingsStore = create<SettingsStore>((set) => ({
+  ...RECOMMENDED,
+  ...Object.fromEntries(Object.entries(initial).filter(([k]) => k in RECOMMENDED)),
+  change: (p) => { persist(p); set(p); },
   fpsLimit: (initial.fpsLimit as FpsLimit) ?? 0,
   setFpsLimit: (fpsLimit) => {
     persist({ fpsLimit });

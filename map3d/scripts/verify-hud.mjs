@@ -15,9 +15,9 @@ await withGame(async ({ page, errors }) => {
     const a = await objective.boundingBox(), b = await map.boundingBox();
     assert(a.y + a.height <= b.y || a.x + a.width <= b.x || b.x + b.width <= a.x, 'objective and minimap overlap');
     await page.waitForTimeout(11000); assert.equal(await page.locator('.game-keyboard-help').count(), 0, 'controls hint should go away');
-    await page.getByRole('button', { name: 'Open phone', exact: true }).click();
-    await page.getByRole('button', { name: 'save', exact: true }).click();
-    await page.getByRole('dialog', { name: 'Save Manager' }).waitFor();
+    await page.keyboard.press('p');
+    await page.getByRole('button', { name: 'save and settings', exact: true }).click();
+    await page.getByRole('dialog', { name: 'Paused' }).waitFor();
   }
   assert.deepEqual(errors, []);
   console.log(`PASS clean screen (${dev ? 'dev tools shown' : 'player view'}${small ? ', phone size' : ''})`);

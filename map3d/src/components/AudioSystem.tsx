@@ -1,5 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useCarStore } from "@/state/carStore";
+import { useSettingsStore } from "@/state/settingsStore";
+import { useFrozen } from "@/ui/shell/shellStore";
 
 const RADIO_STATIONS = [
   { id: "off", name: "Radio Off", tracks: [] as string[] },
@@ -28,6 +30,9 @@ export function AudioSystem() {
   const uiTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const audioOk = useRef<Record<string, boolean>>({});
 
+  const volume = useSettingsStore((s) => s.radioVolume), frozen = useFrozen();
+  useEffect(() => { const a = audioRef.current; if (!a) return; a.volume = (volume / 100) * 0.6; if (frozen) a.pause(); else if (isInVehicle && RADIO_STATIONS[stationIndex].id !== "off" && a.src) a.play().catch(() => {}); }, [volume, frozen, isInVehicle, stationIndex]);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (!isInVehicle || e.code !== "KeyR") return;
@@ -45,7 +50,7 @@ export function AudioSystem() {
     if (!audioRef.current) {
       audioRef.current = new Audio();
       audioRef.current.loop = true;
-      audioRef.current.volume = 0.25;
+      audioRef.current.volume = (useSettingsStore.getState().radioVolume / 100) * 0.6;
     }
     const station = RADIO_STATIONS[stationIndex];
     if (station.id === "off" || !isInVehicle) {
@@ -79,18 +84,17 @@ export function AudioSystem() {
         top: 72,
         left: "50%",
         transform: "translateX(-50%)",
-        background: "rgba(0,0,0,0.85)",
-        color: "#fbbf24",
+        background: "#1f0d22d9",
+        color: "#fff4e2",
         padding: "8px 16px",
         borderRadius: 6,
-        fontFamily: "monospace",
-        fontWeight: "bold",
-        border: "1px solid #fbbf24",
+        fontFamily: "Bahnschrift, system-ui, sans-serif",
+        fontSize: 18,
         zIndex: 50,
         pointerEvents: "none",
       }}
     >
-      RADIO: {RADIO_STATIONS[stationIndex].name}
+      Radio: {RADIO_STATIONS[stationIndex].name}
     </div>
   ) : null;
 }

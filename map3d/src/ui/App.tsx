@@ -1,5 +1,5 @@
 import FilmLook from "@/we4/FilmLook";
-import { useEffect, useState, useRef } from "react";
+import { Suspense, useCallback, useEffect, useState, useRef } from "react";
 import { Space } from "../three/Space";
 import { loadMapData } from "../game/loadMap";
 import { NeighborhoodInfo } from "../components/NeighborhoodInfo";
@@ -17,7 +17,9 @@ import { WeatherWidget } from "@/components/WeatherWidget";
 import { CharacterSelect } from "@/components/CharacterSelect";
 import { SaveManager } from "@/components/SaveManager";
 import { TouchControls } from "@/components/TouchControls";
-import { StartMenu, ClickToStart } from "@/components/StartMenu";
+import { Shell } from "@/ui/shell/Shell";
+import { Hud } from "@/ui/shell/Hud";
+import { useShell } from "@/ui/shell/shellStore";
 import { GDevelopHost } from "@/gdevelop/GDevelopHost";
 import { InteractPrompt } from "@/gdevelop/InteractPrompt";
 import { useAdminStore } from "@/state/adminStore";
@@ -63,7 +65,7 @@ function MiniMap({ roads = [], playerPos, mapTiles = [], missionTarget = null }:
     const size = 180;
 
     // Background
-    ctx.fillStyle = "rgba(15, 23, 42, 0.95)";
+    ctx.fillStyle = "#2a1430";
     ctx.fillRect(0, 0, size, size);
 
     // Clip to circle
@@ -100,7 +102,7 @@ function MiniMap({ roads = [], playerPos, mapTiles = [], missionTarget = null }:
     }
 
     // Draw road network on top (thinner if tiles are present)
-    ctx.strokeStyle = hasTiles ? "rgba(255, 80, 80, 0.6)" : "#cbd5e1";
+    ctx.strokeStyle = hasTiles ? "rgba(255, 80, 80, 0.6)" : "#e9cfc4";
     ctx.lineWidth = hasTiles ? 1.5 : 2.5;
     const radarScale = 9000;
     const viewDist = 0.009;
@@ -133,7 +135,7 @@ function MiniMap({ roads = [], playerPos, mapTiles = [], missionTarget = null }:
       const clampedX = Math.max(-size / 2 + 16, Math.min(size / 2 - 16, bx));
       const clampedY = Math.max(-size / 2 + 16, Math.min(size / 2 - 16, by));
       const pulseAlpha = 0.55 + 0.45 * Math.sin(pulse / 2);
-      ctx.fillStyle = `rgba(56, 189, 248, ${pulseAlpha})`;
+      ctx.fillStyle = `rgba(246, 181, 46, ${pulseAlpha})`;
       ctx.beginPath();
       ctx.arc(size / 2 + clampedX, size / 2 + clampedY, 5, 0, Math.PI * 2);
       ctx.fill();
@@ -145,14 +147,14 @@ function MiniMap({ roads = [], playerPos, mapTiles = [], missionTarget = null }:
     ctx.restore();
 
     // Border ring
-    ctx.strokeStyle = "#475569";
+    ctx.strokeStyle = "#1f0d22";
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.arc(size/2, size/2, size/2 - 3, 0, Math.PI * 2);
     ctx.stroke();
 
     // Player arrow (always centered)
-    ctx.fillStyle = "#f43f5e";
+    ctx.fillStyle = "#f6b52e";
     ctx.beginPath();
     ctx.moveTo(size/2, size/2 - 9);
     ctx.lineTo(size/2 - 6, size/2 + 5);
@@ -162,8 +164,8 @@ function MiniMap({ roads = [], playerPos, mapTiles = [], missionTarget = null }:
     ctx.fill();
 
     // N compass indicator
-    ctx.fillStyle = "#fbbf24";
-    ctx.font = "bold 11px monospace";
+    ctx.fillStyle = "#fff4e2";
+    ctx.font = "600 13px Bahnschrift, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText("N", size/2, 14);
   }, [roads, playerPos, mapTiles, missionTarget, pulse]);
@@ -176,7 +178,7 @@ function MiniMap({ roads = [], playerPos, mapTiles = [], missionTarget = null }:
       height={180}
       style={{
         borderRadius: "50%",
-        border: "3px solid #1e293b",
+        border: "3px solid #1f0d22",
         boxShadow: "0 6px 20px rgba(0,0,0,0.6)"
       }}
     />
@@ -191,7 +193,7 @@ function App() {
   const [selectedElement, setSelectedElement] = useState<any>(null);
   const [spawnPalette, setSpawnPalette] = useState<string | null>(null);
   /** VC-style shell: menu → click-to-start → playing */
-  const [shellPhase, setShellPhase] = useState<"menu" | "clickstart" | "playing">("menu");
+  const shellPhase = useShell((s) => s.phase);
 
   // Dynamic game stats from Zustand store
   const playerPos = useCarStore((state) => state.playerCoords);
@@ -214,6 +216,7 @@ function App() {
   const activeMission = useMissionStore((state) => state.activeMission);
   const fpsLimit = useSettingsStore((s) => s.fpsLimit);
   const setFpsLimit = useSettingsStore((s) => s.setFpsLimit);
+  const showMap = useSettingsStore((s) => s.showMap);
   const immersiveHud = useSettingsStore((s) => s.immersiveHud);
   const showTouchControls = useSettingsStore((s) => s.showTouchControls);
   const setShowTouchControls = useSettingsStore((s) => s.setShowTouchControls);
@@ -252,9 +255,11 @@ function App() {
   const fetchMapData = async () => {
     setLoading(true);
     setMapError(null);
+    useShell.getState().set({ progress: 12 });
     try {
       const data = await loadMapData();
       setMapData(data);
+      useShell.getState().set({ progress: 45, mapLoaded: true });
     } catch (error) {
       console.error("Error loading map data:", error);
       setMapError(error instanceof Error ? error.message : "Map data could not be loaded");
@@ -295,7 +300,7 @@ function App() {
       }
       if (e.key === "F6") {
         e.preventDefault();
-        useSettingsStore.getState().setSaveManagerOpen(true);
+        if (DEV_TOOLS) useSettingsStore.getState().setSaveManagerOpen(true); else if (useShell.getState().phase === "playing") useShell.getState().set({ paused: true });
       }
       if (e.key === "F7") {
         e.preventDefault();
@@ -336,11 +341,6 @@ function App() {
     // Free roam opens outside SLV, in the middle of the neighbourhood, unless a save already put you somewhere.
     const at = useCarStore.getState().playerCoords;
     if (mode === "roam" && Math.hypot(at.lat - 12.92148, at.lng - 77.56005) < 0.0002) useCarStore.getState().teleportTo({ lat: 12.9181, lng: 77.55738 });
-    setShellPhase("clickstart");
-  };
-
-  const confirmClickStart = () => {
-    setShellPhase("playing");
     ensureStoryMission();
   };
 
@@ -418,42 +418,10 @@ function App() {
     setAction(true);
   };
 
-  if (loading) {
-    return (
-      <div style={{
-        height: "100vh",
-        width: "100vw",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        background: "radial-gradient(ellipse at 30% 20%, #1e293b 0%, #0b0f19 55%, #020617 100%)",
-        color: "#ffffff",
-        fontFamily: "monospace"
-      }}>
-        <Loader2 style={{ width: 48, height: 48, animation: "spin 1.5s linear infinite", marginBottom: 16, color: "#38bdf8" }} />
-        <h2 style={{ fontWeight: 800, fontSize: 22, letterSpacing: 1, margin: 0 }}>GTA PADMANABHANAGAR</h2>
-        <p style={{ color: "#94a3b8", fontSize: 13, marginTop: 10 }}>Streaming city cache · no large install</p>
-        <p style={{ color: "#64748b", fontSize: 11, marginTop: 6 }}>
-          {hasLocalSave() ? "Local save detected — progress will restore" : "Tip: F6 Save · F7 FPS · Fullscreen for mobile"}
-        </p>
-        <style>{`
-          @keyframes spin {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-          }
-        `}</style>
-      </div>
-    );
-  }
-
-  if (mapError) return (
-    <main style={{ padding: 32, background: "#0b0f19", color: "white", minHeight: "100vh" }}>
-      <h1>City data could not be loaded</h1>
-      <p>{mapError}</p>
-      <button onClick={fetchMapData}>Retry loading city</button>
-    </main>
-  );
+  // Always the same two functions, so moving about does not redraw the whole city.
+  const latest = useRef({ handleSelect, handleSpawnAtCoords }); latest.current = { handleSelect, handleSpawnAtCoords };
+  const stableSelect = useCallback((id: string, type: string) => latest.current.handleSelect(id, type), []);
+  const stableSpawn = useCallback((lat: number, lng: number) => latest.current.handleSpawnAtCoords(lat, lng), []);
 
   return (
     <div style={{
@@ -466,18 +434,18 @@ function App() {
     }}>
       {/* 3D Map Viewport */}
       <div style={{ width: "100%", height: "100%", position: "absolute", zIndex: 1 }}>
-        <Space
+        {!loading && !mapError && <Suspense fallback={null}><Space
           mapData={mapData}
           mode={mode}
           selectedId={selectedElement?.id}
-          onSelect={handleSelect}
+          onSelect={stableSelect}
           spawnPalette={spawnPalette}
-          onSpawnAtCoords={handleSpawnAtCoords}
-        />
+          onSpawnAtCoords={stableSpawn}
+        /></Suspense>}
       </div>
 
-      {/* WASTED Overlay */}
-      {health === 0 && (
+      {/* Knocked out, tools view */}
+      {DEV_TOOLS && health === 0 && (
         <div style={{
           position: "absolute",
           top: 0,
@@ -721,7 +689,7 @@ function App() {
         <div style={{ display: "flex", justifyContent: "space-between", flexGrow: 1, padding: "20px" }}>
           
           {/* Top Left Keyboard Info Panel */}
-          {showControls ? <div className="game-keyboard-help" style={{
+          {DEV_TOOLS && showControls ? <div className="game-keyboard-help" style={{
             backgroundColor: "rgba(15, 23, 42, 0.85)",
             border: "2px solid #1e293b",
             padding: "12px",
@@ -758,7 +726,7 @@ function App() {
           </div> : <div />}
 
           {/* Top Right Retro GTA Stats HUD */}
-          <div className="game-stats" style={{
+          {DEV_TOOLS && <div className="game-stats" style={{
             display: "flex",
             flexDirection: "column",
             alignItems: "flex-end",
@@ -833,7 +801,7 @@ function App() {
                 </span>
               </div>
             )}
-          </div>
+          </div>}
         </div>
 
         {/* Bottom panel: Radar Minimap & Spawner Panel */}
@@ -845,7 +813,7 @@ function App() {
           pointerEvents: "auto"
         }}>
           {/* Radar Vector mini-map */}
-          <MiniMap roads={mapData.roads} playerPos={playerPos} mapTiles={mapData.mapTiles} missionTarget={missionTarget} />
+          {showMap && <MiniMap roads={mapData.roads} playerPos={playerPos} mapTiles={mapData.mapTiles} missionTarget={missionTarget} />}
 
           {/* Spawner sidebar visible only in Creator Mode */}
           {mode === "creator" && (
@@ -1010,7 +978,7 @@ function App() {
       )}
 
       {/* Big GTA-style enter prompt */}
-      {shellPhase === "playing" && nearbyVehicleId && !isInVehicle && health > 0 && (
+      {DEV_TOOLS && shellPhase === "playing" && nearbyVehicleId && !isInVehicle && health > 0 && (
         <div style={{
           position: "absolute",
           bottom: 210,
@@ -1066,9 +1034,9 @@ function App() {
       <AudioSystem />
       {DEV_TOOLS && <AdminGameEngine />}
       <CharacterSelect />
-      <SaveManager />
-      {shellPhase === "menu" && <StartMenu onPlay={beginPlayFromMenu} />}
-      {shellPhase === "clickstart" && <ClickToStart onStart={confirmClickStart} />}
+      {DEV_TOOLS && <SaveManager />}
+      {shellPhase === "playing" && !DEV_TOOLS && <Hud />}
+      <Shell begin={beginPlayFromMenu} changeMode={changeMode} error={mapError} retry={fetchMapData} />
       {showTouchControls && mode === "play" && shellPhase === "playing" && <TouchControls />}
 
       {DEV_TOOLS && !hwWarnDismissed && shellPhase === "playing" && (

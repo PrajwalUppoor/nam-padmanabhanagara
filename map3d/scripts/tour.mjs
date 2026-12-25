@@ -3,7 +3,7 @@ import { withGame, startPlaying, sleep } from './lib-game.mjs';
 import fs from 'node:fs';
 const [out, ...stops] = process.argv.slice(2); fs.mkdirSync(out, { recursive: true });
 await withGame(async ({ page, errors }) => {
-  await startPlaying(page, 3000, process.env.TOUR_BUTTON || 'STORY MODE');
+  await startPlaying(page, 3000, ({ 'FREE ROAM': 'Explore freely' })[process.env.TOUR_BUTTON] || process.env.TOUR_BUTTON || 'Start story');
   for (const stop of stops) {
     const [name, rest] = stop.split(':'); const [lat, lng, yaw = 0] = rest.split(',').map(Number);
     await page.evaluate(([lat, lng, yaw]) => window.__GTA_TOUR__(lat, lng, yaw * Math.PI / 180), [lat, lng, yaw]);

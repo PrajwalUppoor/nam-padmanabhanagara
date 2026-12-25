@@ -39,13 +39,12 @@ try {
     const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));activePage=page;page.setDefaultTimeout(30000);
     await check(`${label}: cached map, launcher, character asset`,async()=>{
       await page.goto(base+'/?dev=1',{waitUntil:'domcontentloaded',timeout:90000});
-      await page.getByRole('button',{name:'STORY MODE',exact:true}).waitFor();
+      await page.getByRole('button',{name:'Start story',exact:true}).waitFor();
       const source=await page.evaluate(()=>window.__GTA_MAP__);assert.equal(source.source,'snapshot');
       const asset=await context.request.get(base+'/human.glb');assert.equal((await asset.body()).subarray(0,4).toString(),'glTF');return source;
     });
     await check(`${label}: start, mission, rendered world and traffic`,async()=>{
-      await page.getByRole('button',{name:'STORY MODE',exact:true}).click();
-      await page.getByText('CLICK ANYWHERE TO START',{exact:true}).click();
+      await page.getByRole('button',{name:'Start story',exact:true}).click();
       await page.waitForFunction(()=>window.__GTA_RENDER__?.triangles>0 && window.__GTA_TRAFFIC__?.().count>0 && window.__GTA_NPCS__?.total>0 && window.__GTA_DEBUG__?.getState().activeMission,null,{timeout:120000});
       const state=await page.evaluate(()=>({player:window.__GTA_DEBUG__.getState(),render:window.__GTA_RENDER__,traffic:window.__GTA_TRAFFIC__(),npcs:window.__GTA_NPCS__}));
       state.gpu=await page.evaluate(()=>{const gl=document.querySelector('canvas').getContext('webgl2');const ext=gl.getExtension('WEBGL_debug_renderer_info');return ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):'unavailable';});

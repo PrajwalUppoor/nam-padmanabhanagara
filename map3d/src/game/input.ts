@@ -12,6 +12,8 @@ export type GameInputState = {
   walk: boolean;
   jump: boolean;
   interact: boolean;
+  /** Tab: the second choice for whatever is in front of you. */
+  more: boolean;
   punch: boolean;
   brake: boolean;
   handbrake: boolean;
@@ -28,6 +30,7 @@ const live: GameInputState = {
   walk: false,
   jump: false,
   interact: false,
+  more: false,
   punch: false,
   brake: false,
   handbrake: false,
@@ -57,9 +60,15 @@ export function setGameInputBlocked(blocked: boolean) {
   inputBlocked = blocked;
   clearHeldInput();
 }
+export const isInputBlocked = () => inputBlocked;
 let canvasEl: HTMLCanvasElement | null = null;
+/** Hand the mouse to the game. The browser may say no just after Esc; then a click on the street does it. */
+export function requestLook() {
+  if (!canvasEl || window.matchMedia("(pointer: coarse)").matches) return;
+  try { Promise.resolve(canvasEl.requestPointerLock?.()).catch(() => {}); } catch { /* the hint on screen says what to do */ }
+}
 let prevPadInteract = false;
-let prevPadPunch = false;
+let prevPadPunch = false, prevPadMore = false;
 let prevPadJump = false;
 
 function applyKey(code: string, key: string, down: boolean) {
@@ -82,15 +91,17 @@ function applyKey(code: string, key: string, down: boolean) {
     live.jump = down;
     live.handbrake = down;
   }
-  if (down && (code === "KeyF" || k === "f")) live.interact = true;
+  if (down && (code === "Enter" || code === "NumpadEnter" || code === "KeyF" || k === "f")) live.interact = true;
+  if (down && code === "Tab") live.more = true;
 }
 
 function onKeyDown(e: KeyboardEvent) {
   if (inputBlocked) return;
   const tag = (e.target as HTMLElement)?.tagName;
   if (tag === "INPUT" || tag === "TEXTAREA") return;
+  if (e.repeat && ["Enter", "NumpadEnter", "Tab", "KeyF"].includes(e.code)) { e.preventDefault(); return; }
   applyKey(e.code, e.key, true);
-  if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code) || e.key === " ") {
+  if (["Enter", "NumpadEnter", "Tab", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code) || e.key === " ") {
     e.preventDefault();
   }
 }
@@ -119,7 +130,7 @@ function onWheel(e: WheelEvent) {
 function onClick() {
   if (!canvasEl) return;
   if (!live.pointerLocked) {
-    canvasEl.requestPointerLock?.();
+    requestLook();
   } else {
     live.punch = true;
   }
@@ -127,7 +138,7 @@ function onClick() {
 
 function clearHeldInput() {
   live.forward=live.strafe=0;
-  live.sprint=live.walk=live.jump=live.interact=live.punch=live.brake=live.handbrake=false;
+  live.sprint=live.walk=live.jump=live.interact=live.more=live.punch=live.brake=live.handbrake=false;
   live.mouseDeltaX=live.mouseDeltaY=live.scrollDelta=0;
   virtual.forward=virtual.strafe=0;
   virtual.sprint=virtual.jump=virtual.interact=virtual.punch=virtual.brake=false;
@@ -179,6 +190,9 @@ function pollGamepadIntoLive() {
   live.handbrake = live.handbrake || a;
   live.jump = live.jump || a;
 
+  const y = !!pad.buttons[3]?.pressed; // Y / Triangle — second choice, or the phone
+  if (y && !prevPadMore) live.more = true;
+  prevPadMore = y;
   if (x && !prevPadInteract) live.interact = true;
   if (b && !prevPadPunch) live.punch = true;
 
@@ -271,6 +285,7 @@ export function beginFrameInput() {
   live.mouseDeltaY = 0;
   live.scrollDelta = 0;
   live.interact = false;
+  live.more = false;
   live.punch = false;
   // Edge-triggered virtual interact/punch clear after consume
   if (virtual.interact) virtual.interact = false;

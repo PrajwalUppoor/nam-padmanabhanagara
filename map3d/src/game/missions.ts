@@ -35,7 +35,7 @@ export const STARTER_MISSIONS: Mission[] = [
     objectives: [
       {
         id: "arr_1",
-        text: "Arjun escapes south. Hop onto an Auto Rickshaw or Scooter (Press F)",
+        text: "Arjun escapes south. Hop onto an Auto Rickshaw or Scooter (press Enter)",
         kind: "enter_vehicle",
         vehicleType: "auto",
         completed: false,
@@ -143,7 +143,7 @@ export const STARTER_MISSIONS: Mission[] = [
       },
       {
         id: "car_2",
-        text: "Grab a getaway vehicle to escape the betting brawl (Press F)",
+        text: "Grab a getaway vehicle to escape the betting brawl (press Enter)",
         kind: "enter_vehicle",
         completed: false,
       },
@@ -221,7 +221,7 @@ export const STARTER_MISSIONS: Mission[] = [
     objectives: [
       {
         id: "ps_1",
-        text: "Hop into a high-powered SUV or motorcycle to tackle Hanumagiri gradient (Press F)",
+        text: "Hop into a high-powered SUV or motorcycle to tackle Hanumagiri gradient (press Enter)",
         kind: "enter_vehicle",
         completed: false,
       },

@@ -205,18 +205,16 @@ function VehicleModel({
         <Html center position={[0, 2.8, 0]} style={{ pointerEvents: "none" }} distanceFactor={14}>
           <div
             style={{
-              background: "rgba(0,0,0,0.85)",
-              color: "#fbbf24",
+              background: "#1f0d22d9",
+              color: "#fff4e2",
               padding: "6px 12px",
               borderRadius: 4,
-              fontFamily: "monospace",
-              fontWeight: "bold",
-              fontSize: 13,
+              fontFamily: "Bahnschrift, system-ui, sans-serif",
+              fontSize: 16,
               whiteSpace: "nowrap",
-              border: "1px solid #fbbf24",
             }}
           >
-            [F] {def.label}
+            {def.label}
           </div>
         </Html>
       )}

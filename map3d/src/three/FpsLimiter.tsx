@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useThree } from "@react-three/fiber";
+import { useFrozen, useShell } from "@/ui/shell/shellStore";
 import { useSettingsStore } from "@/state/settingsStore";
 
 /**
@@ -9,15 +10,20 @@ import { useSettingsStore } from "@/state/settingsStore";
 export default function FpsLimiter() {
   const fpsLimit = useSettingsStore((s) => s.fpsLimit);
   const invalidate = useThree((s) => s.invalidate);
-  const setFrameloop = useThree((s) => s.set);
+  const setFrameloop = useThree((s) => s.setFrameloop), get = useThree((s) => s.get), frozen = useFrozen();
+  // Stop at once, dropping any frame already queued: that frame would count the whole session as one step and fail timed tasks.
+  useEffect(() => useShell.subscribe((s) => { if (s.ready && (s.paused || s.phase === "menu")) { setFrameloop("never"); get().internal.frames = 0; } }), [get, setFrameloop]);
 
   useEffect(() => {
+    // Paused: nothing moves, nothing is drawn. Starting again also resets the clock, so no time is skipped.
+    if (frozen) { setFrameloop("never"); return; }
     if (fpsLimit <= 0) {
-      setFrameloop({ frameloop: "always" });
+      setFrameloop("always");
+      invalidate();
       return;
     }
 
-    setFrameloop({ frameloop: "demand" });
+    setFrameloop("demand");
     let raf = 0;
     let last = 0;
     const interval = 1000 / fpsLimit;
@@ -32,9 +38,8 @@ export default function FpsLimiter() {
     raf = requestAnimationFrame(loop);
     return () => {
       cancelAnimationFrame(raf);
-      setFrameloop({ frameloop: "always" });
     };
-  }, [fpsLimit, invalidate, setFrameloop]);
+  }, [fpsLimit, frozen, invalidate, setFrameloop]);
 
   return null;
 }

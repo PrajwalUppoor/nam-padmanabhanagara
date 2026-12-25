@@ -7,8 +7,7 @@ const page=await browser.newPage({viewport:{width:1280,height:720}});
 const timer=setTimeout(()=>{browser.close();process.exitCode=1;},180000);
 try {
   await page.goto(base,{waitUntil:'domcontentloaded'});
-  await page.getByRole('button',{name:'STORY MODE',exact:true}).click();
-  await page.getByText('CLICK ANYWHERE TO START',{exact:true}).click();
+  await page.getByRole('button',{name:'Start story',exact:true}).click();
   const session=await page.context().newCDPSession(page);
   await session.send('Profiler.enable');
   await session.send('Profiler.start');

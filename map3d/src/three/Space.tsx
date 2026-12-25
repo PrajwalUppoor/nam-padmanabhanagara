@@ -35,6 +35,8 @@ import PoliceChase from "./PoliceChase";
 import TrafficSystem from "./TrafficSystem";
 import WantedDecay from "./WantedDecay";
 import InputFrame from "./InputFrame";
+import { ReadyGate } from "@/ui/shell/ReadyGate";
+import { useFrozen } from "@/ui/shell/shellStore";
 import FpsLimiter from "./FpsLimiter";
 import RenderBudget from "./RenderBudget";
 import { GamePhysics } from "./GamePhysics";
@@ -996,11 +998,11 @@ function UtilityPolesForRoad({ road }: any) {
       }
     }
 
-    const wiresList: any[] = [];
+    const wirePoints: THREE.Vector3[] = [];
     for (let i = 0; i < polesList.length - 1; i++) {
       const p1 = polesList[i];
       const p2 = polesList[i + 1];
-      const points = [];
+      const points: THREE.Vector3[] = [];
       const segments = 8;
       for (let s = 0; s <= segments; s++) {
         const t = s / segments;
@@ -1009,14 +1011,15 @@ function UtilityPolesForRoad({ road }: any) {
         const sag = Math.sin(t * Math.PI) * 1.2; 
         points.push(new THREE.Vector3(x, 7.5 - sag, z));
       }
-      wiresList.push(points);
+      for (let s = 0; s < segments; s++) wirePoints.push(points[s], points[s + 1]);
     }
 
     const midPoint = projected[Math.floor(projected.length / 2)];
 
-    return { polesList, wiresList, midPoint };
+    return { polesList, wires: new THREE.BufferGeometry().setFromPoints(wirePoints), midPoint };
   }, [road]);
 
+  useEffect(() => () => data?.wires.dispose(), [data]);
   if (!data) return null;
 
   return (
@@ -1024,11 +1027,7 @@ function UtilityPolesForRoad({ road }: any) {
       {data.polesList.map((pole, idx) => (
         <PoleWithLight key={idx} pole={pole} />
       ))}
-      {data.wiresList.map((wirePoints, idx) => {
-        const geom = new THREE.BufferGeometry().setFromPoints(wirePoints);
-        const mat = new THREE.LineBasicMaterial({ color: "#111111" });
-        return <primitive key={idx} object={new THREE.Line(geom, mat)} />;
-      })}
+      <lineSegments geometry={data.wires}><lineBasicMaterial color="#111111" /></lineSegments>
     </group>
   );
 }
@@ -1990,7 +1989,8 @@ const CityRoads = React.memo(function CityRoads({ roads }: { roads: any[] }) {
   return <>{roads.map((road: any) => <PipelineReplacement key={road.id} kind="road" mapId={road.id} fallback={<RoadMesh road={road} {...roadMats}/>}/>)}</>;
 });
 
-function TileGroup({
+const TileGroup = React.memo(TileGroupView);
+function TileGroupView({
   gx,
   gz,
   tileData,
@@ -2188,7 +2188,7 @@ function SpaceScene({
   onSpawnAtCoords
 }: any) {
   const playerRef = useRef<THREE.Group>(null);
-  const fpsLimit = useSettingsStore((s) => s.fpsLimit), softShadows = useVisualQualityStore((s) => s.shadows);
+  const frozen = useFrozen(), fpsLimit = useSettingsStore((s) => s.fpsLimit), softShadows = useVisualQualityStore((s) => s.shadows);
   const [activeTiles, setActiveTiles] = useState<string[]>([]);
   const TILE_SIZE = 150;
 
@@ -2333,12 +2333,13 @@ function SpaceScene({
     <Canvas
       camera={{ fov: 68, near: 0.4, far: 900, position: [0, 6, 10] }}
       dpr={[1, 1.5]}
-      frameloop={fpsLimit > 0 ? "demand" : "always"}
+      frameloop={frozen ? "never" : fpsLimit > 0 ? "demand" : "always"}
       gl={{ antialias: true, powerPreference: "high-performance", stencil: false }}
       shadows={softShadows ? "soft" : false}
       performance={{ min: 0.5 }}
     >
       <FpsLimiter />
+      <ReadyGate />
       <RenderBudget />
       <VisualQualityController />
       <WorldCraftBootstrap />

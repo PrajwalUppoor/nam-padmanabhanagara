@@ -3,6 +3,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 
 import { RigidBody, CapsuleCollider, CuboidCollider, RapierRigidBody } from "@react-three/rapier";
 import * as THREE from "three";
+import { useSettingsStore } from "@/state/settingsStore";
 import { useCarStore } from "@/state/carStore";
 import { useMissionStore } from "@/state/missionStore";
 import { useAdminStore } from "@/state/adminStore";
@@ -206,9 +207,10 @@ const Car = React.forwardRef<THREE.Group, { buildings?: any[]; vegetation?: any[
         setCameraDistance(useCarStore.getState().cameraDistance + input.scrollDelta * 0.001);
       }
       if (input.pointerLocked) {
-        camYaw.current -= input.mouseDeltaX * 0.0035;
+        const { mouseSpeed, invertLook } = useSettingsStore.getState(), look = 0.25 + (mouseSpeed / 50) * 0.75;
+        camYaw.current -= input.mouseDeltaX * 0.0035 * look;
         camPitch.current = THREE.MathUtils.clamp(
-          camPitch.current + input.mouseDeltaY * 0.002,
+          camPitch.current + input.mouseDeltaY * 0.002 * look * (invertLook ? -1 : 1),
           0.02,
           0.5
         );

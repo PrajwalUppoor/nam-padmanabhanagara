@@ -2,9 +2,11 @@ import { useGameMode, type GameMode } from "@/state/gameMode";
 import { useEffect, useRef, useState } from 'react';
 import { useCarStore } from '@/state/carStore';
 import { useMissionStore } from '@/state/missionStore';
-import { setGameInputBlocked } from '@/game/input';
+import { OPEN_PHONE } from '@/we4/doings';
+import { requestLook, setGameInputBlocked } from '@/game/input';
 import { loadStreetViewGrid, nearestStreetView, type StreetViewPoint } from '@/game/streetview';
-import { useSettingsStore } from '@/state/settingsStore';
+import { useShell } from '@/ui/shell/shellStore';
+import { Smartphone } from 'lucide-react';
 import './GamePhone.css';
 
 const contacts = ['arjun', 'kavya', 'auto_ramanna', 'nikhil', 'shobha_aunty', 'pipeline_putta'];
@@ -28,8 +30,9 @@ export function GamePhone({ onChangeMode }: { onChangeMode: (mode: GameMode) => 
       if (event.code === 'KeyP' && !event.repeat) { event.preventDefault(); setOpen(value => !value); }
       if (event.code === 'Escape') setOpen(false);
     };
-    window.addEventListener('keydown', key);
-    return () => window.removeEventListener('keydown', key);
+    const show = () => setOpen(true);
+    window.addEventListener('keydown', key); window.addEventListener(OPEN_PHONE, show);
+    return () => { window.removeEventListener('keydown', key); window.removeEventListener(OPEN_PHONE, show); };
   }, []);
   useEffect(() => {
     if (!open) return;
@@ -39,11 +42,11 @@ export function GamePhone({ onChangeMode }: { onChangeMode: (mode: GameMode) => 
     let active = true;
     loadStreetViewGrid().then(rows => { if (active) { setPoints(rows); setError(''); } })
       .catch(() => { if (active) setError('Street View references could not be loaded.'); });
-    return () => { active = false; setGameInputBlocked(false); launcher.current?.focus(); };
+    return () => { active = false; setGameInputBlocked(false); (document.activeElement as HTMLElement | null)?.blur(); requestLook(); };
   }, [open]);
   const panorama = nearestStreetView(points, coords.lat, coords.lng);
   return <>
-    <button ref={launcher} className="phone-launcher" onClick={() => setOpen(true)} aria-label="Open phone">PHONE · P</button>
+    <button ref={launcher} className="phone-launcher" onClick={() => setOpen(true)} aria-label="Open phone"><Smartphone size={20} /><span>Phone</span><kbd>Tab</kbd></button>
     {open && <div className="phone-shade" onClick={() => setOpen(false)}>
       <section role="dialog" aria-modal="true" aria-label="Phone" className="game-phone" onClick={event => event.stopPropagation()} onKeyDown={event => {
         if (event.key !== 'Tab') return;
@@ -52,10 +55,10 @@ export function GamePhone({ onChangeMode }: { onChangeMode: (mode: GameMode) => 
         if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
         else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
       }}>
-        <header><strong>PNAGAR</strong><button ref={closeRef} onClick={() => setOpen(false)} aria-label="Close phone">✕</button></header>
+        <header><strong>Padmanabhanagar</strong><button ref={closeRef} onClick={() => setOpen(false)} aria-label="Close phone">✕</button></header>
         <h2>{app === 'home' ? 'Your neighborhood' : app}</h2>
         <main>
-          {app === 'home' && <div className="phone-apps">{apps.map(name => <button key={name} onClick={() => setApp(name)}><img src={`/local-assets/phone/buttons/${name}.png`} alt="" />{name}</button>)}<button onClick={() => { setOpen(false); onChangeMode(gameMode === "story" ? "roam" : "story"); }}><span aria-hidden style={{ fontSize: 30, lineHeight: "44px" }}>{gameMode === "story" ? "🚲" : "📖"}</span>{gameMode === "story" ? "free roam" : "story"}</button><button onClick={() => { setOpen(false); useSettingsStore.getState().setSaveManagerOpen(true); }}><span className="phone-glyph" aria-hidden="true">💾</span>save</button></div>}
+          {app === 'home' && <div className="phone-apps">{apps.map(name => <button key={name} onClick={() => setApp(name)}><img src={`/local-assets/phone/buttons/${name}.png`} alt="" />{name}</button>)}<button onClick={() => { setOpen(false); onChangeMode(gameMode === "story" ? "roam" : "story"); }}><span aria-hidden style={{ fontSize: 30, lineHeight: "44px" }}>{gameMode === "story" ? "🚲" : "📖"}</span>{gameMode === "story" ? "free roam" : "story"}</button><button onClick={() => { setOpen(false); useShell.getState().set({ paused: true }); }}><span className="phone-glyph" aria-hidden="true">💾</span>save and settings</button></div>}
           {app === 'contacts' && contacts.map(name => <div className="phone-contact" key={name}><img src={`/local-assets/characters/${name}.jpg`} alt={name} /><span>{name}</span></div>)}
           {app === 'map' && <><p>Current GPS</p><p>{coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}</p><p>{points.length} cached Street View references</p>{error && <p role="alert">{error}</p>}{panorama && <a href={`https://www.google.com/maps/@?api=1&map_action=pano&pano=${encodeURIComponent(panorama.pano_id)}`} target="_blank" rel="noopener noreferrer">Open nearest Street View ↗</a>}</>}
           {app === 'quests' && (mission ? <><h3>{mission.title}</h3>{mission.objectives.map(objective => <p key={objective.id}>{objective.completed ? '✓' : '○'} {objective.text}</p>)}</> : <p>No active mission.</p>)}

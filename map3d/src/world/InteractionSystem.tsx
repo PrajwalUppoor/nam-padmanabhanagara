@@ -6,7 +6,7 @@ import { getFrameInput } from "@/game/input";
 import { useWorldCraftStore } from "./worldStore";
 import { latLngToWorld } from "./geoWorld";
 import { GROUND_Y } from "@/game/vehicles";
-import { doingAt } from "@/we4/doings";
+import { doingAt, OPEN_PHONE } from "@/we4/doings";
 import type { InteractionSpec } from "./types";
 import { useGDevelopStore } from "@/gdevelop/gdevelopStore";
 
@@ -41,10 +41,12 @@ export function InteractionSystem({ playerRef }: { playerRef: React.RefObject<TH
     const car=useCarStore.getState();
     if(car.isInVehicle || car.nearbyVehicleId){
       (window as any).__GTA_NEAR_INTERACT__=null;
+      if (input.more) window.dispatchEvent(new Event(OPEN_PHONE));
       consumed.current=false;
       return;
     }
     const p = playerRef.current.position;
+    let second: (() => void) | undefined;
     let nearest: InteractionSpec | null = null;
     let best = Infinity;
     for (const z of interactions) {
@@ -60,9 +62,12 @@ export function InteractionSystem({ playerRef }: { playerRef: React.RefObject<TH
       ? { id: nearest.id, prompt: nearest.prompt, action: nearest.action, payload: nearest.payload }
       : null;
     if (!nearest) {
-      const doing = doingAt(p); if (doing) (window as any).__GTA_NEAR_INTERACT__ = { id: doing.id, prompt: doing.prompt, action: "custom" };
+      const doing = doingAt(p); if (doing) (window as any).__GTA_NEAR_INTERACT__ = { id: doing.id, prompt: doing.prompt, more: doing.more?.prompt, action: "custom" };
+      second = doing?.more?.run;
       if (doing && input.interact && !consumed.current) { consumed.current = true; doing.run(); }
     }
+
+    if (input.more) { if (second) second(); else window.dispatchEvent(new Event(OPEN_PHONE)); }
 
     if (input.interact && !consumed.current && nearest) {
       consumed.current = true;

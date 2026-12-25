@@ -1,11 +1,12 @@
 import { project as projectGeo } from "@/game/geo";
 import React, { useRef, useEffect, useState, Suspense, useMemo } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { useCarStore } from "@/state/carStore";
 import { useAdminStore } from "@/state/adminStore";
 import { GROUND_Y, getVehicleModelYawOffset } from "@/game/vehicles";
+import { easeIn } from "@/we4/easeIn";
 import { fitGroundedModel } from "@/game/modelFit";
 import {
   TRAFFIC_FLEET,
@@ -95,10 +96,13 @@ function ProxyMesh({ entry }: { entry: FleetEntry }) {
 }
 
 function GlbMesh({ entry }: { entry: FleetEntry }) {
-  const { scene } = useGLTF(entry.model);
+  const { scene } = useGLTF(entry.model), { gl, camera, scene: world } = useThree();
+  const [light, setLight] = useState<THREE.Group | null>(null);
+  useEffect(() => { let live = true; easeIn(scene, gl, camera, world).then((g) => live && setLight(g), (e) => { console.warn("Vehicle model left as it was:", entry.model, e); if (live) setLight(scene as THREE.Group); }); return () => { live = false; }; }, [scene, gl, camera, world, entry.model]);
   const fitted = useMemo(() => {
+    if (!light) return null;
     const g = new THREE.Group();
-    const clone = scene.clone(true);
+    const clone = light.clone(true);
     const yawOffset = getVehicleModelYawOffset(entry.model);
     if (yawOffset) {
       clone.rotation.y += yawOffset;
@@ -113,8 +117,8 @@ function GlbMesh({ entry }: { entry: FleetEntry }) {
     g.add(clone);
     fitGroundedModel(g, entry.targetLength, 0);
     return g;
-  }, [scene, entry.targetLength, entry.model]);
-  return <primitive object={fitted} />;
+  }, [light, entry.targetLength, entry.model]);
+  return fitted ? <primitive object={fitted} /> : <ProxyMesh entry={entry} />;
 }
 
 function TrafficVisual({ entry, loadGlb }: { entry: FleetEntry; loadGlb: boolean }) {
@@ -259,6 +263,14 @@ function makeNpc(i: number, path: PathInfo, playerPos: THREE.Vector3): TrafficNp
   return npc;
 }
 
+/** Try a few spots so no vehicle appears inside another. */
+function placeClear(npc: TrafficNpc, paths: PathInfo[], first: PathInfo, others: TrafficNpc[], playerPos: THREE.Vector3) {
+  for (let k = 0; k < 12; k++) {
+    placeOnPath(npc, k ? paths[Math.floor(Math.random() * paths.length)] : first, playerPos);
+    if (!others.some((o) => o !== npc && Math.hypot(o.x - npc.x, o.z - npc.z) < 9)) return;
+  }
+}
+
 export default function TrafficSystem({ roads }: { roads: any[] }) {
   const playerCoords = useCarStore((s) => s.playerCoords);
   const trafficDensity = useAdminStore((s) => s.trafficDensity);
@@ -299,7 +311,7 @@ export default function TrafficSystem({ roads }: { roads: any[] }) {
     for (let i = 0; i < count; i++) {
       const path = local[i % Math.max(local.length, 1)];
       if (!path) break;
-      cars.push(makeNpc(i, path, p));
+      const car = makeNpc(i, path, p); placeClear(car, local, path, cars, p); cars.push(car);
     }
     npcState.current = cars;
     setList(cars);
@@ -336,7 +348,7 @@ export default function TrafficSystem({ roads }: { roads: any[] }) {
         if (dist > RESPAWN_BEYOND || v.path.length < 2) {
           if (!local.length) continue;
           const path = local[Math.floor(Math.random() * local.length)];
-          placeOnPath(v, path, pPos);
+          placeClear(v, local, path, npcs, pPos);
           const g = meshRefs.current[i];
           if (g) {
             g.visible = true;
