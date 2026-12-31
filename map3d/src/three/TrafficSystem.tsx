@@ -6,6 +6,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import * as THREE from "three";
 import { useCarStore } from "@/state/carStore";
 import { useAdminStore } from "@/state/adminStore";
+import { rideAt } from "@/we4/flyover";
 import { GROUND_Y, getVehicleModelYawOffset } from "@/game/vehicles";
 import { easeIn } from "@/we4/easeIn";
 import { fitGroundedModel } from "@/game/modelFit";
@@ -68,6 +69,8 @@ type TrafficNpc = {
   sourcePath: {pts:THREE.Vector3[];oneWay:boolean;lane:number};
   laneTarget: number;
   pathIndex: number;
+  /** Metres above the ground, on the flyover. */
+  lift?: number;
   progress: number;
   speed: number;
   cruise: number;
@@ -326,7 +329,7 @@ export default function TrafficSystem({ roads }: { roads: any[] }) {
       Infinity
     );
     if (typeof window !== "undefined") {
-      (window as any).__GTA_TRAFFIC__ = () => ({ ...trafficDebug, actors: npcState.current.map(v => ({id:v.id, x:v.x, z:v.z, speed:v.speed, lane:v.laneOffset, roadDistance:distanceToRoad(v.path,v.x,v.z), class:v.fleet.class})) });
+      (window as any).__GTA_TRAFFIC__ = () => ({ ...trafficDebug, actors: npcState.current.map(v => ({id:v.id, x:v.x, y:v.lift??0, z:v.z, speed:v.speed, lane:v.laneOffset, roadDistance:distanceToRoad(v.path,v.x,v.z), class:v.fleet.class})) });
     }
     return () => clearObstaclesByPrefix("traffic_");
   }, [allPaths, trafficDensity]);
@@ -357,7 +360,7 @@ export default function TrafficSystem({ roads }: { roads: any[] }) {
           const g = meshRefs.current[i];
           if (g) {
             g.visible = true;
-            g.position.set(v.x, GROUND_Y, v.z);
+            { const r = rideAt(v.x, v.z, v.path[v.pathIndex], v.path[v.pathIndex + 1]); g.position.set(r.x, GROUND_Y + r.y, r.z); }
             g.rotation.y = v.yaw;
           }
         }
@@ -402,7 +405,8 @@ export default function TrafficSystem({ roads }: { roads: any[] }) {
 
       let target = v.cruise;
       const currentLane=lanePosition(v.path,v.pathIndex,v.progress,1,v.laneOffset);
-      _pos.current.set(currentLane.x,GROUND_Y,currentLane.z);
+      const here = rideAt(currentLane.x, currentLane.z, from, to);
+      _pos.current.set(here.x,GROUND_Y+here.y,here.z);
       const distPlayer = _pos.current.distanceTo(pPos);
 
       if (distPlayer < 18) {
@@ -420,6 +424,7 @@ export default function TrafficSystem({ roads }: { roads: any[] }) {
       for (let j = 0; j < npcs.length; j++) {
         if (j === idx) continue;
         const o = npcs[j];
+        if (Math.abs((o.lift ?? 0) - here.y) > 2.5) continue; // one on the flyover, one under it
         const dx = o.x - _pos.current.x;
         const dz = o.z - _pos.current.z;
         const d2 = dx * dx + dz * dz;
@@ -439,6 +444,7 @@ export default function TrafficSystem({ roads }: { roads: any[] }) {
 
       const step = advanceRoad(v.path, v.pathIndex, v.progress, v.direction, v.speed * dt);
       v.pathIndex = step.index;
+      v.progress = step.progress;
       if (step.ended) {
         if (v.path.length >= 2) {
           v.path = [...v.path].reverse();
@@ -454,15 +460,17 @@ export default function TrafficSystem({ roads }: { roads: any[] }) {
       const size = Math.hypot(dx, dz);
       if (size > 0.0001) _lat.current.set(-dz / size * v.laneOffset, 0, dx / size * v.laneOffset);
       const nextLane=lanePosition(v.path,step.index,step.progress,1,v.laneOffset);
-      _pos.current.set(nextLane.x,GROUND_Y,nextLane.z);
+      const there = rideAt(nextLane.x, nextLane.z, start, end);
+      _pos.current.set(there.x,GROUND_Y+there.y,there.z);
       v.x = _pos.current.x;
       v.z = _pos.current.z;
+      v.lift = there.y;
 
       upsertObstacle({
         id: `traffic_${v.id}`,
         kind: "traffic",
         x: v.x,
-        y: GROUND_Y,
+        y: _pos.current.y,
         z: v.z,
         radius: v.fleet.radius,
         height: v.fleet.proxySize[1],

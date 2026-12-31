@@ -26,7 +26,7 @@ A finished GTA-style open world of Padmanabhanagar with them and their friends: 
 6. Website on Render: put off by Prajwal. The build is about 650 MB because of the vehicle models; they need light copies first.
 
 ## Known faults
-The Deve Gowda flyover is only a short slab in the air; Ring Road itself is flat. Park grass shows an edge between two greens; ground patch at the north map edge; shirt-coloured patch at the waist of some kurtas; a yellow post in the park; friends' idle lean at Deepavali.
+Park grass shows an edge between two greens; ground patch at the north map edge; shirt-coloured patch at the waist of some kurtas; a yellow post in the park; friends' idle lean at Deepavali.
 
 Not explained: on 25 December `verify-game` failed once, stopping after 6 passes (most likely the step that walks after leaving the auto; the message was not kept). It then passed 4 times running, and that step alone 9 times. If it fails again, keep the output.
 
@@ -48,3 +48,8 @@ Not explained: on 25 December `verify-game` failed once, stopping after 6 passes
 - Any model shown for the first time during play should go through `warm()` in `src/we4/easeIn.ts`, or the game freezes for a second.
 - People models: `fix-legs.mjs`, then `fix_arms.py` (details in the local-context document).
 - Left out of this repository: two PDFs of childhood games (someone else's books), scratch pictures, and the raw Claude session file.
+
+## Added 31 December
+- Deve Gowda flyover (`flyover.ts`, `RingRoadBridge.tsx`): Ring Road's through lanes are raised; walk or drive over it and under it. Its height and slope are estimates, not measured.
+- Two faults present since the first version are fixed: traffic never kept its progress along the road, so it stood still; and getting out of any vehicle sent the player back to the start.
+- Checks choose a free port themselves, because Windows reserves changing blocks of ports. For `verify-game`, `verify-phone`, `verify-characters` and `verify-cafe`, start a server and set `GTA_TEST_URL`.

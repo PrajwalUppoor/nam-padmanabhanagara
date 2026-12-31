@@ -5,6 +5,7 @@ import { WorldLabel as Html } from "@/components/WorldLabel";
 import * as THREE from "three";
 import { useCarStore } from "@/state/carStore";
 import { useMissionStore } from "@/state/missionStore";
+import { heroLift } from "@/we4/flyover";
 import { ALL_VEHICLES, AVAILABLE_GLBS, GROUND_Y, type VehicleDef, getVehicleModelYawOffset } from "@/game/vehicles";
 import { GEO_SCALE, REF_LAT, REF_LNG } from "@/game/geo";
 import { fitGroundedModel, projectRoadside } from "@/game/modelFit";
@@ -29,6 +30,7 @@ export function tryEnterNearestVehicle(playerPos: THREE.Vector3, playerYaw: numb
   let best: { def: VehicleDef; parked: THREE.Vector3; yaw: number; group: THREE.Group | null } | null = null;
   registry.forEach((entry, id) => {
     const d = playerPos.distanceTo(entry.parked);
+    if (Math.abs(playerPos.y - entry.parked.y) > 2.5) return; // on the flyover, or under it
     if (d < bestDist) {
       bestDist = d;
       bestId = id;
@@ -154,14 +156,14 @@ function VehicleModel({
     if (isThisVehicle) {
       groupRef.current.position.x = playerPos.x;
       groupRef.current.position.z = playerPos.z;
-      groupRef.current.position.y = GROUND_Y + def.yOffset;
+      groupRef.current.position.y = GROUND_Y + def.yOffset + heroLift.y;
       groupRef.current.rotation.y = playerGroupRef.current.rotation.y + Math.PI;
-      playerPos.y = GROUND_Y;
+      playerPos.y = GROUND_Y + heroLift.y;
       removeObstacle(`parked_${def.id}`);
     } else {
       groupRef.current.position.y = THREE.MathUtils.damp(
         groupRef.current.position.y,
-        GROUND_Y + def.yOffset,
+        parkedPos.current.y + def.yOffset,
         8,
         delta
       );
@@ -170,7 +172,7 @@ function VehicleModel({
         id: `parked_${def.id}`,
         kind: "vehicle",
         x: parkedPos.current.x,
-        y: GROUND_Y,
+        y: parkedPos.current.y,
         z: parkedPos.current.z,
         radius: Math.max(1.2, halfL * 0.45),
         height: 1.6,
@@ -244,6 +246,7 @@ function VehicleInteract({ playerGroupRef }: { playerGroupRef: React.RefObject<T
     registry.forEach((entry, id) => {
       if (isInVehicle && id === currentVehicleId) return;
       const d = playerPos.distanceTo(entry.parked);
+    if (Math.abs(playerPos.y - entry.parked.y) > 2.5) return; // on the flyover, or under it
       if (d < bestDist) {
         bestDist = d;
         bestId = id;
@@ -285,14 +288,14 @@ function VehicleInteract({ playerGroupRef }: { playerGroupRef: React.RefObject<T
         exitOffset.applyAxisAngle(new THREE.Vector3(0, 1, 0), playerGroupRef.current.rotation.y);
         if (cur) {
           cur.yaw = playerGroupRef.current.rotation.y + Math.PI;
-          cur.parked.set(playerPos.x, GROUND_Y, playerPos.z);
+          cur.parked.set(playerPos.x, GROUND_Y + heroLift.y, playerPos.z);
           if (cur.group) {
             cur.group.position.copy(cur.parked);
             cur.group.rotation.y = cur.yaw;
           }
         }
         playerPos.add(exitOffset);
-        playerPos.y = GROUND_Y;
+        playerPos.y = GROUND_Y + heroLift.y;
       }
     }
     if (!input.interact) interactConsumed.current = false;

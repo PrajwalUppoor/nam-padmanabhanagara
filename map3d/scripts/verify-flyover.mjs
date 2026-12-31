@@ -1,0 +1,24 @@
+// Walk up the Deve Gowda flyover, stay under it when below, and see traffic riding on top. Run alone.
+import assert from 'node:assert/strict'; import { withGame, startPlaying, sleep } from './lib-game.mjs'; import { deckPoint, floorAt, heightAt, onLine, LENGTH } from '../src/we4/flyover.ts'; import { unproject } from '../src/game/geo.ts';
+await withGame(async ({ page, errors }) => { await startPlaying(page, 3000, 'Explore freely');
+  const go = (s, lat, turn = 0) => { const p = deckPoint(s, lat), q = unproject(p.x, -p.z); return page.evaluate(a => window.__GTA_TOUR__(...a), [q.lat, q.lng, Math.atan2(-p.dx, -p.dz) + turn]); }, at = () => page.evaluate(() => { const m = window.__GTA_MOTION__; return { x: m.x, y: m.y, lift: m.lift, z: m.z }; });
+  await go(166, 3); await page.waitForFunction(() => window.__GTA_MOTION__ && !document.body.innerText.includes('Walking over')); await sleep(3000); const low = await at(); console.log('below', low); await page.screenshot({ path: '.cache/sun/fly-under.png' });
+  await go(12, -3); await sleep(2500); const a = await at(); await page.keyboard.down('Shift'); await page.keyboard.down('w'); let top = a; for (let i = 0; i < 28; i++) { await sleep(700); top = await at(); const q = onLine(top.x, top.z); if (!q || q.s > 150) break; }
+  await page.keyboard.up('w'); await page.keyboard.up('Shift'); await sleep(600); top = await at(); const q = onLine(top.x, top.z); console.log('start', a, 'end', top, q, 'deck', q && heightAt(q.s)); await page.screenshot({ path: '.cache/sun/fly-top.png' });
+  assert(q && q.s > 60, 'did not get up the ramp'); assert(Math.abs((top.y - a.y) - (heightAt(q.s) - heightAt(12))) < .35, `feet at ${top.y - a.y}, deck at ${heightAt(q.s)}`); assert(Math.abs(q.lat) < 7.3);
+  assert.equal(low.lift, 0, 'lifted onto the deck from below');
+  await go(166, -3); await sleep(1500); assert.equal((await at()).lift, 0);
+  const up = []; for (let i = 0; i < 20 && !up.length; i++) { await sleep(500); up.push(...(await page.evaluate(() => window.__GTA_TRAFFIC__().actors)).filter(c => c.y > 1)); } console.log('on top', JSON.stringify(up.slice(0, 2))); assert(up.length, 'no traffic on the flyover');
+  // Nobody gets stuck up there while the player is out of the way below.
+  await go(166, -13); const seen = new Map(); for (let i = 0; i < 24; i++) { await sleep(500); for (const c of (await page.evaluate(() => window.__GTA_TRAFFIC__().actors)).filter(c => c.y > 1)) { const m = seen.get(c.id) ?? { x: c.x, z: c.z, n: 0, far: 0 }; m.n++; m.far = Math.max(m.far, Math.hypot(c.x - m.x, c.z - m.z)); seen.set(c.id, m); } } console.log('moved', JSON.stringify([...seen].map(([id, m]) => [id, m.n, Math.round(m.far)]))); for (const [id, m] of seen) assert(m.n < 16 || m.far > 8, `${id} is stuck on the flyover`);
+  // Drive the auto up it.
+  const v = await page.evaluate(async () => { const d = (await import('/src/game/vehicles.ts')).ALL_VEHICLES.find(v => v.type === 'auto'); return [d.lat, d.lng]; });
+  await page.evaluate(v => window.__GTA_TOUR__(v[0], v[1], 0), v); await sleep(2500); await page.keyboard.press('f'); await page.waitForFunction(() => window.__GTA_DEBUG__.getState().isInVehicle);
+  await go(12, -3); await sleep(1500); await page.keyboard.down('w'); let d = await at(), high = 0, under = 0; const t0 = Date.now(); while (Date.now() - t0 < 20000) { await sleep(150); d = await at(); high = Math.max(high, d.lift); const r = onLine(d.x, d.z); if (r && r.s > 30 && heightAt(r.s) - d.lift > 1) under++; if (!r || r.s > 150) break; }
+  await page.keyboard.up('w'); console.log('auto', d, 'highest', high); assert(high > 4, 'the auto did not climb'); assert.equal(under, 0, 'the auto sank through the deck'); await page.screenshot({ path: '.cache/sun/fly-auto.png' });
+  const life = () => page.evaluate(() => { const s = window.__GTA_DEBUG__.getState(); return { health: s.health, cash: s.cash, inside: s.isInVehicle }; });
+  await page.keyboard.down('s'); await sleep(700); await page.keyboard.up('s'); await sleep(900); console.log('stopped', await at(), await life()); await page.keyboard.press('f'); await sleep(300); console.log('just out', await at(), await life()); await sleep(1200); console.log(await life()); const out = await at(), r = onLine(out.x, out.z); console.log('out', out, r); assert(r && Math.abs(out.lift - heightAt(r.s)) < .4, 'fell off the flyover getting out');
+  // Getting out on an ordinary street leaves you beside the vehicle, too.
+  await page.keyboard.press('f'); await page.waitForFunction(() => window.__GTA_DEBUG__.getState().isInVehicle); await go(20, 16); await sleep(2000); const was = await at(); await page.keyboard.press('f'); await sleep(1500); const now = await at(); console.log('street', was, now); assert(Math.hypot(now.x - was.x, now.z - was.z) < 5, 'getting out moved you away');
+  assert.deepEqual(errors, []);
+}, { port: 5203 }); console.log('PASS flyover'); process.exit(0);

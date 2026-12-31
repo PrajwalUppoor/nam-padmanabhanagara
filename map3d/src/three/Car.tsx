@@ -22,6 +22,7 @@ import {
 } from "@/game/buildingCollision";
 import { useFestival } from "@/we4/festival";
 import { beatNow } from "@/we4/dandiya";
+import { floorAt, heroLift, holdOnDeck } from "@/we4/flyover";
 import { closeUp, heroBusy, heroPath, skyward, throwing } from "@/we4/doings";
 import { WALK } from "@/we4/gait";
 import { TexturedHuman, CITIZEN_MODELS } from "./TexturedHuman";
@@ -34,6 +35,8 @@ const refLng = REF_LNG;
 const SPAWN_POS = projectRoadside(12.92148, 77.56005, Math.PI * 0.5, 5.6, scale, refLat, refLng);
 const SPAWN_X = SPAWN_POS.x;
 const SPAWN_Z = SPAWN_POS.z;
+/** Where the body is made. It must never change: the physics engine would move the player back here. */
+const START: [number, number, number] = [SPAWN_X, GROUND_Y + 1, SPAWN_Z];
 const SPAWN_YAW = Math.PI * 0.5;
 const JUMP_VEL = 7.5;
 const LAND_DAMAGE_VY = -14;
@@ -135,7 +138,7 @@ const Car = React.forwardRef<THREE.Group, { buildings?: any[]; vegetation?: any[
       if (!pendingVehicleSnap || !bodyRef.current) return;
       const half = VEHICLE_HALF[useCarStore.getState().vehicleType || ""] || VEHICLE_HALF.default;
       bodyRef.current.setTranslation(
-        { x: pendingVehicleSnap.x, y: GROUND_Y + half[1] + 0.05, z: pendingVehicleSnap.z },
+        { x: pendingVehicleSnap.x, y: GROUND_Y + heroLift.y + half[1] + 0.05, z: pendingVehicleSnap.z },
         true
       );
       bodyRef.current.setLinvel({ x: 0, y: 0, z: 0 }, true);
@@ -144,6 +147,15 @@ const Car = React.forwardRef<THREE.Group, { buildings?: any[]; vegetation?: any[
       speedRef.current = 0;
       clearVehicleSnap();
     }, [pendingVehicleSnap, clearVehicleSnap]);
+
+    // Getting out: stand beside the vehicle, on the same ground or deck.
+    const wasDriving = useRef(false);
+    useEffect(() => {
+      const out = wasDriving.current && !isInVehicle; wasDriving.current = isInVehicle; const rb = bodyRef.current; if (!out || !rb) return;
+      const t = rb.translation(), yaw = playerYaw.current, beside = (k: number) => ({ x: t.x + Math.cos(yaw) * k, z: t.z - Math.sin(yaw) * k }), free = (p: { x: number; z: number }) => !kitWalls()?.resolve(p.x, p.z, 0.4, t.y) && !(heroLift.y > 0 && holdOnDeck(p.x, p.z, 0.4));
+      const p = [-2.2, 2.2].map(beside).find(free) ?? { x: t.x, z: t.z };
+      rb.setTranslation({ x: p.x, y: GROUND_Y + heroLift.y + 0.82, z: p.z }, true); rb.setLinvel({ x: 0, y: 0, z: 0 }, true); speedRef.current = 0; yVel.current = 0;
+    }, [isInVehicle]);
 
     useEffect(() => {
       if (!teleportCoords || !bodyRef.current) return;
@@ -156,6 +168,7 @@ const Car = React.forwardRef<THREE.Group, { buildings?: any[]; vegetation?: any[
         refLat,
         refLng
       );
+      heroLift.y = 0;
       bodyRef.current.setTranslation({ x: pos.x, y: GROUND_Y + 1.0, z: pos.z }, true);
       bodyRef.current.setLinvel({ x: 0, y: 0, z: 0 }, true);
       if (teleportCoords.yaw !== undefined) camYaw.current = playerYaw.current = teleportCoords.yaw;
@@ -167,6 +180,7 @@ const Car = React.forwardRef<THREE.Group, { buildings?: any[]; vegetation?: any[
       if (!import.meta.env.DEV) return;
       (window as any).__GTA_TOUR__ = (lat: number, lng: number, yaw = 0) => {
         const p = project(lat, lng);
+        heroLift.y = 0;
         bodyRef.current?.setTranslation({ x: p.x, y: GROUND_Y + 1.0, z: -p.y }, true);
         bodyRef.current?.setLinvel({ x: 0, y: 0, z: 0 }, true);
         camYaw.current = yaw;
@@ -184,6 +198,7 @@ const Car = React.forwardRef<THREE.Group, { buildings?: any[]; vegetation?: any[
           setCash(Math.max(0, cash - (useAdminStore.getState().hospitalFee || 5000)));
           setWantedStars(0);
           setHealth(100);
+          heroLift.y = 0;
           bodyRef.current?.setTranslation({ x: SPAWN_X, y: GROUND_Y + 1, z: SPAWN_Z }, true);
           bodyRef.current?.setLinvel({ x: 0, y: 0, z: 0 }, true);
           respawnTimer.current = null;
@@ -201,7 +216,8 @@ const Car = React.forwardRef<THREE.Group, { buildings?: any[]; vegetation?: any[
       const t = rb.translation();
 
       // Proxy for Vehicles / Police / Traffic that read playerRef.position
-      tracker.position.set(t.x, GROUND_Y, t.z);
+      const rest = isInVehicle ? half[1] : 0.8, lift = (heroLift.y = floorAt(t.x, t.z, t.y - rest - GROUND_Y, heroLift.y));
+      tracker.position.set(t.x, GROUND_Y + lift, t.z);
       tracker.rotation.y = playerYaw.current;
 
       if (input.pointerLocked !== lastPointerLocked.current) {
@@ -374,7 +390,7 @@ const Car = React.forwardRef<THREE.Group, { buildings?: any[]; vegetation?: any[
       }
 
       // Ground contact from Rapier height
-      if (t.y <= GROUND_Y + (isInVehicle ? 0.95 : 1.05)) {
+      if (t.y <= GROUND_Y + lift + (lift > 0 ? rest + 0.3 : isInVehicle ? 0.95 : 1.05) && !(lift > 0 && vy > 1)) {
         if (!isGrounded.current && vy < LAND_DAMAGE_VY && !jetpack) {
           setHealth(Math.max(0, health - Math.floor(Math.abs(vy) * 2)));
         }
@@ -435,6 +451,7 @@ const Car = React.forwardRef<THREE.Group, { buildings?: any[]; vegetation?: any[
         if (o.kind === "vehicle" && useCarStore.getState().currentVehicleId && o.id.includes(useCarStore.getState().currentVehicleId!)) {
           continue;
         }
+        if (Math.abs((o.y ?? GROUND_Y) - GROUND_Y - lift) > 2.4) continue; // on the flyover, or under it
         const or = o.halfExtents ? Math.max(o.halfExtents[0], o.halfExtents[2]) : o.radius;
         const sep = separateCircles(px, pz, radius, o.x, o.z, or);
         if (sep) {
@@ -451,8 +468,14 @@ const Car = React.forwardRef<THREE.Group, { buildings?: any[]; vegetation?: any[
         }
       }
 
-      if (Math.hypot(px - t.x, pz - t.z) > 0.001) {
-        rb.setTranslation({ x: px, y: t.y, z: pz }, true);
+      // Up on the flyover: stay between the parapets and follow the slope of the deck.
+      let py = t.y;
+      if (lift > 0) {
+        const held = holdOnDeck(px, pz, isInVehicle ? 1.1 : 0.4); if (held) { px = held.x; pz = held.z; }
+        const deck = GROUND_Y + floorAt(px + vx * dt, pz + vz * dt, t.y - rest - GROUND_Y, lift) + rest; if (isGrounded.current || py < deck) { py = deck; vy = 0; }
+      }
+      if (Math.hypot(px - t.x, pz - t.z) > 0.001 || Math.abs(py - t.y) > 0.001) {
+        rb.setTranslation({ x: px, y: py, z: pz }, true);
       }
 
       rb.setLinvel({ x: vx, y: vy, z: vz }, true);
@@ -529,21 +552,20 @@ const Car = React.forwardRef<THREE.Group, { buildings?: any[]; vegetation?: any[
       const lens = camera as THREE.PerspectiveCamera, angle = close && closeUp.fov ? closeUp.fov : 68; if (Math.abs(lens.fov - angle) > 0.01) { lens.fov = angle; lens.updateProjectionMatrix(); }
       if (visualRef.current) visualRef.current.visible = !close || closeUp.show;
       if (import.meta.env.DEV) (window as any).__GTA_MOTION__ = {
-        x: tr.x, z: tr.z, yaw: playerYaw.current, cameraYaw: camYaw.current,
+        x: tr.x, y: tr.y, lift: heroLift.y, z: tr.z, yaw: playerYaw.current, cameraYaw: camYaw.current,
         vx, vz, forwardX: -Math.sin(playerYaw.current), forwardZ: -Math.cos(playerYaw.current),
         speed: speedRef.current, inputForward: input.forward, inputStrafe: input.strafe,
       };
     });
 
     const half = VEHICLE_HALF[vehicleType || ""] || VEHICLE_HALF.default;
-    const spawnY = GROUND_Y + (isInVehicle ? half[1] + 0.05 : 1.0);
 
     return (
       <>
         <group ref={trackerRef} position={[SPAWN_X, GROUND_Y, SPAWN_Z]} />
         <RigidBody
           ref={bodyRef}
-          position={[SPAWN_X, spawnY, SPAWN_Z]}
+          position={START}
           colliders={false}
           enabledRotations={[false, true, false]}
           linearDamping={isInVehicle ? 0.35 : 0.8}

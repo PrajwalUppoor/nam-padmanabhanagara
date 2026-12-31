@@ -5,6 +5,7 @@ import LeafyTrees from "@/we4/LeafyTrees";
 import ParkedVehicles from "@/we4/ParkedVehicles";
 import SeasonLayer from "@/we4/SeasonLayer";
 import PromontView from "@/we4/PromontView";
+import RingRoadBridge from "@/we4/RingRoadBridge";
 import PetrolBunk from "@/we4/PetrolBunk";
 import BanagiriPark from "@/we4/BanagiriPark";
 import { roadside } from "@/we4/outer";
@@ -2045,6 +2046,7 @@ function SpaceScene({
       <PromontView />
       <BanagiriPark playerRef={playerRef} />
       <PetrolBunk playerRef={playerRef} />
+      <React.Suspense fallback={null}><RingRoadBridge /></React.Suspense>
       <StreetStallsLayer />
       <GaussianSplatLayer />
       <InteractionSystem playerRef={playerRef} />

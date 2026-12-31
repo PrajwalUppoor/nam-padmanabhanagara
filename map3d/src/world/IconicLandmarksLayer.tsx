@@ -92,26 +92,6 @@ function HospitalKit({ lm }: { lm: PNagarLandmark }) {
   );
 }
 
-function FlyoverKit({ lm }: { lm: PNagarLandmark }) {
-  const p = latLngToWorld(lm.lat, lngSafe(lm), GROUND_Y);
-  const h = lm.elevationM ?? 8;
-  return (
-    <group position={[p.x, 0, p.z]}>
-      <mesh position={[0, GROUND_Y + h, 0]} receiveShadow>
-        <boxGeometry args={[48, 0.7, 10]} />
-        <meshStandardMaterial color="#57534e" roughness={0.8} />
-      </mesh>
-      {[-16, 0, 16].map((x) => (
-        <mesh key={x} position={[x, GROUND_Y + h / 2, 0]}>
-          <boxGeometry args={[1.4, h, 1.4]} />
-          <meshStandardMaterial color="#78716c" />
-        </mesh>
-      ))}
-      <Label lm={lm} y={h + 4} />
-    </group>
-  );
-}
-
 function TraditionalCluster({ lm }: { lm: PNagarLandmark }) {
   const p = latLngToWorld(lm.lat, lngSafe(lm), GROUND_Y);
   const colors = ["#fda4af", "#5eead4", "#fde68a", "#e7e5e4", "#a5b4fc"];
@@ -228,7 +208,7 @@ export function IconicLandmarksLayer() {
           case "petrol_bunk":
             return null; // drawn by PetrolBunk
           case "flyover_span":
-            return <FlyoverKit key={lm.id} lm={lm} />;
+            return null; // drawn by RingRoadBridge
           case "traditional_cluster":
             // The street kit already draws the real houses here.
             if (isInWe4Area(lm.lat, lm.lng)) return null;

@@ -1,12 +1,14 @@
 // Shared helper: start (or reuse) a dev server and open the game in a real-GPU browser.
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
+import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 export async function withGame(run, { port = 5199, query = '', viewport = { width: 1280, height: 720 }, before, contextOptions = {} } = {}) {
+  if (!process.env.GTA_TEST_URL) port = await new Promise((ok, no) => { const s = net.createServer().once('error', no).listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => ok(p)); }); }); // Windows reserves blocks of ports, and they change
   const base = process.env.GTA_TEST_URL || `http://127.0.0.1:${port}`;
   let server, browser;
   const up = async () => { try { return (await fetch(base)).ok; } catch { return false; } };
