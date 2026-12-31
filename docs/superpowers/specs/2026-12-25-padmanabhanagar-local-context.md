@@ -153,9 +153,10 @@ About 30 street points over the whole area, plus the map entry of each named pla
 - DG bunk (built 26 Dec, `PetrolBunk.tsx`): orange and blue canopy beside the raised road, planters along the median, a tall phone mast behind.
 - Banagiri Park (built 25 Dec, level): terraced, pink and yellow checked tiles, steel handrails, white-blue benches, view west over roofs.
 - Dharmagiri: red, white and grey octagon paving, painted Shiva rock, bright painted figures, tall trees.
-- Yogananda: narrow white front with an orange strip, dark wood fascia, steps; DG Hospital: cream block with a porch on brown pillars.
+- Yogananda (built 31 Dec, `fronts.ts`): tall white front, one long blue window in an orange frame, small boxed windows; white name board beside dark wood slats with a coloured picture; glass doors, wide steps and a red ramp (the game ground is level, so the steps are only treads).
+- DG Hospital: cream block with a porch on brown pillars.
 - Prarthana: maroon and blue glass front with steps and a sun drawing; Hillside: grey porch, red gates.
-- Shop Rite: glass front, yellow board, cream awnings. SLV (built 26 Dec): long maroon board, striped awning, big trees.
+- Shop Rite (built 31 Dec, `fronts.ts`): four floors; shutter, open shop, cream awnings and the Fresh Rite fruit stall; glass first floor under a full-width yellow board; grey box and terracotta panel; pale green glass; slatted shelter on the roof. SLV (built 26 Dec): long maroon board, striped awning, big trees.
 - Kumaran's ground: rough block wall with bushes in front and tall nets.
 
 Outer streets now also get kerbs, footpaths, poles, wires, lamps, trees, pots and parked vehicles (`buildOuterTile`).

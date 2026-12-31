@@ -1,5 +1,6 @@
 import { FLOOR_M } from "./facade.ts";
 import { Face, WHITE, type Mesher } from "./mesher.ts";
+import { FRONTS } from "./fronts.ts";
 import type { Place, RoomKind } from "./places.ts";
 import { pick, seeded } from "./random.ts";
 import type { P } from "./walls.ts";
@@ -50,7 +51,7 @@ export function findRoom(pts: P[], e: Edge, gap: number, id: string, place?: Pla
     }
   }
   if (room.w * room.d < 7) return null;
-  const opening = Math.min(size.open, room.w - 0.4), o0 = room.x0 + (room.w - opening) / 2;
+  const opening = Math.min((place && FRONTS[place.id]?.open) || size.open, room.w - 0.4), o0 = room.x0 + (room.w - opening) / 2;
   const at = (x: number, d: number): P => ({ x: e.a.x + e.r.x * x - e.n.x * d, z: e.a.z + e.r.z * x - e.n.z * d }), mid = o0 + opening / 2;
   const back = kind === "hotel" || kind === "bakery" ? 2.9 : kind === "clinic" ? 2.6 : room.d / 2;
   return {
@@ -123,6 +124,7 @@ export function furnish(m: Mesher, base: number, q: Room, signs: Sign[], wallTex
     const c = place?.sign ?? { bg: "#333333", fg: "#ffffff" };
     if (W > 3) sign(`${q.id}:board`, place?.id === "slv" ? "IDLI  VADE  MASALA DOSE" : kind === "hotel" ? "DOSE  IDLI  COFFEE" : "CAKES  BUNS  JUICE", place?.id === "slv" ? "ಇಡ್ಲಿ  ವಡೆ  ಮಸಾಲೆ ದೋಸೆ" : kind === "hotel" ? "ದೋಸೆ  ಇಡ್ಲಿ  ಕಾಫಿ" : "ಕೇಕ್  ಬನ್  ಜ್ಯೂಸ್", c, rear, W / 2 - Math.min(W - 0.4, 3.6) / 2, 2, 0.03, Math.min(W - 0.4, 3.6), 0.7, n);
   } else if (kind === "shop") {
+    if (W > 9) { block(W - 2.9, 0.75, 1.5, 0.95, 0.55, PALE); box(W - 2.4, 0.95, 0.85, 0.4, 0.28, 0.3, DARK); } // till
     shelf(0, 1.2, 0.45, D - 1.3, 4, true); shelf(W - 0.45, 1.2, 0.45, D - 1.3, 4, true); shelf(0.6, D - 0.45, W - 1.2, 0.45, 4, false);
     if (W > 5.5) for (const x of W > 8.5 ? [mid - 2.3, mid + 1.6] : [mid + 1]) if (x > 1.3 && x + 0.7 < W - 1.3) shelf(x, 2, 0.7, D - 4, 3, true);
   } else if (kind === "temple") {
@@ -151,7 +153,7 @@ export function furnish(m: Mesher, base: number, q: Room, signs: Sign[], wallTex
     rear.box(W / 2 - 0.4, 1.5, 0.8, 0.6, 0, 0.04, plain, pick(rnd, GOODS), 0.9);
   }
 
-  if (!place) return;
+  if (!place || FRONTS[place.id]) return; // those draw their own
   const front = new Face(m, q.a, r, n, base), sw = place.long ? W + 0.3 : Math.min(W + 0.4, Math.max(q.opening + 0.8, 4)), sx = place.long ? q.x0 - 0.15 : q.o0 + q.opening / 2 - sw / 2;
   front.box(sx, q.height + 0.1, sw, 0.85, 0, 0.14, plain, DARK, 1);
   sign(place.id, place.name, place.kn, place.sign, front, sx + 0.04, q.height + 0.14, 0.16, sw - 0.08, 0.77, n);

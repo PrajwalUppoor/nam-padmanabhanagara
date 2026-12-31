@@ -17,7 +17,9 @@ export default function PlaceSigns({ signs }: { signs: Sign[] }) {
       x.fillStyle = s.fg; x.textAlign = "center"; x.textBaseline = "middle";
       // The board may be wider or narrower than its cell: squeeze the lettering so it looks right on the wall.
       const squeeze = (s.w / s.h) / (CW / CH);
-      for (const [text, y, size, colour] of [[s.kn, 40, 44, s.knColor ?? s.fg], [s.name, 92, 42, s.fg]] as const) {
+      const one = !s.kn || !s.name; // a board with a single line fills its height
+      for (const [text, y, size, colour] of [[s.kn, one ? 66 : 40, one ? 78 : 44, s.knColor ?? s.fg], [s.name, one ? 68 : 92, one ? 84 : 42, s.fg]] as const) {
+        if (!text) continue;
         x.fillStyle = colour;
         x.save(); x.translate(cx + CW / 2, cy + y); x.scale(1 / squeeze, 1); x.font = `800 ${size}px "Nirmala UI", "Noto Sans Kannada", Tunga, Arial, sans-serif`;
         const fit = Math.min(1, (CW * squeeze - 30) / x.measureText(text).width); x.scale(fit, fit); x.fillText(text, 0, 0); x.restore();
@@ -35,5 +37,18 @@ export default function PlaceSigns({ signs }: { signs: Sign[] }) {
   }, [signs]);
   useEffect(() => () => { geometry.dispose(); material.dispose(); texture.dispose(); }, [geometry, material, texture]);
   useFrame(() => { material.emissiveIntensity = moodAt(getGameHour()).sun < 1.2 ? 1.1 : 0.08; });
+  return <mesh geometry={geometry} material={material} />;
+}
+
+/** Every sheet of shop glass in one draw call: faint, smooth, and lit up from inside after dark. */
+export function ShopGlass({ sheets }: { sheets: number[][][] }) {
+  const { geometry, material } = useMemo(() => {
+    const geometry = new THREE.BufferGeometry(), index: number[] = [];
+    sheets.forEach((_, i) => index.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3));
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(sheets.flat(2), 3)); geometry.setIndex(index); geometry.computeVertexNormals();
+    return { geometry, material: new THREE.MeshStandardMaterial({ color: "#a9c4c6", roughness: 0.06, metalness: 0.5, transparent: true, opacity: 0.32, depthWrite: false, emissive: "#ffd9a0", emissiveIntensity: 0 }) };
+  }, [sheets]);
+  useEffect(() => () => { geometry.dispose(); material.dispose(); }, [geometry, material]);
+  useFrame(() => { material.emissiveIntensity = moodAt(getGameHour()).sun < 1.2 ? 0.4 : 0; });
   return <mesh geometry={geometry} material={material} />;
 }

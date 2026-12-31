@@ -18,7 +18,7 @@ export const PLACES: Place[] = [
   { id: "choice", name: "CHOICE BAKERY", kn: "ಚಾಯ್ಸ್ ಬೇಕರಿ", buildingId: b(348267077), kind: "bakery", sign: RED, awning: [[0.62, 0.16, 0.18], [0.62, 0.16, 0.18]] },
   { id: "iyengar", name: "IYENGAR BAKERY", kn: "ಅಯ್ಯಂಗಾರ್ ಬೇಕರಿ", buildingId: b(348267136), kind: "bakery", sign: { bg: "#f2c230", fg: "#8c1a1a" }, awning: [[0.8, 0.62, 0.15], [0.7, 0.2, 0.15]] },
   { id: "brahmins", name: "BRAHMINS CAFE", kn: "ಬ್ರಾಹ್ಮಿನ್ಸ್ ಕೆಫೆ", buildingId: b(347139637), kind: "hotel", sign: { bg: "#3a1d14", fg: "#f7ecd0", kn: "#f4c93a" }, awning: [[0.75, 0.3, 0.12], [0.75, 0.3, 0.12]] },
-  { id: "shoprite", name: "SHOP RITE", kn: "ಶಾಪ್ ರೈಟ್", buildingId: b(347139322), kind: "shop", sign: { bg: "#f0a81e", fg: "#1d3f8c" }, awning: [[0.85, 0.65, 0.2], [0.85, 0.82, 0.75]] },
+  { id: "shoprite", name: "SHOP RITE", kn: "ಶಾಪ್ ರೈಟ್", buildingId: b(347139322), kind: "shop", sign: { bg: "#f0a81e", fg: "#1d3f8c" } },
   { id: "royal", name: "ROYAL MART", kn: "ರಾಯಲ್ ಮಾರ್ಟ್", buildingId: b(348267578), kind: "shop", sign: BLUE },
   { id: "ganapathi", name: "PRASANNA GANAPATHI TEMPLE", kn: "ಶ್ರೀ ಪ್ರಸನ್ನ ಗಣಪತಿ ದೇವಸ್ಥಾನ", buildingId: b(348101901), kind: "temple", sign: TEMPLE },
   { id: "lakshmikantha_temple", name: "LAKSHMIKANTHA SWAMY TEMPLE", kn: "ಶ್ರೀ ಲಕ್ಷ್ಮೀಕಾಂತ ಸ್ವಾಮಿ ದೇವಸ್ಥಾನ", buildingId: b(731648897), kind: "temple", sign: TEMPLE },
@@ -45,6 +45,7 @@ export function counterOffer(id: string, hour: number): { prompt: string; price:
     case "iyengar": return { prompt: "[F] Honey cake and khara bun · ₹50", price: 50, heal: 20, reply: "Still warm." };
     case "brahmins": return { prompt: hour >= 20 ? "[F] Badam milk · ₹40" : "[F] Filter coffee · ₹25", price: hour >= 20 ? 40 : 25, heal: 15, reply: "Drink it standing in the corner, like always." };
     case "yogananda": case "agrasen": case "dg_hospital": return { prompt: "[F] See the doctor · ₹300", price: 300, heal: 100, reply: "Rest today. No cricket till Sunday." };
+    case "shoprite": return { prompt: "[F] Fruit and a cold drink · ₹60", price: 60, heal: 20, reply: "This was Agarwal Bhavan. Free sweet samples, remember?" };
     default: return null;
   }
 }

@@ -33,6 +33,16 @@ assert(!city.outlines.some(o => o.id === 'building_1302188292'), 'the bunk canop
 for (const t of things) assert(!onForecourt(t.x, t.z), `${t.kind} on the bunk`);
 line(bunkAt(0, 10), bunkAt(0, -5), (x, z) => assert(!city.walls.resolve(x, z, 1.35), 'the bunk is blocked')); for (const f of FILLING) assert(onForecourt(f.x, f.z) && !city.walls.resolve(f.x, f.z, .4)); for (const p of PLANTERS) assert(Math.hypot(p.x - BUNK.x, p.z - BUNK.z) > 14);
 { const s = city.signs.find(s => s.id === 'slv'), r = named.get('slv'); assert(s.w > r.w * .9, 'SLV has its long board'); }
+// Shop Rite and Yogananda have the fronts they have in the street (Street View, January 2026), not a standard house front.
+{ const base = 0, look = id => { const r = named.get(id), f = city.fronts.find(f => f.id === r.id), s = city.signs.find(s => s.id === id); return { r, f, s, high: Math.max(...city.chunks.flatMap(c => { const o = []; for (let i = 0; i < c.position.length; i += 3) { const x = c.position[i] - r.a.x, z = c.position[i + 2] - r.a.z, u = x * r.r.x + z * r.r.z, d = x * r.n.x + z * r.n.z; if (u > -.1 && u < f.w + .1 && Math.abs(d) < .3) o.push(c.position[i + 1]); } return o.length ? [o.reduce((m, y) => Math.max(m, y), 0)] : []; })) }; };
+  const shop = look('shoprite'), hosp = look('yogananda');
+  const kn = city.signs.find(s => s.id === 'shoprite:kn'); assert(kn && kn.w + shop.s.w > shop.f.w * .9 && shop.s.p[1] > base + 4.5, 'the yellow board runs the whole width above the first-floor glass');
+  assert(city.signs.some(s => s.id === 'shoprite:fresh'), 'the fruit stall has its board'); assert(shop.r.opening >= 4.5, 'a wide open shop');
+  assert(shop.high > 12.4, `Shop Rite has four floors: ${shop.high}`); assert(hosp.high > 15.5, `Yogananda has five: ${hosp.high}`);
+  assert(hosp.s.p[1] > base + 4 && hosp.s.h > 1.8, 'a tall board beside the wood panel');
+  for (const { r } of [shop, hosp]) assert(city.glass.filter(g => Math.hypot(g[0][0] - r.door.x, g[0][2] - r.door.z) < 20).length >= 3, `${r.place.id} has glass`);
+  for (const { r, f } of [shop, hosp]) for (const t of things) { const x = t.x - r.a.x, z = t.z - r.a.z, u = x * r.r.x + z * r.r.z, d = x * r.n.x + z * r.n.z; assert(t.kind !== 'tree' || u < -1 || u > f.w + 1 || d < 0 || d > 8, `a tree hides the front of ${r.place.id}`); }
+  assert.match(counterOffer('shoprite', 12).reply, /Agarwal Bhavan/); }
 const homes = city.rooms.filter(r => !r.place); assert(homes.length >= 80, `open homes ${homes.length}`);
 assert(city.openGates > 60, `open gates ${city.openGates}`);
 assert.match(counterOffer('slv', 8).reply, /in time/); assert.match(counterOffer('slv', 12).reply, /over/);

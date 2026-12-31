@@ -6,7 +6,7 @@ import { AREA } from "./area";
 import { VERGE_Y, type DressedCity } from "./city";
 import { CHUNK_M, HOUSES_M, THINGS_M } from "./mesher";
 import OuterStreets from "./OuterStreets";
-import PlaceSigns from "./PlaceSigns";
+import PlaceSigns, { ShopGlass } from "./PlaceSigns";
 import surfaces from "./surfaces.json";
 import { loadSheet, streetMaterial, streetUniforms } from "./photoMaterial";
 import { moodAt } from "./mood";
@@ -110,6 +110,7 @@ export default function StreetKit({ city, buildings, roads, trees, playerRef }: 
       {kit.foliage.map((c) => <mesh castShadow receiveShadow ref={track(c, THINGS_M + 40)} key={c.key} geometry={c.g} material={kit.leaves} />)}
       <OuterStreets buildings={buildings} roads={roads} trees={trees} city={city} kit={kit} playerRef={playerRef} />
       <PlaceSigns signs={city.signs} />
+      <ShopGlass sheets={city.glass} />
       <lineSegments geometry={kit.wires} material={kit.wire} />
     </group>
   );

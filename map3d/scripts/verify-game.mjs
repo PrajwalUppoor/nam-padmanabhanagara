@@ -89,6 +89,8 @@ try {
         const before=await page.evaluate(()=>window.__GTA_DEBUG__.getState().playerCoords);await page.keyboard.down('w');
         try{
           await page.waitForFunction(()=>{const m=window.__GTA_MOTION__;return m?.inputForward===1&&Math.hypot(m.vx,m.vz)>.1;});
+          // Clicking the street can swing the camera like a flick of the mouse. The hero then takes a moment to turn, but must face the way they walk within half a second.
+          await page.waitForFunction(()=>{const m=window.__GTA_MOTION__;return m.vx*m.forwardX+m.vz*m.forwardZ>0;},null,{timeout:500,polling:'raf'}).catch(()=>{});
           const m=await page.evaluate(()=>window.__GTA_MOTION__);
           assert(m.vx*m.forwardX+m.vz*m.forwardZ>0,'W opposes character heading');
           assert(m.vx*(-Math.sin(m.cameraYaw))+m.vz*(-Math.cos(m.cameraYaw))>0,'W moves toward camera');

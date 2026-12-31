@@ -18,7 +18,7 @@ A finished GTA-style open world of Padmanabhanagar with them and their friends: 
 - Not done: the park is level, the real one is terraced; the long block west of it (`building_1217372153`) is a plain box.
 
 ## Next
-1. Shop Rite, Yogananda, DG Hospital, Prarthana, Hillside, Dharmagiri to match the notes.
+1. DG Hospital, Prarthana, Hillside, Dharmagiri to match the notes. Look at Street View first, then add a front to `src/we4/fronts.ts`, as done for Shop Rite and Yogananda on 31 December.
 2. A body of their own for women; faces are still alike.
 3. Lanes not yet seen in Street View; rough pins `isro_layout`, `uttarahalli_main`, `big_bazaar`, `banashankari_temple_rd`.
 4. Story mission "Not On My Street"; local missions; childhood games; badminton court; Circuit Road loop; phone redesign.
@@ -28,7 +28,7 @@ A finished GTA-style open world of Padmanabhanagar with them and their friends: 
 ## Known faults
 Park grass shows an edge between two greens; ground patch at the north map edge; shirt-coloured patch at the waist of some kurtas; a yellow post in the park; friends' idle lean at Deepavali.
 
-Not explained: on 25 December `verify-game` failed once, stopping after 6 passes (most likely the step that walks after leaving the auto; the message was not kept). It then passed 4 times running, and that step alone 9 times. If it fails again, keep the output.
+Explained on 31 December: `verify-game` sometimes failed at the walk after leaving the auto. Its own click could swing the camera more than 90 degrees, and it looked before the hero had turned (up to 0.16 s). The check now allows half a second. The game was fine.
 
 ## Waiting for Prajwal
 - Which Siddhi Vinayaka temple (Banagiri or Outer Ring Road) and which Ramanjaneya temple (Gudda or a smaller one).

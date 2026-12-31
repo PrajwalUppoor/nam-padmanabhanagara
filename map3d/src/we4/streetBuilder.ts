@@ -7,11 +7,12 @@ import { FLOOR_M, layoutFacade } from "./facade.ts";
 import { pick, seeded } from "./random.ts";
 import { Face, FIT, Mesher, WHITE, type Chunk, type TextureInfo } from "./mesher.ts";
 import { PLACES, type Place } from "./places.ts";
+import { FRONTS, type Glass } from "./fronts.ts";
 import { carve, findRoom, furnish, isOpenHome, type Room, type Sign } from "./rooms.ts";
 import { insidePolygon, nearestOnSegment, WallIndex, type P, type Wall } from "./walls.ts";
 
 export type Front = { a: P; r: P; n: P; w: number; gap: number; compound: number; id: string };
-export type City = { houses: number; compounds: number; chunks: Chunk[]; walls: WallIndex; roads: RoadIndex; fronts: Front[]; ids: Set<string>; tex: TextureInfo; rooms: Room[]; /** Ground outline of every house, after trimming. */ outlines: { id: string; pts: P[] }[]; signs: Sign[]; openGates: number; kerbs: Kerb[] };
+export type City = { /** Sheets of real glass on the hand-drawn fronts. */ glass: Glass[]; houses: number; compounds: number; chunks: Chunk[]; walls: WallIndex; roads: RoadIndex; fronts: Front[]; ids: Set<string>; tex: TextureInfo; rooms: Room[]; /** Ground outline of every house, after trimming. */ outlines: { id: string; pts: P[] }[]; signs: Sign[]; openGates: number; kerbs: Kerb[] };
 /** One metre of painted kerb or road divider. */
 export type Kerb = { x: number; z: number; yaw: number; w: number; h: number; tint: number[]; end: boolean; /** Which side the footpath is on, in the kerb's own space. */ path?: 1 | -1 };
 export type { TextureInfo, Chunk };
@@ -113,7 +114,8 @@ export function buildStreets(buildings: any[], roads: any[], tex: TextureInfo, o
     let pts = footprint(b.geometry); if (pts.length < 3) continue;
     const r = seeded(`${b.id}:h`), given = Math.max(1, Math.min(options.anywhere ? 24 : 7, Math.round(Number(b.levels) || 2)));
     // The map lists nearly every house as an estimated 3 floors; vary those so the skyline is not a flat line.
-    const levels = b.height_source === "estimate" && given === 3 ? pick(r, [2, 2, 2, 3, 3, 3, 4]) : given;
+    const named = options.anywhere ? undefined : PLACES.find((p) => p.buildingId === String(b.id)), drawn = named && FRONTS[named.id];
+    const levels = drawn ? drawn.floors : b.height_source === "estimate" && given === 3 ? pick(r, [2, 2, 2, 3, 3, 3, 4]) : given;
     const inKit = options.anywhere || inKitBounds(b.geometry);
     if (!inKit) continue;
     ids.add(String(b.id));
@@ -124,7 +126,7 @@ export function buildStreets(buildings: any[], roads: any[], tex: TextureInfo, o
     if (!options.isAuthored?.(String(b.id))) homes.push({ b, pts, levels, solid });
   }
 
-  const fronts: Front[] = [], rooms: Room[] = [], signs: Sign[] = []; let compounds = 0, openGates = 0;
+  const fronts: Front[] = [], rooms: Room[] = [], signs: Sign[] = [], glass: Glass[] = []; let compounds = 0, openGates = 0;
   const ways: { a: P; b: P; id: string }[] = [];
   const carved: { solid: Wall; pts: P[] }[] = [];
   for (const { b, pts, levels, solid } of homes) {
@@ -132,6 +134,7 @@ export function buildStreets(buildings: any[], roads: any[], tex: TextureInfo, o
     m.at(pts[0].x, pts[0].z);
     const shade = 0.88 + r() * 0.16, tint = [shade * (0.97 + r() * 0.06), shade, shade * (0.94 + r() * 0.08)];
 
+    const own = place && FRONTS[place.id]; if (own) tint.splice(0, 3, ...own.wall);
     let front: (typeof es)[number] | null = null, gap = Infinity;
     for (const e of es) {
       if (e.w < 2) continue;
@@ -165,11 +168,13 @@ export function buildStreets(buildings: any[], roads: any[], tex: TextureInfo, o
     for (const e of es) {
       const face = new Face(m, e.a, e.r, e.n, base);
       const pieces = layoutFacade({ id, widthM: Math.max(e.w, 0.5), levels, open: e === front && !!room });
-      wallTex = pieces[0].tex;
+      wallTex = own ? "wall_white" : pieces[0].tex;
       if (e === front && room) {
         const o0 = room.o0, o1 = o0 + room.opening, oh = room.height;
         face.part(0, 0, o0, oh, wallTex, tint, 0.55, 0.95); face.part(o1, 0, e.w - o1, oh, wallTex, tint, 0.55, 0.95); face.part(0, oh, e.w, H + 0.85 - oh, wallTex, tint, 0.95, 0.9);
-        furnish(m, base, room, signs, wallTex, tint, (pts, top) => walls.addPolygon(pts, base + top));
+        const solid = (pts: P[], top: number) => { walls.addPolygon(pts, base + top); };
+        furnish(m, base, room, signs, wallTex, tint, solid);
+        if (own) { own.draw({ m, f: face, W: e.w, q: room, signs, glass, solid }); continue; }
       } else face.paint(e.w, H + 0.85, wallTex, tint);
       if (e !== front) {
         // Side and back walls: uneven rows of plain windows and a line at each floor, where there is room to see them.
@@ -257,7 +262,7 @@ export function buildStreets(buildings: any[], roads: any[], tex: TextureInfo, o
   }
   // Only now, so that while fronts were being chosen every house still counted as solid.
   for (const c of carved) c.solid.pts = c.pts;
-  return { outlines: homes.map((h) => ({ id: String(h.b.id), pts: h.pts })), houses: homes.length, compounds, chunks: [...m.chunks.values()], walls, roads: index, fronts, ids, tex, rooms, signs, openGates, kerbs: [] };
+  return { outlines: homes.map((h) => ({ id: String(h.b.id), pts: h.pts })), houses: homes.length, compounds, chunks: [...m.chunks.values()], walls, roads: index, fronts, ids, tex, rooms, signs, glass, openGates, kerbs: [] };
 }
 
 const RADIUS: Record<ThingKind, number> = { tree: 0.25, pole: 0.16, scooter: 0.38, car: 0.85, pots: 0.22 };
@@ -294,12 +299,15 @@ function paintKerbs(roads: any[], city: City, ways: { a: P; b: P; half: number }
 export function dressRoads(roads: any[], city: City, only?: Inside): Thing[] {
   const isInside = only ?? inArea;
   const out: Thing[] = [], ways = city.rooms.map((q) => ({ a: q.spot, b: { x: q.door.x + q.n.x * q.gap, z: q.door.z + q.n.z * q.gap }, half: Math.min(1.6, q.opening / 2 + 0.5) }));
+  // No tree may hide a front that was drawn by hand.
+  const shown = city.rooms.filter((q) => q.place && FRONTS[q.place.id]).map((q) => ({ q, w: city.fronts.find((f) => f.id === q.id)?.w ?? q.w }));
   // Neighbours are looked up by 8 m square, so a bigger area does not slow this down.
   const near = new Map<string, Thing[]>(), cell = (v: number) => Math.floor(v / 8);
   const crowded = (x: number, z: number, reach: number) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const t of near.get(`${cell(x) + i}_${cell(z) + j}`) ?? []) if (Math.hypot(t.x - x, t.z - z) < reach + HALF_LENGTH[t.kind] + RADIUS[t.kind]) return true; return false; };
   const wayCells = new Map<string, typeof ways>(); for (const w of ways) { const pad = w.half + 1; for (let i = cell(Math.min(w.a.x, w.b.x) - pad); i <= cell(Math.max(w.a.x, w.b.x) + pad); i++) for (let j = cell(Math.min(w.a.z, w.b.z) - pad); j <= cell(Math.max(w.a.z, w.b.z) + pad); j++) { const k = `${i}_${j}`, l = wayCells.get(k); if (l) l.push(w); else wayCells.set(k, [w]); } }
   const put = (kind: ThingKind, x: number, z: number, yaw: number, size: number, seed: number, bloom?: 1 | 2) => {
     if (onForecourt(x, z)) return false;
+    if (kind === "tree" && shown.some(({ q, w }) => { const dx = x - q.a.x, dz = z - q.a.z, u = dx * q.r.x + dz * q.r.z, d = dx * q.n.x + dz * q.n.z; return u > -1.2 && u < w + 1.2 && d > 0 && d < 8; })) return false;
     const half = HALF_LENGTH[kind], rad = RADIUS[kind]; let clearance = Infinity;
     // Checked at both ends as well as the middle, so nothing pokes into the road or a wall.
     for (const s of half ? [-1, 0, 1] : [0]) {
