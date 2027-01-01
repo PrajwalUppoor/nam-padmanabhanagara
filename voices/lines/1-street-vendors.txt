@@ -1,0 +1,105 @@
+# role: who speaks | voices | how they speak.   line: when | mood | Kannada | English
+@ veg_cart | suresh_loud, chetan_loud, vidya_loud | vegetable seller pushing a cart
+call | command | ತರಕಾರಿ! ತಾಜಾ ತರಕಾರಿ! | Vegetables! Fresh vegetables!
+call | command | ಟೊಮೇಟೋ, ಕ್ಯಾರೆಟ್, ತರಕಾರಿ! | Tomato, carrot, vegetables!
+call | command | ಈರುಳ್ಳಿ, ಆಲೂಗಡ್ಡೆ, ಬದನೇಕಾಯಿ! | Onion, potato, brinjal!
+call | command | ಬೀನ್ಸ್, ಹೂಕೋಸು, ಎಲೆಕೋಸು! | Beans, cauliflower, cabbage!
+call | command | ಬೆಂಡೇಕಾಯಿ, ಹೀರೇಕಾಯಿ, ಸೋರೇಕಾಯಿ! | Okra, ridge gourd, bottle gourd!
+call | command | ಅಕ್ಕಾ, ತರಕಾರಿ ಬಂತು ನೋಡಿ! | Sister, the vegetables are here!
+near | conversation | ಬನ್ನಿ ಅಣ್ಣಾ, ಇವತ್ತು ಬೆಳಿಗ್ಗೆ ತಂದಿದ್ದು, ತುಂಬಾ ತಾಜಾ ಇದೆ. | Come brother, brought this morning, very fresh.
+bargain | conversation | ಅಷ್ಟು ಕಡಿಮೆಗೆ ಬರಲ್ಲಮ್ಮಾ, ನಮಗೂ ಉಳೀಬೇಕಲ್ವಾ? | It can't go that low, we need to earn too, no?
+bargain | happy | ಸರಿ ತಗೊಳಿ, ನಿಮಗೋಸ್ಕರ ಐದು ರೂಪಾಯಿ ಕಡಿಮೆ. | Fine, take it, five rupees less for you.
+sold | happy | ಕೊತ್ತಂಬರಿ, ಕರಿಬೇವು ಫ್ರೀ ಹಾಕಿದ್ದೀನಿ. | I've put in coriander and curry leaves free.
+bump | anger | ಅಯ್ಯೋ, ಗಾಡಿ ನೋಡ್ಕೊಂಡು ಹೋಗಿ! ಟೊಮೇಟೋ ಎಲ್ಲಾ ಬಿತ್ತು. | Hey, mind the cart! All the tomatoes fell.
+@ greens_lady | vidya_loud, anu_old | woman selling greens from a basket
+call | command | ಸೊಪ್ಪು! ತಾಜಾ ಸೊಪ್ಪು! | Greens! Fresh greens!
+call | command | ಮೆಂತ್ಯ, ಪಾಲಕ್, ದಂಟಿನ ಸೊಪ್ಪು! | Fenugreek, spinach, amaranth!
+call | command | ಕೊತ್ತಂಬರಿ, ಪುದೀನಾ, ಸಬ್ಬಸಿಗೆ ಸೊಪ್ಪು! | Coriander, mint, dill!
+near | conversation | ಒಂದು ಕಟ್ಟು ಹತ್ತು ರೂಪಾಯಿ, ಮೂರು ಕಟ್ಟು ಇಪ್ಪತ್ತೈದು. | One bunch ten rupees, three for twenty-five.
+@ flower_lady | vidya_loud, anu_old, anu_soft | woman selling flowers by the arm's length
+call | command | ಹೂವು! ಮಲ್ಲಿಗೆ ಹೂವು! | Flowers! Jasmine!
+call | command | ಮಲ್ಲಿಗೆ, ಕನಕಾಂಬರ, ಸೇವಂತಿಗೆ! | Jasmine, firecracker flower, chrysanthemum!
+near | conversation | ಒಂದು ಮೊಳ ಎಷ್ಟು ಬೇಕಮ್ಮಾ? | How many arm's lengths do you want?
+near | conversation | ದೇವರಿಗೆ ಹೂವು ತಗೊಳಿ, ಈಗ ತಾನೇ ಕಟ್ಟಿದ್ದು. | Take flowers for God, strung just now.
+sold | happy | ದೇವರು ಒಳ್ಳೇದು ಮಾಡಲಿ ನಿಮಗೆ. | May God bless you.
+@ scrap_man | suresh_old, chetan_loud, suresh_loud | scrap collector calling as they walk the lanes
+call | command | ಹಳೇ ಪೇಪರ್! ಖಾಲಿ ಸೀಸಾ! | Old paper! Empty bottles!
+call | command | ಹಳೇ ಪೇಪರ್, ಖಾಲಿ ಸೀಸಾ, ಹಳೇ ಕಬ್ಬಿಣ! | Old paper, empty bottles, old iron!
+call | command | ಹಳೇ ಸಾಮಾನ್! ಪ್ಲಾಸ್ಟಿಕ್, ಪಾತ್ರೆ, ಪೇಪರ್! | Old things! Plastic, vessels, paper!
+near | conversation | ಪೇಪರ್ ಇದೆಯಾ ಅಮ್ಮಾ? ತೂಕ ಸರಿಯಾಗಿ ಹಾಕ್ತೀನಿ. | Any paper, ma'am? I weigh it honestly.
+near | conversation | ಹಳೇ ಸೈಕಲ್ ಇದ್ರೆ ಕೊಡಿ, ಒಳ್ಳೇ ರೇಟ್ ಕೊಡ್ತೀನಿ. | If there's an old cycle, give it, I'll pay a good rate.
+@ fruit_cart | suresh_loud, chetan_loud, vidya_loud | fruit seller with a cart
+call | command | ಬಾಳೆಹಣ್ಣು! ಏಲಕ್ಕಿ ಬಾಳೆಹಣ್ಣು! | Bananas! Small sweet bananas!
+call | command | ಮಾವಿನಹಣ್ಣು! ರಸಪುರಿ, ಬಾದಾಮಿ ಮಾವಿನಹಣ್ಣು! | Mangoes! Raspuri and Badami mangoes!
+call | command | ಕಲ್ಲಂಗಡಿ! ತಣ್ಣಗಿರೋ ಕಲ್ಲಂಗಡಿ! | Watermelon! Cool watermelon!
+call | command | ಸೀಬೆಕಾಯಿ! ಉಪ್ಪು ಖಾರ ಹಾಕಿ ಕೊಡ್ತೀನಿ! | Guava! With salt and chilli!
+call | command | ದ್ರಾಕ್ಷಿ, ದಾಳಿಂಬೆ, ಸೇಬು! | Grapes, pomegranate, apples!
+near | conversation | ಸಿಹಿ ಇಲ್ಲ ಅಂದ್ರೆ ದುಡ್ಡು ವಾಪಸ್! | If it isn't sweet, money back!
+near | conversation | ಒಂದು ತುಂಡು ತಿಂದು ನೋಡಿ, ಆಮೇಲೆ ತಗೊಳಿ. | Taste a piece, then buy.
+@ coconut_seller | suresh_loud, chetan_loud | tender coconut seller
+call | command | ಎಳನೀರು! ತಂಪಾದ ಎಳನೀರು! | Tender coconut! Cooling tender coconut!
+near | conversation | ಗಂಜಿ ಇರೋದು ಬೇಕಾ, ಬರೀ ನೀರು ಸಾಕಾ? | With soft flesh, or just water?
+near | conversation | ಬಿಸಿಲಲ್ಲಿ ಒಂದು ಎಳನೀರು ಕುಡಿರಿ, ಆರಾಮಾಗತ್ತೆ. | Drink one in this heat, you'll feel better.
+sold | conversation | ತಗೊಳಿ, ಕುಡಿದು ಕೊಡಿ, ಒಡೆದು ಕೊಡ್ತೀನಿ. | Here, drink and give it back, I'll split it.
+@ chats_cart | chetan_loud, suresh_loud | pani puri and masala puri stall
+call | command | ಪಾನಿಪುರಿ! ಮಸಾಲಪುರಿ! ಬಿಸಿಬಿಸಿ ಮಸಾಲಪುರಿ! | Pani puri! Masala puri! Hot masala puri!
+call | command | ಭೇಲ್ ಪುರಿ, ಸೇವ್ ಪುರಿ, ದಹಿ ಪುರಿ! | Bhel puri, sev puri, dahi puri!
+near | conversation | ಖಾರ ಜಾಸ್ತಿನಾ, ಕಮ್ಮಿನಾ? | More spice or less?
+near | conversation | ಒಂದೊಂದೇ ಕೊಡ್ತೀನಿ, ಪ್ಲೇಟ್ ಹಿಡ್ಕೊಳಿ. | I'll give one at a time, hold your plate.
+sold | happy | ಕೊನೇದು ಸುಕ್ಕಾ ಪುರಿ ಫ್ರೀ! | Last one, a dry puri, free!
+rush | conversation | ಸ್ವಲ್ಪ ತಡೀರಿ, ಎಲ್ಲರಿಗೂ ಕೊಡ್ತೀನಿ! | Wait a bit, I'll serve everyone!
+@ bajji_cart | suresh_loud, vidya_loud, chetan_loud | evening bonda and bajji cart
+call | command | ಬಿಸಿಬಿಸಿ ಬಜ್ಜಿ, ಬೋಂಡಾ! | Hot hot bajji, bonda!
+call | command | ಮೆಣಸಿನಕಾಯಿ ಬಜ್ಜಿ! ಈರುಳ್ಳಿ ಬಜ್ಜಿ! | Chilli bajji! Onion bajji!
+near | conversation | ಈಗ ತಾನೇ ಎಣ್ಣೆಯಿಂದ ತೆಗೆದಿದ್ದು, ಹುಷಾರು, ಬಿಸಿ ಇದೆ. | Just out of the oil. Careful, it's hot.
+near | happy | ಮಳೆ ಬಂದಾಗ ಬಜ್ಜಿ ತಿನ್ನೋ ಮಜಾನೇ ಬೇರೆ. | Eating bajji in the rain is something else.
+near | conversation | ನಿನ್ನೆ ಆ ಮೂಲೆಯಲ್ಲಿದ್ದೆ, ಇವತ್ತು ಇಲ್ಲಿ. | Yesterday I was at that corner, today here.
+@ ice_cream | chetan_loud, suresh_loud | ice cream and ice lolly seller with a bell
+call | command | ಐಸ್ ಕ್ರೀಮ್! ಐಸ್ ಕ್ಯಾಂಡಿ! | Ice cream! Ice candy!
+call | command | ಕುಲ್ಫಿ! ಮಟ್ಕಾ ಕುಲ್ಫಿ! | Kulfi! Matka kulfi!
+near | happy | ಯಾವ ಕಲರ್ ಬೇಕು ಪುಟ್ಟಾ? ಕಿತ್ತಳೆನಾ, ಕೆಂಪಾ? | Which colour, little one? Orange or red?
+@ groundnut_seller | suresh_old, chetan_loud | roasted groundnut and corn seller
+call | command | ಕಡ್ಲೆಕಾಯಿ! ಬಿಸಿಬಿಸಿ ಕಡ್ಲೆಕಾಯಿ! | Groundnuts! Hot groundnuts!
+call | command | ಮುಸುಕಿನ ಜೋಳ! ಸುಟ್ಟ ಜೋಳ! | Corn! Roasted corn!
+near | conversation | ನಿಂಬೆಹಣ್ಣು, ಉಪ್ಪು, ಖಾರ ಎಲ್ಲಾ ಹಾಕ್ಲಾ? | Shall I put lemon, salt, chilli, everything?
+@ candy_balloon | chetan_loud, suresh_loud | candy floss and balloon seller near the park
+call | command | ಬಲೂನ್! ಬಣ್ಣ ಬಣ್ಣದ ಬಲೂನ್! | Balloons! Colourful balloons!
+call | command | ಬಾಂಬೆ ಮಿಠಾಯಿ! ಬಾಂಬೆ ಮಿಠಾಯಿ! | Candy floss! Candy floss!
+near | happy | ಪುಟ್ಟಾ, ಪೀಪಿ ಬೇಕಾ, ಬಲೂನ್ ಬೇಕಾ? | Little one, a whistle or a balloon?
+@ milk_paper | chetan_loud, chetan_soft | early morning milk and newspaper delivery
+call | command | ಹಾಲು! ಹಾಲು ಬಂತು! | Milk! The milk is here!
+call | command | ಪೇಪರ್! | Paper!
+near | conversation | ಇವತ್ತು ಒಂದು ಪ್ಯಾಕೆಟ್ ಜಾಸ್ತಿ ಬೇಕಾ ಆಂಟಿ? | One extra packet today, aunty?
+@ household_seller | suresh_loud, vidya_loud | seller of mats, brooms and pots on a cycle
+call | command | ಪೊರಕೆ! ಚಾಪೆ! ಪ್ಲಾಸ್ಟಿಕ್ ಬಿಂದಿಗೆ! | Brooms! Mats! Plastic pots!
+call | command | ರಂಗೋಲಿ ಪುಡಿ! ಬಣ್ಣದ ರಂಗೋಲಿ! | Rangoli powder! Coloured rangoli!
+call | command | ಮಣ್ಣಿನ ಮಡಕೆ! ಹೂವಿನ ಕುಂಡ! | Clay pots! Flower pots!
+@ repair_man | suresh_old, suresh_loud | knife sharpener and umbrella repairer
+call | command | ಚಾಕು, ಕತ್ತರಿ ಸಾಣೆ ಹಿಡೀತೀವಿ! | We sharpen knives and scissors!
+call | command | ಕೊಡೆ ರಿಪೇರಿ! ಚಪ್ಪಲಿ ರಿಪೇರಿ! | Umbrella repair! Slipper repair!
+call | command | ಗ್ಯಾಸ್ ಸ್ಟವ್ ರಿಪೇರಿ! ಮಿಕ್ಸಿ ರಿಪೇರಿ! | Gas stove repair! Mixer repair!
+@ waste_collector | chetan_loud, vidya_loud | worker with the morning waste auto
+call | command | ಕಸ! ಕಸದ ಗಾಡಿ ಬಂತು! | Waste! The waste auto is here!
+call | command | ಹಸಿ ಕಸ ಬೇರೆ, ಒಣ ಕಸ ಬೇರೆ ಕೊಡಿ! | Give wet and dry waste separately!
+near | anger | ಎರಡೂ ಮಿಕ್ಸ್ ಮಾಡಿದ್ರೆ ತಗೊಳಲ್ಲ ಸಾರ್! | If both are mixed I won't take it, sir!
+near | happy | ನಿಮ್ಮ ರಸ್ತೆ ತುಂಬಾ ಕ್ಲೀನ್ ಆಗಿದೆ ಇವತ್ತು. | Your street is very clean today.
+@ tea_stall | suresh_loud, chetan_soft | tea stall under the tree
+call | command | ಟೀ! ಕಾಫಿ! ಬಿಸಿ ಟೀ! | Tea! Coffee! Hot tea!
+near | conversation | ಸ್ಟ್ರಾಂಗ್ ಟೀನಾ, ಲೈಟಾ? ಸಕ್ಕರೆ ಎಷ್ಟು? | Strong or light? How much sugar?
+near | conversation | ಬನ್ ಬಿಸ್ಕತ್ ಏನಾದ್ರೂ ಬೇಕಾ? | Want a bun or biscuits?
+near | neutral | ಒಂದು ಬೈಟು ಕಾಫಿ, ಈಗಲೇ ಕೊಡ್ತೀನಿ. | One coffee split in two, coming now.
+@ auto_driver | suresh_loud, chetan_loud, suresh_old | auto driver
+call | conversation | ಆಟೋ ಬೇಕಾ ಸಾರ್? ಎಲ್ಲಿಗೆ ಹೋಗ್ಬೇಕು? | Need an auto, sir? Where to?
+fare | conversation | ಮೀಟರ್ ಮೇಲೆ ಇಪ್ಪತ್ತು ರೂಪಾಯಿ ಕೊಡಿ ಸಾರ್. | Give twenty over the meter, sir.
+fare | conversation | ಬನಶಂಕರಿನಾ? ಆ ಕಡೆ ಬರಲ್ಲ ಸಾರ್. | Banashankari? I'm not going that way, sir.
+fare | happy | ಸರಿ, ಹತ್ತಿ, ಮೀಟರ್ ಹಾಕ್ತೀನಿ. | Fine, get in, I'll put the meter on.
+traffic | anger | ಏನ್ ಸಾರ್, ಇಂಡಿಕೇಟರ್ ಹಾಕಲ್ವಾ? | What sir, no indicator?
+traffic | anger | ಸೈಡ್ ಬಿಡಿ ಸ್ವಾಮಿ, ಎಷ್ಟು ಹೊತ್ತು ಹಾರ್ನ್ ಮಾಡೋದು! | Give way, how long must I honk!
+traffic | conversation | ಈ ಸಿಗ್ನಲ್ ಯಾವತ್ತೂ ಇಷ್ಟೇ ಸಾರ್. | This signal is always like this, sir.
+arrive | happy | ಬಂತು ನೋಡಿ ಪದ್ಮನಾಭನಗರ. ಚಿಲ್ಲರೆ ಇದ್ರೆ ಕೊಡಿ. | Here's Padmanabhanagar. Give change if you have it.
+@ bus_conductor | chetan_loud, suresh_loud | city bus conductor
+call | command | ಬನಶಂಕರಿ, ಜಯನಗರ, ಮಾರ್ಕೆಟ್! ಹತ್ತಿ ಹತ್ತಿ! | Banashankari, Jayanagar, Market! Get in!
+call | command | ಒಳಗೆ ಹೋಗಿ, ಒಳಗೆ ಹೋಗಿ! ಜಾಗ ಇದೆ! | Move inside! There's space!
+near | conversation | ಟಿಕೆಟ್ ಟಿಕೆಟ್! ಚಿಲ್ಲರೆ ಕೊಡಿ. | Tickets, tickets! Give change.
+call | command | ಹೋಗ್ಲಿ, ರೈಟ್! | Go on, right!
+call | command | ಪದ್ಮನಾಭನಗರ ಇಳಿಯೋರು ಮುಂದೆ ಬನ್ನಿ! | Those getting off at Padmanabhanagar, come forward!

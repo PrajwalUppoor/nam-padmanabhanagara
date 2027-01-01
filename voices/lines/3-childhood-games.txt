@@ -1,0 +1,125 @@
+@ kids_call | kid_a, kid_b, kid_c, kid_d | child calling friends out to play
+start | happy | ಆಟ ಆಡೋಕೆ ಬಾರೋ! | Come out to play!
+start | happy | ಆಂಟಿ, ಅವನನ್ನ ಆಟಕ್ಕೆ ಕಳಿಸ್ತೀರಾ? | Aunty, will you send him to play?
+start | happy | ಎಲ್ಲರೂ ಬನ್ನಿ, ಟೀಮ್ ಮಾಡೋಣ! | Everyone come, let's make teams!
+start | conversation | ಇವತ್ತು ಯಾವ ಆಟ ಆಡೋಣ? | Which game shall we play today?
+start | conversation | ನಾನೂ ಬರ್ಲಾ? ನನ್ನೂ ಸೇರಿಸ್ಕೊಳಿ! | Can I come too? Include me!
+argue | anger | ಏಯ್, ಮೋಸ ಮೋಸ! | Hey, cheating, cheating!
+argue | anger | ನಾನು ಔಟ್ ಇಲ್ಲ! | I'm not out!
+argue | conversation | ಸರಿ, ಇನ್ನೊಂದು ಸಲ ಆಡೋಣ. | Fine, let's play it again.
+pause | command | ಟೈಂ ಪ್ಲೀಸ್! ಟೈಂ ಪ್ಲೀಸ್! | Time please! Time please!
+win | happy | ಗೆದ್ವಿ! ನಾವು ಗೆದ್ವಿ! | We won! We won!
+lose | sad | ಛೇ, ಒಂದೇ ಒಂದು ಪಾಯಿಂಟಲ್ಲಿ ಹೋಯ್ತು. | Oh no, lost by just one point.
+end | sad | ಅಮ್ಮ ಕರೀತಿದ್ದಾರೆ, ನಾನು ಹೋಗ್ತೀನಿ. | Mother's calling, I'm going.
+@ parents_call | vidya_loud, anu_old, suresh_loud | parent calling a child home from a balcony
+call | command | ಕತ್ತಲಾಯ್ತು, ಮನೆಗೆ ಬಾ! | It's dark, come home!
+call | anger | ಎಷ್ಟು ಸಲ ಕರೀಬೇಕು ನಿನ್ನ? | How many times must I call you?
+call | command | ಊಟ ರೆಡಿ ಇದೆ, ಬೇಗ ಬಾ! | Food's ready, come quickly!
+call | conversation | ಹೋಂವರ್ಕ್ ಮಾಡಿದ್ಯಾ? | Have you done your homework?
+call | neutral | ಇನ್ನು ಐದೇ ನಿಮಿಷ, ಆಮೇಲೆ ಒಳಗೆ. | Five more minutes, then inside.
+@ marco_polo | kid_a, kid_b, kid_c, kid_d, chetan_young | playing Marco Polo in the basement car park
+seeker | command | ಮಾರ್ಕೋ! | Marco!
+answer | happy | ಪೋಲೋ! | Polo!
+danger | fear | ಡೇಂಜರ್! ಡೇಂಜರ್! | Danger! Danger!
+danger | command | ನಿಲ್ಲು! ಮುಂದೆ ಕಂಬ ಇದೆ! | Stop! There's a pillar ahead!
+caught | happy | ಸಿಕ್ಕಿದೆ! ಈಗ ನಿನ್ನ ಸರದಿ! | Got you! Now it's your turn!
+rule | conversation | ಕಣ್ಣು ಬಿಡಬಾರದು, ಮೋಸ ಮಾಡ್ಬೇಡ! | Don't open your eyes, don't cheat!
+@ goal_spot | kid_a, kid_b, kid_c, kid_d | playing Goal Spot in a circle
+start | command | ಎಲ್ಲರೂ ಒಂದೊಂದು ನಂಬರ್ ಹೇಳಿ! | Everyone say a number!
+start | command | ದೂರ ದೂರ ನಿಂತ್ಕೊಳಿ! | Stand far apart!
+turn | command | ಮೂರೇ ಹೆಜ್ಜೆ! ಒಂದು, ಎರಡು, ಮೂರು! | Only three steps! One, two, three!
+turn | conversation | ಈಗ ಯಾರ ಟರ್ನ್? | Whose turn now?
+out | happy | ಮುಟ್ಟಿದೆ! ನೀನು ಔಟ್! | Touched! You're out!
+miss | happy | ಸಿಗಲಿಲ್ಲ! ಸಿಗಲಿಲ್ಲ! | Missed me! Missed me!
+@ lock_and_key | kid_a, kid_b, kid_c, kid_d | playing Lock and Key in the street
+start | conversation | ಡೆನ್ನರ್ ಯಾರು? | Who's the denner?
+start | command | ಹತ್ತರವರೆಗೂ ಎಣಿಸು! | Count to ten!
+safe | command | ಲಾಕ್! | Lock!
+free | command | ಕೀ ಕೊಡು! ಕೀ ಕೊಡು! | Give the key! Give the key!
+free | happy | ಕೀ! ಓಡು ಓಡು! | Key! Run, run!
+last | fear | ನೀನೊಬ್ಬನೇ ಉಳಿದಿರೋದು, ಓಡು! | You're the only one left, run!
+rule | anger | ಎಲ್ಲರೂ ಲಾಕ್ ಆಗೋ ಹಾಗಿಲ್ಲ! | Everyone can't be locked!
+@ gate_gate | kid_a, kid_b, kid_c, kid_d | playing Gate Gate along the houses
+safe | happy | ಗೇಟ್! ನಾನು ಗೇಟ್ ಹಿಡ್ಕೊಂಡಿದ್ದೀನಿ! | Gate! I'm holding the gate!
+chase | command | ಗೇಟ್ ಬಿಡು, ಎಷ್ಟು ಹೊತ್ತು ಅಲ್ಲೇ ಇರ್ತೀಯ? | Let go, how long will you stay there?
+run | command | ಆ ಮನೆ ಗೇಟಿಗೆ ಓಡು! | Run to that house's gate!
+@ kalla_police | kid_a, kid_b, kid_c, kid_d, chetan_young | playing Kalla Police, thieves and police
+start | command | ನೀವು ಕಳ್ಳರು, ನಾವು ಪೊಲೀಸ್! | You're the thieves, we're the police!
+chase | command | ಕಳ್ಳ ಕಳ್ಳ! ಹಿಡೀರಿ ಅವನನ್ನ! | Thief, thief! Catch him!
+chase | command | ಆ ಕಡೆಯಿಂದ ಬಾ, ನಾನು ಈ ಕಡೆ ನೋಡ್ಕೋತೀನಿ! | Come from that side, I'll watch this side!
+caught | happy | ಸಿಕ್ಕಿಬಿದ್ದ! | He's caught!
+den | happy | ಡೆನ್ ನಮ್ಮದು! | The den is ours!
+den | fear | ಡೆನ್ ಹತ್ರ ಯಾರೂ ಇಲ್ಲ, ಓಡು! | Nobody's at the den, run!
+@ hide_seek | kid_a, kid_b, kid_c, kid_d | playing hide and seek
+count | command | ಒಂದು, ಎರಡು, ಮೂರು, ನಾಲ್ಕು, ಐದು! | One, two, three, four, five!
+count | command | ಆರು, ಏಳು, ಎಂಟು, ಒಂಬತ್ತು, ಹತ್ತು! | Six, seven, eight, nine, ten!
+count | command | ಬಂದೆ! ಎಲ್ಲರೂ ರೆಡಿನಾ? | Coming! Is everyone ready?
+hide | conversation | ಶ್, ಮಾತಾಡ್ಬೇಡ, ಬರ್ತಿದ್ದಾನೆ. | Shh, don't talk, he's coming.
+hide | conversation | ಟೆರೇಸ್ ಮೇಲೆ ಹೋಗೋಣ ಬಾ. | Come, let's go up to the terrace.
+found | happy | ನೋಡ್ದೆ ನೋಡ್ದೆ! ಗಿಡದ ಹಿಂದೆ ಇದ್ದೀಯ! | Saw you! You're behind the plant!
+giveup | sad | ಎಲ್ಲಿದ್ದೀರಾ? ಸಾಕು, ಹೊರಗೆ ಬನ್ನಿ! | Where are you? Enough, come out!
+@ treasure_hunt | kid_a, kid_c, chetan_young, anu_young | on a treasure hunt through the area
+clue | surprise | ಚೀಟಿ ಸಿಕ್ತು! ಬೇಗ ಓದು! | Found a note! Read it quickly!
+clue | conversation | ಮುಂದಿನ ಸುಳಿವು ಎಲ್ಲಿರಬಹುದು? | Where could the next clue be?
+clue | happy | ನನಗೆ ಗೊತ್ತು! ಗ್ರೌಂಡ್ ಹತ್ರ! | I know! Near the ground!
+found | happy | ನಿಧಿ ಸಿಕ್ತು! | We found the treasure!
+@ tunnel | kid_a, kid_b, kid_c, kid_d | playing Tunnel with a football
+throw | command | ಕಾಲಿನ ಕೆಳಗೆ ಹಾಕು! | Throw it between the legs!
+score | happy | ಟನಲ್! ನೂರು ಪಾಯಿಂಟ್! | Tunnel! Hundred points!
+score | happy | ಕ್ಯಾಚ್ ಹಿಡಿದೆ! ಐವತ್ತು! | Caught it! Fifty!
+dodge | happy | ತಪ್ಪಿಸ್ಕೊಂಡೆ! ಹತ್ತು! | Dodged! Ten!
+out | surprise | ಬಾಲ್ ತಾಗಿತು, ನೀನು ಔಟ್! | The ball touched you, you're out!
+@ cricket | kid_a, kid_b, kid_c, kid_d, chetan_young, suresh_young | gully cricket on the road and ground
+start | conversation | ಮೊದಲು ಯಾರು ಬ್ಯಾಟಿಂಗ್? ಟಾಸ್ ಹಾಕು! | Who bats first? Toss!
+start | command | ಲಾಸ್ಟ್ ಮ್ಯಾನ್ ಬ್ಯಾಟಿಂಗ್ ಇದೆ! | Last man gets to bat!
+appeal | surprise | ಔಟ್! ಔಟ್! | Out! Out!
+appeal | happy | ಒನ್ ಪಿಚ್ ಒನ್ ಹ್ಯಾಂಡ್! ಔಟ್! | One pitch one hand! Out!
+shot | happy | ಸಿಕ್ಸರ್! ಏನ್ ಶಾಟ್ ಗುರು! | Six! What a shot, guru!
+shot | happy | ಫೋರ್! ಫೋರ್! | Four! Four!
+field | command | ಕ್ಯಾಚ್ ಹಿಡಿ! ಹಿಡಿ! | Catch it! Catch it!
+field | command | ಬಾಲ್ ಬಿಸಾಕು! ಬೇಗ! | Throw the ball! Quick!
+bowl | anger | ಫಾಸ್ಟ್ ಹಾಕ್ಬೇಡ, ನೋ ಬಾಲ್! | Don't bowl fast, no ball!
+bowl | anger | ಸೊಂಟದ ಮೇಲೆ ಬಂತು, ನೋ ಬಾಲ್! | It was above the waist, no ball!
+rule | conversation | ಎಲ್‌ಬಿಡಬ್ಲ್ಯೂ ಇಲ್ಲಪ್ಪಾ ಇಲ್ಲಿ! | There's no LBW here!
+ballgone | surprise | ಅಯ್ಯೋ, ಆ ಮನೆ ಒಳಗೆ ಹೋಯ್ತು ಬಾಲ್! | Oh no, the ball went into that house!
+ballgone | conversation | ನೀನು ಹೊಡೆದಿದ್ದು, ನೀನೇ ಹೋಗಿ ತಗೊಂಡು ಬಾ. | You hit it, you go and get it.
+car | command | ಗಾಡಿ ಬಂತು! ಸೈಡಿಗೆ ಬನ್ನಿ! | Vehicle coming! Move aside!
+break | happy | ಸಾಕು, ತಣ್ಣೀರು ಕುಡಿಯೋಣ ಬಾ! | Enough, let's go drink cold water!
+@ ball_neighbour | suresh_old, anu_old, vidya_calm | neighbour whose house the ball went into
+ballin | anger | ಮತ್ತೆ ನಿಮ್ಮ ಬಾಲಾ? ಗಾಜು ಒಡೆದ್ರೆ ಯಾರು ಕೊಡ್ತಾರೆ? | Your ball again? Who pays if the glass breaks?
+ballin | anger | ಇನ್ನೊಂದು ಸಲ ಬಂದ್ರೆ ಕೊಡಲ್ಲ! | If it comes once more I won't give it back!
+ballback | happy | ತಗೊಳಿ, ಗ್ರೌಂಡಲ್ಲಿ ಆಡ್ರೋ ಮಕ್ಳಾ. | Here, go play on the ground, children.
+@ kabaddi | kid_a, kid_b, chetan_young, suresh_young | playing kabaddi
+raid | command | ಕಬಡ್ಡಿ ಕಬಡ್ಡಿ ಕಬಡ್ಡಿ ಕಬಡ್ಡಿ! | Kabaddi kabaddi kabaddi kabaddi!
+hold | command | ಹಿಡ್ಕೊಳಿ! ಕಾಲು ಹಿಡಿ! | Hold him! Grab the leg!
+back | happy | ಗೆರೆ ಮುಟ್ಟಿದೆ! ಪಾಯಿಂಟ್ ನಮಗೆ! | I touched the line! Our point!
+breath | surprise | ಉಸಿರು ಬಿಟ್ಟ! ಔಟ್! | He took a breath! Out!
+cheer | happy | ಹೋಗು ಹೋಗು! ಭಯ ಪಡ್ಬೇಡ! | Go, go! Don't be scared!
+@ kho_kho | kid_a, kid_b, kid_c, kid_d | playing kho-kho
+play | command | ಖೋ! | Kho!
+play | command | ಖೋ ಕೊಡು! ಬೇಗ ಖೋ ಕೊಡು! | Give kho! Quickly, give kho!
+play | command | ತಿರುಗು! ಆ ಕಡೆ ಓಡು! | Turn! Run that way!
+@ doctor_doctor | kid_a, kid_b, kid_c, kid_d | playing Doctor Doctor, tangled up holding hands
+call | happy | ಡಾಕ್ಟರ್ ಡಾಕ್ಟರ್, ಬಿಡಿಸಿ ನಮ್ಮನ್ನ! | Doctor, doctor, untangle us!
+play | happy | ಕೈ ಬಿಡ್ಬೇಡಿ! ಗಟ್ಟಿ ಹಿಡ್ಕೊಳಿ! | Don't let go! Hold tight!
+play | conversation | ಇವನ ಕೈ ಕೆಳಗಿಂದ ಹೋಗು. | Go under his arm.
+done | happy | ಬಿಡಿಸ್ಬಿಟ್ಟೆ! | Untangled!
+@ katte_games | kid_a, kid_b, kid_c, chetan_young | playing Beyblade, board games and human chess
+beyblade | command | ಮೂರು, ಎರಡು, ಒಂದು, ಬಿಡು! | Three, two, one, let go!
+beyblade | happy | ಇನ್ನೂ ತಿರುಗ್ತಿದೆ ನಂದು! | Mine's still spinning!
+chess | command | ಕುದುರೆ ಮುಂದೆ ಬಾ! | Knight, come forward!
+chess | happy | ಚೆಕ್! ರಾಜ ಎಲ್ಲಿಗೆ ಹೋಗ್ತಾನೆ ಈಗ? | Check! Where will the king go now?
+mafia | narration | ಎಲ್ಲರೂ ಕಣ್ಣು ಮುಚ್ಕೊಳಿ. ರಾತ್ರಿ ಆಯ್ತು. | Everyone close your eyes. It is night.
+mafia | surprise | ಅವನೇ ಮಾಫಿಯಾ! ನಗ್ತಿದ್ದಾನೆ ನೋಡು! | He's the mafia! Look, he's laughing!
+truth | happy | ಟ್ರುತ್ತಾ, ಡೇರಾ? | Truth or dare?
+@ cycling_kids | kid_a, kid_b, kid_c, kid_d | children on cycles and at sports day
+ride | happy | ಕೈ ಬಿಟ್ಟು ಓಡಿಸ್ತೀನಿ ನೋಡು! | Watch me ride without hands!
+ride | happy | ರೇಸ್! ಆ ಮರದವರೆಗೂ! | Race! Up to that tree!
+ride | fear | ಬ್ರೇಕ್ ಹಿಡಿ! ಬ್ರೇಕ್! | Brake! Brake!
+ride | conversation | ನನಗೊಂದು ರೌಂಡ್ ಕೊಡೋ. | Give me one round.
+sports | happy | ಸ್ಲೋ ಸೈಕ್ಲಿಂಗ್! ಕಾಲು ಕೆಳಗಿಡ್ಬೇಡ! | Slow cycling! Don't put your foot down!
+sports | surprise | ನಿಂಬೆಹಣ್ಣು ಬಿತ್ತು! | The lemon fell!
+@ pt_teacher | suresh_loud, vidya_loud | sports teacher on the school ground
+start | command | ಎಲ್ಲರೂ ಸಾಲಾಗಿ ನಿಂತ್ಕೊಳಿ! | Everyone stand in a line!
+start | command | ರೆಡಿ, ಒಂದು, ಎರಡು, ಮೂರು, ಓಡಿ! | Ready, one, two, three, run!
+cheer | happy | ಶಭಾಷ್ ಮಕ್ಕಳೇ! | Well done, children!

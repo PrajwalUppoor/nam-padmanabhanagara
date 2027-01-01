@@ -1,0 +1,60 @@
+@ blossom_walkers | anu_soft, vidya_calm, chetan_soft, suresh_old | morning walker under the falling pink flowers
+blossom | surprise | ಅಬ್ಬಾ, ಎಷ್ಟು ಚೆನ್ನಾಗಿದೆ! | Wow, how beautiful!
+blossom | happy | ರಸ್ತೆ ಎಲ್ಲಾ ಗುಲಾಬಿ ಬಣ್ಣ ಆಗಿದೆ. | The whole road has turned pink.
+blossom | conversation | ಒಂದು ಫೋಟೋ ತೆಗೀತೀರಾ? | Will you take a photo?
+blossom | narration | ಬೆಳಗಿನ ಬಿಸಿಲಲ್ಲಿ ಹೂವು ಬೀಳೋದು ನೋಡೋದೇ ಒಂದು ಖುಷಿ. | Watching flowers fall in the morning sun is a joy.
+@ holi_players | chetan_young, suresh_young, anu_young, vidya_young, kid_a, kid_c | playing Holi on the road
+play | happy | ಹೋಳಿ ಹಬ್ಬದ ಶುಭಾಶಯಗಳು! | Happy Holi!
+play | happy | ಬಣ್ಣ ಹಾಕ್ರೋ ಅವನಿಗೆ! | Put colour on him!
+throw | happy | ತಗೋ ವಾಟರ್ ಬಲೂನ್! | Take this water balloon!
+hit | surprise | ಅಯ್ಯೋ! ಪೂರ್ತಿ ಒದ್ದೆ ಆದೆ! | Oh no! I'm completely wet!
+chase | happy | ಓಡ್ಬೇಡ! ಇವತ್ತು ಬಿಡಲ್ಲ ನಿನ್ನ! | Don't run! I won't spare you today!
+miss | happy | ಗುರಿ ತಪ್ಪಿತು! | You missed!
+@ ugadi_people | vidya_calm, suresh_calm, anu_old | greeting neighbours at Ugadi
+greet | happy | ಯುಗಾದಿ ಹಬ್ಬದ ಶುಭಾಶಯಗಳು! | Happy Ugadi!
+home | conversation | ಬೇವು ಬೆಲ್ಲ ತಗೊಳಿ. | Take some neem and jaggery.
+home | happy | ಹೋಳಿಗೆ ಮಾಡಿದ್ದೀವಿ, ತಿನ್ನದೆ ಹೋಗೋ ಹಾಗಿಲ್ಲ. | We've made holige, you can't leave without eating.
+@ ganesha_kids | kid_a, kid_b, kid_c, kid_d | children going house to house to see Ganesha
+door | happy | ಆಂಟಿ, ಗಣೇಶ ಇಟ್ಟಿದ್ದೀರಾ? | Aunty, have you kept a Ganesha?
+count | happy | ಇದು ಹದಿನೆಂಟನೇ ಮನೆ! ಇನ್ನು ಮೂರು ಬಾಕಿ! | This is the eighteenth house! Three more to go!
+see | surprise | ಎಷ್ಟು ದೊಡ್ಡ ಗಣೇಶ! | What a big Ganesha!
+next | conversation | ಮುಂದಿನ ಮನೆಯಲ್ಲಿ ಕಡುಬು ಕೊಡ್ತಾರಂತೆ! | They say the next house gives kadubu!
+@ ganesha_hosts | vidya_calm, anu_old, suresh_calm | family welcoming visitors to their Ganesha
+door | happy | ಬನ್ನಿ ಮಕ್ಕಳೇ, ಒಳಗೆ ಬನ್ನಿ! | Come in, children!
+bless | neutral | ಅಕ್ಷತೆ ಹಾಕಿ, ನಮಸ್ಕಾರ ಮಾಡಿ. | Put the sacred rice and pray.
+bless | happy | ಚೆನ್ನಾಗಿ ಓದಿ, ಒಳ್ಳೇದಾಗಲಿ. | Study well, may good come to you.
+prasada | conversation | ಪ್ರಸಾದ ತಗೊಂಡು ಹೋಗಿ. | Take the prasada before you go.
+@ procession | suresh_loud, chetan_loud, vidya_loud, kid_b, chetan_young | crowd pulling the Ganesha ratha
+chant | happy | ಗಣಪತಿ ಬಪ್ಪ ಮೋರಯಾ! | Ganapati Bappa Morya!
+chant | happy | ಜೈ ಗಣೇಶ! | Jai Ganesha!
+pull | command | ಎಳೀರಿ! ಹಗ್ಗ ಎಳೀರಿ! | Pull! Pull the rope!
+pull | command | ಎಲ್ಲರೂ ಒಟ್ಟಿಗೆ! ಒಂದು, ಎರಡು, ಮೂರು! | All together! One, two, three!
+road | command | ದಾರಿ ಬಿಡಿ, ದಾರಿ ಬಿಡಿ! ರಥ ಬರ್ತಿದೆ! | Make way! The ratha is coming!
+flowers | happy | ಹೂವು ಹಾಕಿ! | Throw flowers!
+@ doll_hosts | vidya_calm, anu_soft, anu_old | host showing the Dasara doll display at home
+door | happy | ಗೊಂಬೆ ನೋಡೋಕೆ ಬನ್ನಿ! | Come see the dolls!
+show | narration | ಈ ಪಟ್ಟದ ಗೊಂಬೆಗಳು ನಮ್ಮ ಅಜ್ಜಿ ಕಾಲದ್ದು. | These royal couple dolls are from our grandmother's time.
+show | narration | ಒಟ್ಟು ಏಳು ಮೆಟ್ಟಿಲು, ಪ್ರತಿ ವರ್ಷ ಒಂದು ಹೊಸ ಗೊಂಬೆ. | Seven steps in all, and one new doll every year.
+song | happy | ಒಂದು ಹಾಡು ಹೇಳಿ, ಆಮೇಲೆ ಸುಂಡಲ್! | Sing a song, then you get sundal!
+@ dandiya | vidya_young, anu_young, chetan_young, suresh_loud | dancers and organiser at dandiya in the park
+start | command | ಕೋಲು ತಗೊಂಡು ಎಲ್ಲರೂ ಸರ್ಕಲಲ್ಲಿ ನಿಂತ್ಕೊಳಿ! | Take your sticks and stand in a circle!
+dance | command | ಒಂದು, ಎರಡು, ತಿರುಗಿ! | One, two, turn!
+dance | happy | ಇನ್ನೂ ಜೋರಾಗಿ! | Faster, louder!
+join | happy | ನೀವೂ ಬನ್ನಿ, ಸುಮ್ಮನೆ ನಿಂತ್ಕೊಬೇಡಿ! | You come too, don't just stand there!
+end | happy | ಮತ್ತೊಂದು ಹಾಡು! ಮತ್ತೊಂದು ಹಾಡು! | One more song! One more song!
+@ deepavali | kid_a, kid_b, kid_c, chetan_young, suresh_calm | bursting crackers at Deepavali
+greet | happy | ದೀಪಾವಳಿ ಹಬ್ಬದ ಶುಭಾಶಯಗಳು! | Happy Deepavali!
+light | command | ದೂರ ಹೋಗಿ! ಹಚ್ತಿದ್ದೀನಿ! | Move back! I'm lighting it!
+pot | surprise | ಹೂವಿನ ಕುಂಡ ಎಷ್ಟು ಎತ್ತರ ಹೋಯ್ತು ನೋಡು! | Look how high the flower pot went!
+rocket | happy | ರಾಕೆಟ್ ಬಿಡೋಣ! | Let's launch a rocket!
+chakra | happy | ಭೂಚಕ್ರ ಕಾಲ ಹತ್ರ ಬಂತು! ಓಡು! | The bhuchakra came near my feet! Run!
+string | surprise | ಸರ ಪಟಾಕಿ! ಕಿವಿ ಮುಚ್ಕೋ! | String crackers! Cover your ears!
+dud | conversation | ಹತ್ತಿಲ್ಲ, ಹತ್ರ ಹೋಗ್ಬೇಡ, ಸ್ವಲ್ಪ ಕಾಯಿ. | It didn't light. Don't go near, wait a bit.
+@ temple_queue | suresh_calm, vidya_calm, anu_old, chetan_soft | devotee in a long temple queue or at the fair
+queue | conversation | ಎಷ್ಟು ಹೊತ್ತಿಂದ ನಿಂತಿದ್ದೀರಾ? | How long have you been standing?
+queue | conversation | ಸಾಲು ಆ ರಸ್ತೆವರೆಗೂ ಇದೆ. | The line goes up to that road.
+queue | happy | ಪುಳಿಯೋಗರೆ ಸಿಗತ್ತಾ ಇವತ್ತು? | Will we get puliyogare today?
+fair | happy | ಜಾತ್ರೆಗೆ ಹೋಗೋಣ, ದೊಡ್ಡ ತೊಟ್ಟಿಲು ಬಂದಿದೆ! | Let's go to the fair, the giant wheel is here!
+@ rajyotsava | suresh_loud, chetan_loud, vidya_loud | crowd on Karnataka Rajyotsava
+greet | happy | ಕನ್ನಡ ರಾಜ್ಯೋತ್ಸವದ ಶುಭಾಶಯಗಳು! | Happy Kannada Rajyotsava!
+chant | happy | ಜೈ ಕರ್ನಾಟಕ ಮಾತೆ! | Victory to Mother Karnataka!
